@@ -24,13 +24,13 @@ Demo Day izleyicileri sahnedeki QR'ı okutur, kayıtsız/şifresiz katılır ve 
    NEXT_PUBLIC_SUPABASE_ANON_KEY=...   # publishable/anon — tarayıcıda, yalnızca okuma
    SUPABASE_SERVICE_ROLE_KEY=...       # secret/service_role — YALNIZCA sunucu
    ADMIN_SECRET_KEY=...                # /admin anahtarı, en az 16 karakter
-   NEXT_PUBLIC_SITE_URL=https://...    # QR'ın göstereceği adres
+   NEXT_PUBLIC_SITE_URL=https://invest.gamedev.ist   # QR, OpenGraph ve kanonik adres (boşsa varsayılan)
    ```
 3. `npm install && npm run dev`
 
 ## Deploy
 
-Vercel projesi bu depoya bağlıdır: **`main`'e her push otomatik olarak production'a** (https://indie-core-demo-day.vercel.app) çıkar; diğer dallar Vercel girişi gerektiren önizleme (preview) deploy'u üretir. Ortam değişkenleri Vercel → Project Settings → Environment Variables'tadır (`SUPABASE_SERVICE_ROLE_KEY` ve `ADMIN_SECRET_KEY` yalnızca Production, gizli).
+Vercel projesi bu depoya bağlıdır: **`main`'e her push otomatik olarak production'a** (https://invest.gamedev.ist) çıkar; diğer dallar Vercel girişi gerektiren önizleme (preview) deploy'u üretir. Ortam değişkenleri Vercel → Project Settings → Environment Variables'tadır (`SUPABASE_SERVICE_ROLE_KEY` ve `ADMIN_SECRET_KEY` yalnızca Production, gizli).
 
 ## Komutlar
 

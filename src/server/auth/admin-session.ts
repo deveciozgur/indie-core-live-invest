@@ -36,6 +36,10 @@ function getSecret(): string {
   if (secret.length < MIN_SECRET_LENGTH) {
     throw new AdminConfigError(`ADMIN_SECRET_KEY en az ${MIN_SECRET_LENGTH} karakter olmalı.`);
   }
+  // .env.example'daki yer tutucu canlıya kopyalanmışsa paneli açma
+  if (IS_PROD && /change-me/i.test(secret)) {
+    throw new AdminConfigError("ADMIN_SECRET_KEY hâlâ örnek değerde; güçlü rastgele bir anahtar tanımlayın.");
+  }
   return secret;
 }
 

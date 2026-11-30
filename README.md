@@ -26,13 +26,13 @@ The app's interface is in Turkish.
    NEXT_PUBLIC_SUPABASE_ANON_KEY=...   # publishable/anon: in the browser, read-only
    SUPABASE_SERVICE_ROLE_KEY=...       # secret/service_role: SERVER ONLY
    ADMIN_SECRET_KEY=...                # /admin key, at least 16 characters
-   NEXT_PUBLIC_SITE_URL=https://...    # address the QR code points to
+   NEXT_PUBLIC_SITE_URL=https://invest.gamedev.ist   # QR, OpenGraph and canonical URL (default if unset)
    ```
 3. `npm install && npm run dev`
 
 ## Deploy
 
-The Vercel project is connected to this repository: **every push to `main` goes to production automatically** (https://indie-core-demo-day.vercel.app); other branches produce preview deployments that require a Vercel login. Environment variables live in Vercel → Project Settings → Environment Variables (`SUPABASE_SERVICE_ROLE_KEY` and `ADMIN_SECRET_KEY` are Production only and secret).
+The Vercel project is connected to this repository: **every push to `main` goes to production automatically** (https://invest.gamedev.ist); other branches produce preview deployments that require a Vercel login. Environment variables live in Vercel → Project Settings → Environment Variables (`SUPABASE_SERVICE_ROLE_KEY` and `ADMIN_SECRET_KEY` are Production only and secret).
 
 ## Commands
 

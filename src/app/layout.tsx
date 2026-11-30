@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, THEME_COLOR } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -10,16 +11,34 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Indie Core Demo Day — Halk Oylaması",
-  description: "Sahnedeki girişimlere sanal Indie Coin yatır, halkın şampiyonunu belirle!",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "tr_TR",
+    url: "/",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION },
+  // Ana ekrana eklenince tarayıcı çubuğu olmadan açılsın (iOS)
+  appleWebApp: { capable: true, title: "IC Invest", statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
 };
 
+/** Hızlı yatırım butonlarına art arda basarken yanlışlıkla zoom olmasın. */
 export const viewport: Viewport = {
-  themeColor: "#09090b",
+  themeColor: THEME_COLOR,
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

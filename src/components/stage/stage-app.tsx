@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Maximize, Volume2, WifiOff } from "lucide-react";
 import { useEventSync } from "@/hooks/use-event-sync";
 import { useEventStats } from "@/hooks/use-event-stats";
 import { useStageFeed, type FeedItem } from "@/hooks/use-stage-feed";
+import { SITE_URL } from "@/lib/site-url";
 import { audioReady, playCoin, unlockAudio } from "@/lib/sound";
 import { useEventStore } from "@/stores/event-store";
 import { LobbyScene } from "./lobby-scene";
@@ -14,10 +15,6 @@ import { PitchScene } from "./pitch-scene";
 import { RevealScene } from "./reveal-scene";
 import { StageCanvas } from "./stage-canvas";
 import { SuspenseScene } from "./suspense-scene";
-
-const noop = () => () => {};
-const getOrigin = () => window.location.origin;
-const getServerOrigin = () => "";
 
 export function StageApp() {
   useEventSync({ mode: "display", startupsPollMs: 1000 });
@@ -29,8 +26,8 @@ export function StageApp() {
   // yenilenince) boş kalıyordu → sahneler girişimler yüklenene kadar beklenir.
   const startupsLoaded = useEventStore((s) => s.startupsLoaded);
 
-  const origin = useSyncExternalStore(noop, getOrigin, getServerOrigin);
-  const joinUrl = (process.env.NEXT_PUBLIC_SITE_URL || origin).replace(/\/$/, "");
+  // QR her zaman kanonik adrese gider (sahne bilgisayarı localhost/önizleme adresinden açılsa bile)
+  const joinUrl = SITE_URL;
 
   const soundEnabled = config?.sound_enabled ?? false;
   const onRelease = useCallback(
