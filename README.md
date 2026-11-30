@@ -25,6 +25,10 @@ Demo Day izleyicileri sahnedeki QR'ı okutur, kayıtsız/şifresiz katılır ve 
    ```
 3. `npm install && npm run dev`
 
+## Deploy
+
+Vercel projesi bu depoya bağlıdır: **`main`'e her push otomatik olarak production'a** (https://indie-core-demo-day.vercel.app) çıkar; diğer dallar Vercel girişi gerektiren önizleme (preview) deploy'u üretir. Ortam değişkenleri Vercel → Project Settings → Environment Variables'tadır (`SUPABASE_SERVICE_ROLE_KEY` ve `ADMIN_SECRET_KEY` yalnızca Production, gizli).
+
 ## Komutlar
 
 ```
