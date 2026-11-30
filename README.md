@@ -1,82 +1,86 @@
-# Indie Core Live Invest — Sanal Yatırım & Halk Oylaması
+# Indie Core Live Invest: Virtual Investment & Audience Vote
 
-Demo Day izleyicileri sahnedeki QR'ı okutur, kayıtsız/şifresiz katılır ve **Indie Coin ($IC)** ile girişimlere yatırım yapar. Dev ekranda canlı yatırım akışı, finalde sondan birinciye dramatik "Halk Oylaması Şampiyonu" açıklaması.
+[Türkçe README](README.tr.md)
 
-| Sayfa | Kim | Ne yapar |
+Demo Day audience members scan the QR code on stage, join without signing up or a password, and invest **Indie Coin ($IC)** in the startups. The big screen shows a live investment feed, and the finale reveals the "Audience Vote Champion" from last place to first.
+
+| Page | Who | What it does |
 |---|---|---|
-| `/` (veya `/invest`) | İzleyici (mobil) | Takma ad veya "Anonim Melek" → +50K / +100K / +250K / ALL IN / özel miktar → portföy |
-| `/stage` (veya `/screen`) | LED ekran (1920×1080 / 4K) | 5 sahne modu: QR Bekleme · Canlı Sunum · Oylama Kilitli · Sonuçlar Gizli · Büyük Açıklama |
-| `/admin` | Yönetici | Live Director: sahne modu (1–5 kısayolları), sahneye al, kapsam, ses, girişim CRUD + sürükle-bırak sıralama, bütçe, çift onaylı sıfırlama |
+| `/` (or `/invest`) | Audience (mobile) | Nickname or "Anonymous Angel" → +50K / +100K / +250K / ALL IN / custom amount → portfolio |
+| `/stage` (or `/screen`) | LED screen (1920×1080 / 4K) | 5 stage modes: QR Waiting · Live Pitch · Voting Locked · Results Hidden · Grand Reveal |
+| `/admin` | Admin | Live Director: stage mode (shortcuts 1–5), put a startup on stage, scope, sound, startup CRUD with drag-and-drop ordering, budget, reset with double confirmation |
 
-**Teknoloji:** Next.js 16 (App Router, Server Actions, strict TypeScript) · Supabase (PostgreSQL, RLS, Realtime) · Zustand · Tailwind CSS 4 + shadcn/ui · Framer Motion · dnd-kit · zod
+The app's interface is in Turkish.
 
-## Kurulum
+**Tech stack:** Next.js 16 (App Router, Server Actions, strict TypeScript) · Supabase (PostgreSQL, RLS, Realtime) · Zustand · Tailwind CSS 4 + shadcn/ui · Framer Motion · dnd-kit · zod
 
-1. **Supabase**: SQL Editor'de sırasıyla çalıştırın
-   - [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql) — tablolar, RLS, RPC'ler, Realtime (tekrar çalıştırmak güvenlidir)
-   - [`supabase/migrations/002_realtime_config_only.sql`](supabase/migrations/002_realtime_config_only.sql) — Realtime yayınını `event_config` ile sınırlar
-   - [`supabase/seed.sql`](supabase/seed.sql) — *yalnızca geliştirme*: demo girişimler + 20 sahte yatırımcı
-2. `.env.example` → `.env.local` kopyalayıp doldurun:
+## Installation
+
+1. **Supabase**: run these in the SQL Editor, in order:
+   - [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql): tables, RLS, RPCs, Realtime (safe to run again)
+   - [`supabase/migrations/002_realtime_config_only.sql`](supabase/migrations/002_realtime_config_only.sql): limits the Realtime publication to `event_config`
+   - [`supabase/seed.sql`](supabase/seed.sql): *development only*, demo startups + 20 fake investors
+2. Copy `.env.example` to `.env.local` and fill it in:
    ```
    NEXT_PUBLIC_SUPABASE_URL=...
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=...   # publishable/anon — tarayıcıda, yalnızca okuma
-   SUPABASE_SERVICE_ROLE_KEY=...       # secret/service_role — YALNIZCA sunucu
-   ADMIN_SECRET_KEY=...                # /admin anahtarı, en az 16 karakter
-   NEXT_PUBLIC_SITE_URL=https://...    # QR'ın göstereceği adres
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=...   # publishable/anon: in the browser, read-only
+   SUPABASE_SERVICE_ROLE_KEY=...       # secret/service_role: SERVER ONLY
+   ADMIN_SECRET_KEY=...                # /admin key, at least 16 characters
+   NEXT_PUBLIC_SITE_URL=https://...    # address the QR code points to
    ```
 3. `npm install && npm run dev`
 
 ## Deploy
 
-Vercel projesi bu depoya bağlıdır: **`main`'e her push otomatik olarak production'a** (https://indie-core-demo-day.vercel.app) çıkar; diğer dallar Vercel girişi gerektiren önizleme (preview) deploy'u üretir. Ortam değişkenleri Vercel → Project Settings → Environment Variables'tadır (`SUPABASE_SERVICE_ROLE_KEY` ve `ADMIN_SECRET_KEY` yalnızca Production, gizli).
+The Vercel project is connected to this repository: **every push to `main` goes to production automatically** (https://indie-core-demo-day.vercel.app); other branches produce preview deployments that require a Vercel login. Environment variables live in Vercel → Project Settings → Environment Variables (`SUPABASE_SERVICE_ROLE_KEY` and `ADMIN_SECRET_KEY` are Production only and secret).
 
-## Komutlar
+## Commands
 
 ```
-npm run seed -- --investors 150      # demo girişimler + 150 sahte yatırımcı ve yatırım
-npm run simulate -- --rate 40        # canlı yatırım akışı, saniyede ~40 (Ctrl+C)
-npm run stress                       # eşzamanlılık stres testi (aşağıya bakın)
-npm run reset                        # yatırımlar silinir, bütçeler yenilenir
-npm run reset -- --delete-investors  # yatırımcılar da silinir — ETKİNLİK ÖNCESİ BUNU ÇALIŞTIRIN
+npm run seed -- --investors 150      # demo startups + 150 fake investors and investments
+npm run simulate -- --rate 40        # live investment stream, ~40 per second (Ctrl+C)
+npm run stress                       # concurrency stress test (see below)
+npm run reset                        # deletes investments, refills budgets
+npm run reset -- --delete-investors  # also deletes investors: RUN THIS BEFORE THE EVENT
 ```
 
-> ⚠️ Etkinlikten önce: Admin → **Etkinlik verilerini sıfırla** → "Yatırımcıları da sil" açık (veya `npm run reset -- --delete-investors`).
+> ⚠️ Before the event: Admin → **Etkinlik verilerini sıfırla** (reset event data) with "Yatırımcıları da sil" (also delete investors) turned on, or `npm run reset -- --delete-investors`.
 
-## Mimari
+## Architecture
 
-### Para hareketleri tamamen veritabanında, atomik
-`execute_investment` RPC'si tek transaction'da: mod/kapsam kontrolü → yatırımcı satırı **`SELECT … FOR UPDATE`** ile kilit → bakiye kontrolü → `investors ↓`, `startups ↑`, `investments +1`. Kilit sırası hep `investors → startups` (deadlock yok). İstemcinin gösterdiği bakiye yalnızca iyimser bir tahmindir.
+### All money movements happen in the database, atomically
+The `execute_investment` RPC runs in a single transaction: mode/scope check → lock the investor row with **`SELECT … FOR UPDATE`** → balance check → `investors ↓`, `startups ↑`, `investments +1`. The lock order is always `investors → startups` (no deadlocks). The balance the client shows is only an optimistic estimate.
 
-### Güvenlik
-- Tarayıcı (anon) hiçbir tabloya **yazamaz**; `startups`, `event_config`, `investments` yalnızca okunur. `investors` tamamen kapalıdır.
-- Yazma RPC'leri yalnızca `service_role`'e açıktır; her Server Action girdiyi `zod` ile doğrular.
-- Cihaz kimliği: tarayıcıda rastgele UUID (`localStorage: ic_investor_token`); veritabanında yalnızca **SHA-256 özeti** tutulur. Yatırımcı kimliği istemciden asla kabul edilmez.
-- Admin: imzalı, 12 saat geçerli, httpOnly `__Host-` cookie; IP başına giriş freni; her admin action'ı oturumu kendisi doğrular. Sıfırlama sunucuda da "SIFIRLA" onayı ister.
-- Sunucu tarafı kötüye kullanım freni: aynı yatırımcıdan 100 ms içinde ikinci işlem reddedilir.
+### Security
+- The browser (anon) **cannot write** to any table; `startups`, `event_config` and `investments` are read-only. `investors` is fully closed.
+- Write RPCs are open to `service_role` only; every Server Action validates its input with `zod`.
+- Device identity: a random UUID in the browser (`localStorage: ic_investor_token`); the database stores only its **SHA-256 hash**. The investor identity is never accepted from the client.
+- Admin: a signed, httpOnly `__Host-` cookie valid for 12 hours; login throttling per IP; every admin action verifies the session itself. Reset also requires the "SIFIRLA" (RESET) confirmation on the server.
+- Server-side abuse brake: a second transaction from the same investor within 100 ms is rejected.
 
-### Gerçek zamanlı yük stratejisi (300–500 kişi)
-Supabase **Free** planında Realtime **200 eşzamanlı bağlantı / 100 mesaj/sn** ile sınırlıdır. Bu yüzden Realtime yalnızca az sayıdaki ekran için ve yalnızca `event_config` (mod değişikliği) için kullanılır (`002_realtime_config_only.sql`):
-- **Telefonlar Realtime kullanmaz.** Tek satırlık `event_config`'i birincil anahtarla ~2,5 sn'de bir okur (rastgele kaydırmalı; Free planda API isteği sınırı yok). Mod değişikliği telefona ≲3 sn'de ulaşır; sunucu "yatırım kapalı" derse anında tazelenir. Girişim listesi yalnızca `data_version` değişince çekilir.
-- **Sahne / admin**: Realtime yalnızca `event_config`; fon toplamları 1–1,5 sn'de bir toplu okunur (yatırım başına mesaj yok, en fazla saniyede bir yeniden çizim), yatırım akışı imleçli yoklama ile 0,8 sn'de bir gelir.
-- **Mobil**: iyimser defter (bekleyen her yatırım ayrı kayıt; hata → yalnızca o kayıt geri alınır), 300 ms buton kısması, titreşim, uçan "−100K".
-- **Sahne akışı**: saniyede en fazla ~3,5 balon; birikme "+N yatırım birden!" özetine katlanır; tekrarlar kimlikle ayıklanır; DOM ≤ 9 balon. 1920×1080 tuval GPU ile ölçeklenir.
+### Real-time load strategy (300–500 people)
+On the Supabase **Free** plan, Realtime is limited to **200 concurrent connections / 100 messages per second**. So Realtime is used only for the few screens, and only for `event_config` (mode changes) (`002_realtime_config_only.sql`):
+- **Phones don't use Realtime.** They read the single-row `event_config` by primary key about every 2.5 s (with random jitter; the Free plan has no API request limit). A mode change reaches the phone in ≲3 s; if the server says "investing is closed", it refreshes at once. The startup list is fetched only when `data_version` changes.
+- **Stage / admin**: Realtime only for `event_config`; funding totals are read in bulk every 1–1.5 s (no message per investment, at most one redraw per second), and the investment feed arrives by cursor-based polling every 0.8 s.
+- **Mobile**: optimistic ledger (each pending investment is a separate entry; on error only that entry is rolled back), 300 ms button throttling, haptics, a flying "−100K".
+- **Stage feed**: at most ~3.5 bubbles per second; a backlog collapses into a "+N investments at once!" summary; duplicates are filtered by ID; at most 9 bubbles in the DOM. The 1920×1080 canvas is scaled on the GPU.
 
-> Etkinlik günü için öneri: Supabase'i **Pro**'ya yükseltmek (daha güçlü işlemci, 500 Realtime bağlantısı). Mimari Free planda da çalışacak şekilde tasarlandı.
+> Recommendation for the event day: upgrade Supabase to **Pro** (a stronger CPU, 500 Realtime connections). The architecture is designed to work on the Free plan as well.
 
-### Takma ad denetimi
-İsimler dev ekranda görünür: Unicode normalizasyonu, yön çeviren / sıfır genişlikli karakterlerin silinmesi, "zalgo" işaret sınırı, en fazla 4 emoji, en az bir harf/rakam ve temel TR/EN küfür filtresi (`src/server/nickname.ts`).
+### Nickname moderation
+Names appear on the big screen: Unicode normalization, removal of direction-changing and zero-width characters, a limit on "zalgo" combining marks, at most 4 emoji, at least one letter or digit, and a basic Turkish/English profanity filter (`src/server/nickname.ts`).
 
-### Stres testi sonuçları (`npm run stress`, canlı Supabase, eu-central-1)
-| Senaryo | Sonuç |
+### Stress test results (`npm run stress`, live Supabase, eu-central-1)
+| Scenario | Result |
 |---|---|
-| 500 yatırımcı **aynı anda aynı** girişime | 500/500 başarılı, ~176 istek/sn, `total_raised` = Σ yatırımlar |
-| 25 yarışçı × 25 eşzamanlı istek (her biri bakiyenin %60'ı) | Her yarışçıdan **tam 1** başarı, 600 istek doğru reddedildi — çifte harcama yok |
-| Tutarlılık (525 yatırımcı) | Negatif bakiye 0 · `kalan + yatırılan = bütçe` ihlali 0 · defter/girişim toplamı ihlali 0 |
+| 500 investors in **the same** startup **at the same time** | 500/500 succeeded, ~176 requests/s, `total_raised` = Σ investments |
+| 25 racers × 25 concurrent requests (each 60% of the balance) | **Exactly 1** success per racer, 600 requests correctly rejected: no double spending |
+| Consistency (525 investors) | 0 negative balances · 0 `remaining + invested = budget` violations · 0 ledger/startup total violations |
 
-## Sahne akışı
-1. **QR Bekleme** — salon dolarken dev QR, yeni katılanların isimleri, canlı sayaç.
-2. Admin'de **Sahneye al** (veya "Sıradaki") → otomatik **Canlı Sunum**.
-3. Sunumlar bitince **Oylama Kilitli** (3) → **Sonuçlar Gizli** (4).
-4. **Büyük Açıklama** (5, onay ister) → 4. ve sonrası alttan üste açılır → 3., 2., 1. kürsüye konfeti ve fanfarla çıkar → Gecenin Balinası, En Hızlı Parmak, En Cömert Melek, Halkın Sevgilisi.
+## Stage flow
+1. **QR Waiting**: while the hall fills up, a giant QR code, the names of people who just joined and a live counter.
+2. **Put on stage** (or "Next") in Admin → automatically **Live Pitch**.
+3. When the pitches are over, **Voting Locked** (3) → **Results Hidden** (4).
+4. **Grand Reveal** (5, asks for confirmation) → 4th place and below are revealed from the bottom up → 3rd, 2nd and 1st rise to the podium with confetti and a fanfare → Whale of the Night, Fastest Finger, Most Generous Angel, Crowd Favorite.
 
-Sahne ekranında fare oynatılınca sağ üstte tam ekran / ses butonları görünür; ses için ekrana bir kez tıklanmalıdır (tarayıcı kuralı).
+Moving the mouse on the stage screen shows the fullscreen and sound buttons at the top right; sound needs one click on the screen first (a browser rule).
