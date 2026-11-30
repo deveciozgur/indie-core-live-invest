@@ -21,8 +21,8 @@ const getServerOrigin = () => "";
 
 export function StageApp() {
   useEventSync({ mode: "display", startupsPollMs: 1000 });
-  const stats = useEventStats(2000, 14);
   const config = useEventStore((s) => s.config);
+  const stats = useEventStats(2000, 14, config?.data_version);
   const connection = useEventStore((s) => s.status);
   const error = useEventStore((s) => s.error);
   // Açıklama sahnesi sıralamayı mount anında sabitler; liste gelmeden açılırsa (sayfa
@@ -40,7 +40,7 @@ export function StageApp() {
     },
     [soundEnabled],
   );
-  const feed = useStageFeed({ onRelease, resetKey: config?.data_version });
+  const feed = useStageFeed({ onRelease, revalidateKey: config?.data_version });
 
   const [audioOn, setAudioOn] = useState(false);
   const enableAudio = () => {

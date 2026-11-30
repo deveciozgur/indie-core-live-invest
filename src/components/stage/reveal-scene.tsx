@@ -104,6 +104,8 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
   // Ödüller
   const [awards, setAwards] = useState<Awards | null>(null);
   const showAwards = step >= awardsStep;
+  // Ödüller gösterilirken moderasyon olursa (ad değişikliği / engelleme) yeniden çek
+  const dataVersion = useEventStore((s) => s.config?.data_version);
   useEffect(() => {
     if (!showAwards) return;
     let alive = true;
@@ -115,7 +117,7 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
     return () => {
       alive = false;
     };
-  }, [showAwards]);
+  }, [showAwards, dataVersion]);
 
   const champion = podiumRevealed >= podiumCount && podiumCount > 0 ? ranked[0] : null;
   const nameOf = useMemo(() => new Map(ranked.map((s) => [s.id, s.name])), [ranked]);

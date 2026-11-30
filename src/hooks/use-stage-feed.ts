@@ -32,14 +32,22 @@ export type FeedItem =
 
 export function useStageFeed({
   onRelease,
-  resetKey,
+  revalidateKey,
 }: {
   /** Balon ekrana çıktığında (ses için) */
   onRelease?: (item: FeedItem) => void;
-  /** Değişince akış sıfırlanır (admin sıfırlaması → data_version) */
-  resetKey?: number;
+  /**
+   * Değişince (event_config.data_version: moderasyon, sıfırlama, liste düzenleme) ekrandaki
+   * ve kuyruktaki balonlar veritabanından yeniden doğrulanır — bkz. revalidate().
+   */
+  revalidateKey?: number;
 }) {
   const [items, setItems] = useState<FeedItem[]>([]);
+  // revalidate() en güncel listeye erişebilsin diye ayna (render tetiklemez)
+  const itemsRef = useRef<FeedItem[]>([]);
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
   const queue = useRef<Investment[]>([]);
   const releaseRef = useRef(onRelease);
   useEffect(() => {
@@ -107,7 +115,70 @@ export function useStageFeed({
       disposed = true;
       clearTimeout(timer);
     };
-  }, [resetKey]);
+  }, []);
+
+  /*
+   * Hedefli yeniden doğrulama — moderasyon sonrası eski balon ANINDA düzelir.
+   *  - Ad değiştiyse / engellendiyse ("Gizli Melek") balonun adı yerinde güncellenir
+   *  - Yatırım silindiyse (engelle + geri al, etkinlik sıfırlama) balon kaldırılır
+   *  - Kuyruktaki, henüz gösterilmemiş yatırımlar da aynı şekilde düzeltilir
+   * Diğer balonlara dokunulmaz → yeniden animasyon yok. Yalnızca İSTENEN kimlikler
+   * için karar verilir; istek sürerken eklenen yeni balonlar etkilenmez.
+   */
+  const seenVersion = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (revalidateKey === undefined) return;
+    const first = seenVersion.current === undefined;
+    seenVersion.current = revalidateKey;
+    if (first) return;
+
+    const ids = [
+      ...itemsRef.current.flatMap((it) => (it.kind === "investment" ? [it.investment.id] : [])),
+      ...queue.current.map((i) => i.id),
+    ];
+    if (ids.length === 0) return;
+
+    let cancelled = false;
+    void (async () => {
+      let client;
+      try {
+        client = getBrowserClient();
+      } catch {
+        return;
+      }
+      const { data, error } = await client.from("investments").select("id, investor_nickname").in("id", ids);
+      if (cancelled || error || !data) return;
+
+      const asked = new Set(ids);
+      const names = new Map(data.map((r) => [r.id, r.investor_nickname]));
+      const keep = (id: string) => !asked.has(id) || names.has(id);
+      const rename = (inv: Investment): Investment => {
+        const n = names.get(inv.id);
+        return n !== undefined && n !== inv.investor_nickname ? { ...inv, investor_nickname: n } : inv;
+      };
+
+      queue.current = queue.current.filter((i) => keep(i.id)).map(rename);
+      setItems((prev) => {
+        let changed = false;
+        const next = prev.flatMap((it): FeedItem[] => {
+          if (it.kind !== "investment") return [it];
+          if (!keep(it.investment.id)) {
+            changed = true;
+            return [];
+          }
+          const inv = rename(it.investment);
+          if (inv === it.investment) return [it];
+          changed = true;
+          return [{ ...it, investment: inv }];
+        });
+        return changed ? next : prev;
+      });
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [revalidateKey]);
 
   // Kısmalı yayın döngüsü
   useEffect(() => {

@@ -14,8 +14,11 @@ export interface EventStats {
 /**
  * Yatırımcı sayısı ve son katılanlar. investors tablosu gizli ve Realtime'a
  * yayınlanmadığı için periyodik RPC ile çekilir. Sekme gizliyken durur.
+ *
+ * @param refreshKey Değişince beklemeden yeniden çekilir (ör. data_version: engellenen
+ *                   yatırımcının adı lobiden hemen düşsün).
  */
-export function useEventStats(intervalMs = 3000, recentLimit = 12): EventStats | null {
+export function useEventStats(intervalMs = 3000, recentLimit = 12, refreshKey?: number): EventStats | null {
   const [stats, setStats] = useState<EventStats | null>(null);
 
   useEffect(() => {
@@ -47,7 +50,7 @@ export function useEventStats(intervalMs = 3000, recentLimit = 12): EventStats |
       alive = false;
       clearTimeout(timer);
     };
-  }, [intervalMs, recentLimit]);
+  }, [intervalMs, recentLimit, refreshKey]);
 
   return stats;
 }
