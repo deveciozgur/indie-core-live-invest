@@ -2,6 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 import { INVESTMENT_SCOPES, STAGE_MODES } from "@/types/database";
+import { emojiCount, isOffensive, NICKNAME_RULES, sanitizeNickname } from "@/server/nickname";
 
 /**
  * Sunucu tarafı girdi doğrulama. İstemciden gelen HİÇBİR değere güvenilmez;
@@ -18,8 +19,17 @@ export const deviceTokenSchema = z.uuid({ error: "Geçersiz cihaz anahtarı." })
 
 export const nicknameSchema = z
   .string()
-  .transform((s) => s.replace(/\s+/g, " ").trim())
-  .pipe(z.string().min(1, "Takma ad boş olamaz.").max(32, "Takma ad en fazla 32 karakter olabilir."));
+  .max(200, "Takma ad çok uzun.") // temizlemeden önce kaba sınır (bellek/işlem)
+  .transform(sanitizeNickname)
+  .pipe(
+    z
+      .string()
+      .min(1, "Takma ad boş olamaz.")
+      .max(32, "Takma ad en fazla 32 karakter olabilir.")
+      .refine((s) => /[\p{L}\p{N}]/u.test(s), "Takma ad en az bir harf veya rakam içermeli.")
+      .refine((s) => emojiCount(s) <= NICKNAME_RULES.MAX_EMOJI, `En fazla ${NICKNAME_RULES.MAX_EMOJI} emoji kullanabilirsin.`)
+      .refine((s) => !isOffensive(s), "Bu takma ad dev ekranda gösterilemez, başka bir ad dene."),
+  );
 
 export const amountSchema = z
   .number({ error: "Geçersiz miktar." })

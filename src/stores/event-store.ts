@@ -5,17 +5,25 @@ import type { EventConfig, Startup } from "@/types/database";
 
 export type ConnectionStatus = "connecting" | "live" | "offline";
 
+/** İyimser bir değişiklikten sonra, sunucudan gelen (eski) veriyi bu süre yok say. */
+const OPTIMISTIC_HOLD_MS = 1500;
+
 interface EventState {
   config: EventConfig | null;
   /** pitch_order'a göre sıralı */
   startups: Startup[];
+  /** Girişim listesi en az bir kez yüklendi mi (sahne açıklaması bunu bekler) */
+  startupsLoaded: boolean;
   status: ConnectionStatus;
   error: string | null;
+  /** İyimser güncelleme bekleyen alanlar için "şu zamana kadar sunucu verisini yok say" */
+  holdConfigUntil: number;
+  holdStartupsUntil: number;
 
-  setConfig: (config: EventConfig) => void;
+  setConfig: (config: EventConfig, opts?: { fromServer?: boolean; force?: boolean }) => void;
   /** İyimser güncelleme — geri alma fonksiyonu döner. */
   patchConfigOptimistic: (patch: Partial<EventConfig>) => () => void;
-  setStartups: (startups: Startup[]) => void;
+  setStartups: (startups: Startup[], opts?: { fromServer?: boolean }) => void;
   upsertStartup: (startup: Startup) => void;
   removeStartup: (id: string) => void;
   /** İyimser sıralama — geri alma fonksiyonu döner. */
@@ -37,32 +45,74 @@ function toMs(ts: string): number {
 const byOrder = (a: Startup, b: Startup) =>
   a.pitch_order - b.pitch_order || a.created_at.localeCompare(b.created_at);
 
+/** Yoklamada her saniye aynı liste gelir; değişmediyse yeni dizi üretme → yeniden çizim yok. */
+function sameStartups(a: Startup[], b: Startup[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    const x = a[i]!;
+    const y = b[i]!;
+    if (
+      x.id !== y.id ||
+      x.total_raised !== y.total_raised ||
+      x.pitch_order !== y.pitch_order ||
+      x.name !== y.name ||
+      x.tagline !== y.tagline ||
+      x.description !== y.description ||
+      x.logo_url !== y.logo_url ||
+      x.founders !== y.founders
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+const sameConfig = (a: EventConfig, b: EventConfig) =>
+  a.updated_at === b.updated_at &&
+  a.stage_mode === b.stage_mode &&
+  a.active_startup_id === b.active_startup_id &&
+  a.investment_scope === b.investment_scope &&
+  a.initial_budget === b.initial_budget &&
+  a.sound_enabled === b.sound_enabled &&
+  a.data_version === b.data_version;
+
 export const useEventStore = create<EventState>()((set, get) => ({
   config: null,
   startups: [],
+  startupsLoaded: false,
   status: "connecting",
   error: null,
+  holdConfigUntil: 0,
+  holdStartupsUntil: 0,
 
-  setConfig: (config) => {
-    const current = get().config;
-    // Sıra dışı gelen (eski) realtime olaylarını yoksay
-    if (current) {
+  setConfig: (config, opts = {}) => {
+    const { config: current, holdConfigUntil } = get();
+    if (current && !opts.force) {
+      if (opts.fromServer && Date.now() < holdConfigUntil) return;
+      // Sıra dışı gelen (eski) olayları yoksay
       const prev = toMs(current.updated_at);
       const next = toMs(config.updated_at);
       if (!Number.isNaN(prev) && !Number.isNaN(next) && next < prev) return;
+      if (sameConfig(current, config)) return;
     }
-    set({ config });
+    set({ config, error: null });
   },
 
   patchConfigOptimistic: (patch) => {
     const previous = get().config;
-    if (previous) set({ config: { ...previous, ...patch } });
+    if (previous) set({ config: { ...previous, ...patch }, holdConfigUntil: Date.now() + OPTIMISTIC_HOLD_MS });
     return () => {
-      if (previous) set({ config: previous });
+      if (previous) set({ config: previous, holdConfigUntil: 0 });
     };
   },
 
-  setStartups: (startups) => set({ startups: [...startups].sort(byOrder) }),
+  setStartups: (startups, opts = {}) => {
+    const state = get();
+    if (opts.fromServer && Date.now() < state.holdStartupsUntil) return;
+    const sorted = [...startups].sort(byOrder);
+    if (state.startupsLoaded && sameStartups(state.startups, sorted)) return;
+    set({ startups: sorted, startupsLoaded: true });
+  },
 
   upsertStartup: (startup) =>
     set((s) => ({ startups: [...s.startups.filter((x) => x.id !== startup.id), startup].sort(byOrder) })),
@@ -76,10 +126,13 @@ export const useEventStore = create<EventState>()((set, get) => ({
       startups: previous
         .map((s) => ({ ...s, pitch_order: index.get(s.id) ?? s.pitch_order }))
         .sort(byOrder),
+      holdStartupsUntil: Date.now() + OPTIMISTIC_HOLD_MS,
     });
-    return () => set({ startups: previous });
+    return () => set({ startups: previous, holdStartupsUntil: 0 });
   },
 
-  setStatus: (status) => set({ status }),
+  setStatus: (status) => {
+    if (get().status !== status) set({ status });
+  },
   setError: (error) => set({ error }),
 }));

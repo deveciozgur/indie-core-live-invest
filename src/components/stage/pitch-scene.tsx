@@ -24,16 +24,16 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
   const share = active && total > 0 ? active.total_raised / total : 0;
 
   return (
-    <div className="absolute inset-0 grid grid-cols-[1fr_640px] gap-[56px] px-[80px] py-[64px]">
+    <div className="absolute inset-0 grid grid-cols-[minmax(0,1fr)_640px] gap-[56px] px-[80px] py-[64px]">
       {/* SOL — girişim profili */}
-      <section className="flex min-h-0 flex-col justify-center">
+      <section className="flex min-h-0 min-w-0 flex-col justify-center">
         {active ? (
           <motion.div
             key={active.id}
             initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ type: "spring", stiffness: 70, damping: 16 }}
-            className="space-y-[36px]"
+            className="min-w-0 space-y-[36px]"
           >
             <span className="inline-flex items-center gap-[12px] rounded-full bg-orange-500 px-[22px] py-[10px] text-[22px] font-extrabold tracking-widest text-black">
               <span className="size-[12px] animate-pulse rounded-full bg-black" /> ŞU AN SAHNEDE
@@ -43,14 +43,15 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
               <StartupLogo startup={active} className="size-[176px] text-[64px]" rounded="rounded-[40px]" />
               <div className="min-w-0">
                 <h1 className="truncate text-[104px] font-extrabold leading-none tracking-tight">{active.name}</h1>
-                {active.tagline && <p className="mt-[18px] text-[36px] font-medium text-violet-200">{active.tagline}</p>}
+                {active.tagline && <p className="mt-[18px] line-clamp-2 text-[36px] font-medium text-violet-200">{active.tagline}</p>}
               </div>
             </div>
 
-            {active.description && <p className="max-w-[1000px] text-[30px] leading-snug text-zinc-400">{active.description}</p>}
+            {/* 600 karaktere kadar açıklama fon sayacını ekran dışına itmesin */}
+            {active.description && <p className="line-clamp-3 max-w-[1000px] text-[30px] leading-snug text-zinc-400">{active.description}</p>}
             {active.founders && (
-              <p className="flex items-center gap-[14px] text-[28px] text-zinc-300">
-                <Users className="size-[32px] text-zinc-500" /> {active.founders}
+              <p className="flex min-w-0 items-center gap-[14px] text-[28px] text-zinc-300">
+                <Users className="size-[32px] shrink-0 text-zinc-500" /> <span className="truncate">{active.founders}</span>
               </p>
             )}
 

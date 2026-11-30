@@ -4,7 +4,7 @@ import { Activity, Coins, ExternalLink, LogOut, Monitor, Smartphone, Users, Wifi
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { useEventRealtime } from "@/hooks/use-event-realtime";
+import { useEventSync } from "@/hooks/use-event-sync";
 import { useEventStats } from "@/hooks/use-event-stats";
 import { formatIC, formatShort } from "@/lib/format";
 import { stageModeMeta } from "@/lib/stage-modes";
@@ -16,7 +16,7 @@ import { StartupList } from "./startup-list";
 import { SystemPanel } from "./system-panel";
 
 export function AdminConsole() {
-  useEventRealtime({ liveStartups: true });
+  useEventSync({ mode: "display", startupsPollMs: 1500 });
   const stats = useEventStats(2500);
   const config = useEventStore((s) => s.config);
   const status = useEventStore((s) => s.status);

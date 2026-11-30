@@ -15,7 +15,7 @@ import { cache } from "react";
  * - Sunucu tarafında durum tutulmaz (serverless uyumlu); süre `exp` ile sınırlıdır.
  */
 
-const SESSION_TTL_SECONDS = 12 * 60 * 60; // 12 saat — bir etkinlik günü
+const SESSION_TTL_SECONDS = 16 * 60 * 60; // 16 saat — prova + etkinlik aynı güne sığsın
 const MIN_SECRET_LENGTH = 16;
 const IS_PROD = process.env.NODE_ENV === "production";
 // __Host- öneki: yalnızca HTTPS, path=/, domain yok → alt alan adlarından ezilemez.

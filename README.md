@@ -14,6 +14,7 @@ Demo Day izleyicileri sahnedeki QR'ı okutur, kayıtsız/şifresiz katılır ve 
 
 1. **Supabase**: SQL Editor'de sırasıyla çalıştırın
    - [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql) — tablolar, RLS, RPC'ler, Realtime (tekrar çalıştırmak güvenlidir)
+   - [`supabase/migrations/002_realtime_config_only.sql`](supabase/migrations/002_realtime_config_only.sql) — Realtime yayınını `event_config` ile sınırlar
    - [`supabase/seed.sql`](supabase/seed.sql) — *yalnızca geliştirme*: demo girişimler + 20 sahte yatırımcı
 2. `.env.example` → `.env.local` kopyalayıp doldurun:
    ```
@@ -54,9 +55,16 @@ npm run reset -- --delete-investors  # yatırımcılar da silinir — ETKİNLİK
 - Sunucu tarafı kötüye kullanım freni: aynı yatırımcıdan 100 ms içinde ikinci işlem reddedilir.
 
 ### Gerçek zamanlı yük stratejisi (300–500 kişi)
-- **Telefonlar** yalnızca tek satırlık `event_config`'e abone olur; her yatırımın `startups` güncellemesi 500 telefona yayılmaz. Liste/sıfırlama değişikliği `data_version` ile bildirilir, yenilemeler 0–2,5 sn jitter ile dağıtılır.
+Supabase **Free** planında Realtime **200 eşzamanlı bağlantı / 100 mesaj/sn** ile sınırlıdır. Bu yüzden Realtime yalnızca az sayıdaki ekran için ve yalnızca `event_config` (mod değişikliği) için kullanılır (`002_realtime_config_only.sql`):
+- **Telefonlar Realtime kullanmaz.** Tek satırlık `event_config`'i birincil anahtarla ~2,5 sn'de bir okur (rastgele kaydırmalı; Free planda API isteği sınırı yok). Mod değişikliği telefona ≲3 sn'de ulaşır; sunucu "yatırım kapalı" derse anında tazelenir. Girişim listesi yalnızca `data_version` değişince çekilir.
+- **Sahne / admin**: Realtime yalnızca `event_config`; fon toplamları 1–1,5 sn'de bir toplu okunur (yatırım başına mesaj yok, en fazla saniyede bir yeniden çizim), yatırım akışı imleçli yoklama ile 0,8 sn'de bir gelir.
 - **Mobil**: iyimser defter (bekleyen her yatırım ayrı kayıt; hata → yalnızca o kayıt geri alınır), 300 ms buton kısması, titreşim, uçan "−100K".
-- **Sahne**: Realtime yatırım olayları kuyruğa alınır, saniyede en fazla ~3,5 balon basılır; birikme "+N yatırım birden!" özetine katlanır. Görülen kimliklerle tekrarlar ayıklanır (DOM sabit kalır). 1920×1080 tuval GPU ile ölçeklenir.
+- **Sahne akışı**: saniyede en fazla ~3,5 balon; birikme "+N yatırım birden!" özetine katlanır; tekrarlar kimlikle ayıklanır; DOM ≤ 9 balon. 1920×1080 tuval GPU ile ölçeklenir.
+
+> Etkinlik günü için öneri: Supabase'i **Pro**'ya yükseltmek (daha güçlü işlemci, 500 Realtime bağlantısı). Mimari Free planda da çalışacak şekilde tasarlandı.
+
+### Takma ad denetimi
+İsimler dev ekranda görünür: Unicode normalizasyonu, yön çeviren / sıfır genişlikli karakterlerin silinmesi, "zalgo" işaret sınırı, en fazla 4 emoji, en az bir harf/rakam ve temel TR/EN küfür filtresi (`src/server/nickname.ts`).
 
 ### Stres testi sonuçları (`npm run stress`, canlı Supabase, eu-central-1)
 | Senaryo | Sonuç |

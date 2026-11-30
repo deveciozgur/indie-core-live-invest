@@ -27,7 +27,7 @@ export function LobbyScene({ joinUrl, stats, budget }: { joinUrl: string; stats:
         </h1>
       </header>
 
-      <div className="mt-[44px] grid w-full flex-1 grid-cols-[1fr_auto_1fr] items-center gap-[64px]">
+      <div className="mt-[44px] grid w-full flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[64px]">
         <JoinWing names={left} align="right" />
 
         {/* Dev QR */}

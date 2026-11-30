@@ -6,7 +6,7 @@ import { Briefcase, Loader2, Lock, Trophy, WifiOff, Zap } from "lucide-react";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
-import { useEventRealtime } from "@/hooks/use-event-realtime";
+import { useEventSync } from "@/hooks/use-event-sync";
 import { useInvest } from "@/hooks/use-invest";
 import { useInvestorSession } from "@/hooks/use-investor-session";
 import { cn } from "@/lib/utils";
@@ -22,7 +22,7 @@ import { PortfolioView } from "./portfolio-view";
  * her yatırımda startups güncellemesi almaması için.
  */
 export function InvestorApp() {
-  useEventRealtime({ liveStartups: false });
+  useEventSync({ mode: "mobile" });
   const session = useInvestorSession();
   const invest = useInvest({ getToken: session.getToken, refresh: session.refresh });
 
@@ -42,7 +42,7 @@ export function InvestorApp() {
       </main>
     );
   } else if (status === "anonymous") {
-    content = <Onboarding budget={config.initial_budget} onJoin={session.join} />;
+    content = <Onboarding budget={config.initial_budget} onJoin={session.join} persistent={session.isPersistent()} />;
   } else {
     content = <Dashboard onInvest={invest} />;
   }

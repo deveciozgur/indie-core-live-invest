@@ -37,7 +37,7 @@ export function InvestView({ onInvest }: { onInvest: InvestFn }) {
     <>
       <div className="space-y-5 px-4 pt-4 pb-72">
         {active ? (
-          <ActiveCard startup={active} selected={target?.id === active.id} onSelect={() => setSelectedId(active.id)} />
+          <ActiveCard startup={active} selected={target?.id === active.id} onSelect={setSelectedId} />
         ) : (
           <div className="rounded-3xl border border-dashed border-white/10 p-6 text-center text-muted-foreground">
             <Radio className="mx-auto mb-2 size-6 opacity-50" />
@@ -57,7 +57,7 @@ export function InvestView({ onInvest }: { onInvest: InvestFn }) {
                   startup={s}
                   enabled={canInvestIn(config, s.id)}
                   selected={target?.id === s.id}
-                  onSelect={() => setSelectedId(s.id)}
+                  onSelect={setSelectedId}
                 />
               ))}
             </ul>
@@ -79,7 +79,7 @@ const ActiveCard = memo(function ActiveCard({
 }: {
   startup: Startup;
   selected: boolean;
-  onSelect: () => void;
+  onSelect: (id: string) => void;
 }) {
   const mine = useInvestorStore(selectStartupHolding(startup.id));
 
@@ -87,7 +87,7 @@ const ActiveCard = memo(function ActiveCard({
     <motion.button
       type="button"
       key={startup.id}
-      onClick={onSelect}
+      onClick={() => onSelect(startup.id)}
       initial={{ opacity: 0, y: 12, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: "spring", stiffness: 160, damping: 18 }}
@@ -130,7 +130,7 @@ const StartupRow = memo(function StartupRow({
   startup: Startup;
   enabled: boolean;
   selected: boolean;
-  onSelect: () => void;
+  onSelect: (id: string) => void;
 }) {
   const mine = useInvestorStore(selectStartupHolding(startup.id));
 
@@ -139,7 +139,7 @@ const StartupRow = memo(function StartupRow({
       <button
         type="button"
         disabled={!enabled}
-        onClick={onSelect}
+        onClick={() => onSelect(startup.id)}
         aria-pressed={selected}
         className={cn(
           "relative flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition active:scale-[0.98]",
@@ -184,6 +184,11 @@ function InvestPad({
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md px-3 pb-[max(env(safe-area-inset-bottom),12px)]">
       <div className="rounded-3xl border border-white/10 bg-card/95 p-3 shadow-2xl shadow-black backdrop-blur-xl">
+        {balance <= 0 && (
+          <p role="status" className="mb-3 rounded-2xl bg-emerald-500/10 px-3 py-2.5 text-center text-sm font-semibold text-emerald-300">
+            Tüm bütçeni yatırdın! 🎉 Sonuçlar için gözler sahnede.
+          </p>
+        )}
         {target ? (
           <>
             <div className="mb-3 flex items-center gap-2 px-1 text-sm text-muted-foreground">

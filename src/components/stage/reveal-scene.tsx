@@ -145,7 +145,7 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
         </AnimatePresence>
       </header>
 
-      <div className={cn("grid min-h-0 flex-1 gap-[64px]", rest.length > 0 ? "grid-cols-[780px_1fr]" : "grid-cols-1")}>
+      <div className={cn("grid min-h-0 flex-1 gap-[64px]", rest.length > 0 ? "grid-cols-[780px_minmax(0,1fr)]" : "grid-cols-1")}>
         {/* 4. ve sonrası — alttan üste açılır */}
         {rest.length > 0 && (
           <ol className="flex flex-col justify-end gap-[14px] pb-[10px]">
@@ -156,8 +156,9 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
               return (
                 <li key={s.id} className="flex h-[84px] items-center gap-[20px]">
                   <span className="w-[64px] text-right text-[34px] font-black text-zinc-500 tabular">#{rank}</span>
-                  <AnimatePresence mode="wait">
-                    {revealed ? (
+                  {/* AnimatePresence mode="wait" bilerek yok: yer tutucunun çıkışını beklemek,
+                      tarayıcı kareleri kısarsa açılışı geciktiriyordu. Doğrudan değiştirilir. */}
+                  {revealed ? (
                       <motion.div
                         key="r"
                         initial={{ opacity: 0, y: 40 }}
@@ -182,9 +183,8 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
                         </span>
                       </motion.div>
                     ) : (
-                      <motion.div key="h" exit={{ opacity: 0 }} className="h-[64px] flex-1 rounded-[16px] border border-dashed border-white/10 bg-white/[0.02]" />
+                      <div key="h" className="h-[64px] flex-1 rounded-[16px] border border-dashed border-white/10 bg-white/[0.02]" />
                     )}
-                  </AnimatePresence>
                 </li>
               );
             })}

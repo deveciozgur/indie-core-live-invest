@@ -17,9 +17,12 @@ const ANON_NAMES = ["Anonim Melek", "Gizemli Balina", "Sessiz Yatırımcı", "G�
 export function Onboarding({
   budget,
   onJoin,
+  persistent,
 }: {
   budget: number | null;
   onJoin: (nickname: string) => Promise<ActionResult<unknown>>;
+  /** false → gizli sekme vb.; sayfa yenilenince kimlik kaybolabilir */
+  persistent: boolean;
 }) {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +33,8 @@ export function Onboarding({
     setError(null);
     startTransition(async () => {
       const res = await onJoin(nickname);
-      if (!res.ok) setError(res.fieldErrors?.nickname ?? errorMessage(res.error));
+      // Sunucu doğrulama mesajı (ör. "Bu takma ad dev ekranda gösterilemez") varsa onu göster
+      if (!res.ok) setError(Object.values(res.fieldErrors ?? {})[0] ?? errorMessage(res.error));
     });
   };
 
@@ -115,6 +119,11 @@ export function Onboarding({
           <p className="pt-1 text-center text-xs text-muted-foreground">
             Kayıt yok, şifre yok. Tamamen eğlence amaçlı sanal para. 🎮
           </p>
+          {!persistent && (
+            <p role="note" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-center text-xs text-amber-200">
+              Gizli sekmedesin gibi görünüyor: sayfayı yenilersen veya kapatırsan bakiyen kaybolabilir.
+            </p>
+          )}
         </form>
       </motion.section>
     </main>

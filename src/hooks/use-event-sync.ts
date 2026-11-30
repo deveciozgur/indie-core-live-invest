@@ -1,0 +1,152 @@
+"use client";
+
+import { useEffect } from "react";
+import { getBrowserClient } from "@/lib/supabase/client";
+import { useEventStore } from "@/stores/event-store";
+import type { EventConfig } from "@/types/database";
+
+/**
+ * event_config + startups'ı store'a senkronlar.
+ *
+ * KOTA STRATEJİSİ (Supabase Free: Realtime 200 bağlantı / 100 mesaj/sn):
+ *
+ *  "mobile"  → Realtime YOK. Tek satırlık event_config birincil anahtarla
+ *              ~2,5 sn'de bir okunur (rastgele kaydırmalı, 500 telefon aynı anda vurmasın).
+ *              Girişim listesi yalnızca data_version değişince çekilir.
+ *  "display" → (sahne, admin — 2–3 istemci) Realtime yalnızca event_config için:
+ *              mod değişikliği anında gelir. Realtime koparsa yoklama devam eder.
+ *              Fon toplamları için startups `startupsPollMs` aralıkla toplu okunur:
+ *              yatırım başına Realtime mesajı yok, en fazla saniyede bir yeniden çizim.
+ *
+ * Her iki modda: sekme görünür olunca / ağ geri gelince anında tazelenir. Son başarılı
+ * yanıt `OFFLINE_AFTER_MS`'den eskiyse durum "offline" olur. Unmount'ta tüm zamanlayıcı ve
+ * kanallar temizlenir.
+ */
+
+const OFFLINE_AFTER_MS = 9000;
+
+let refreshNow: (() => void) | null = null;
+/** Bir işlem "mod değişmiş olabilir" ipucu verdiğinde (ör. VOTING_CLOSED) anında tazele. */
+export function requestEventRefresh() {
+  refreshNow?.();
+}
+
+export function useEventSync(
+  opts: { mode: "mobile" } | { mode: "display"; startupsPollMs?: number },
+) {
+  const mode = opts.mode;
+  const startupsPollMs = opts.mode === "display" ? (opts.startupsPollMs ?? 1000) : 0;
+
+  useEffect(() => {
+    const store = useEventStore.getState;
+    let client;
+    try {
+      client = getBrowserClient();
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "Supabase yapılandırılmamış";
+      queueMicrotask(() => {
+        store().setError(message);
+        store().setStatus("offline");
+      });
+      return;
+    }
+    const sb = client;
+    let disposed = false;
+    let lastOk = 0;
+    let lastVersion: number | null = null;
+    // Bekleyen zamanlayıcılar — tetiklenen kümeden çıkar (saatlerce açık sahnede birikmesin)
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    const schedule = (fn: () => void, ms: number) => {
+      const id = setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, ms);
+      timers.add(id);
+    };
+
+    const markOk = () => {
+      lastOk = Date.now();
+      store().setStatus("live");
+    };
+
+    const loadStartups = async () => {
+      const { data, error } = await sb.from("startups").select("*").order("pitch_order");
+      if (disposed) return;
+      if (error) return store().setError(error.message);
+      store().setStartups(data, { fromServer: true });
+      markOk();
+    };
+
+    const applyConfig = (cfg: EventConfig) => {
+      const versionChanged = lastVersion !== null && cfg.data_version !== lastVersion;
+      lastVersion = cfg.data_version;
+      store().setConfig(cfg, { fromServer: true });
+      // Mobil startups'ı yoklamaz → sürüm değişince (liste düzenlendi / sıfırlandı) çek
+      if (versionChanged && mode === "mobile") void loadStartups();
+    };
+
+    const loadConfig = async () => {
+      const { data, error } = await sb.from("event_config").select("*").eq("id", 1).single();
+      if (disposed) return;
+      if (error) return store().setError(error.message);
+      applyConfig(data);
+      markOk();
+    };
+
+    const refreshAll = () => {
+      void loadConfig();
+      void loadStartups();
+    };
+    refreshNow = refreshAll;
+
+    // Periyodik döngü (sekme gizliyken atlanır — mobilde pil ve kota tasarrufu)
+    const loop = (fn: () => Promise<void>, everyMs: number, jitterMs: number) => {
+      const tick = async () => {
+        if (disposed) return;
+        if (document.visibilityState === "visible") await fn().catch(() => {});
+        if (!disposed) schedule(() => void tick(), everyMs + Math.random() * jitterMs);
+      };
+      schedule(() => void tick(), everyMs + Math.random() * jitterMs);
+    };
+
+    refreshAll();
+
+    let channel: ReturnType<typeof sb.channel> | null = null;
+    if (mode === "mobile") {
+      loop(loadConfig, 2500, 1000);
+    } else {
+      channel = sb
+        .channel(`event-config-${crypto.randomUUID()}`)
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "event_config" }, (payload) => {
+          applyConfig(payload.new as EventConfig);
+          markOk();
+        })
+        .subscribe((status) => {
+          if (!disposed && status === "SUBSCRIBED") refreshAll(); // (yeniden) bağlanınca kaçanları al
+        });
+      loop(loadConfig, 4000, 500); // Realtime koparsa yedek
+      loop(loadStartups, startupsPollMs, 150);
+    }
+
+    // Bağlantı sağlığı
+    const health = setInterval(() => {
+      if (lastOk && Date.now() - lastOk > OFFLINE_AFTER_MS) store().setStatus("offline");
+    }, 2000);
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refreshAll();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", onVisible);
+
+    return () => {
+      disposed = true;
+      if (refreshNow === refreshAll) refreshNow = null;
+      timers.forEach(clearTimeout);
+      clearInterval(health);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", onVisible);
+      if (channel) void sb.removeChannel(channel);
+    };
+  }, [mode, startupsPollMs]);
+}

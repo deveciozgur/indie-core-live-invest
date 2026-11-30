@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Maximize, Volume2, WifiOff } from "lucide-react";
-import { useEventRealtime } from "@/hooks/use-event-realtime";
+import { useEventSync } from "@/hooks/use-event-sync";
 import { useEventStats } from "@/hooks/use-event-stats";
 import { useStageFeed, type FeedItem } from "@/hooks/use-stage-feed";
 import { audioReady, playCoin, unlockAudio } from "@/lib/sound";
@@ -20,11 +20,14 @@ const getOrigin = () => window.location.origin;
 const getServerOrigin = () => "";
 
 export function StageApp() {
-  useEventRealtime({ liveStartups: true });
+  useEventSync({ mode: "display", startupsPollMs: 1000 });
   const stats = useEventStats(2000, 14);
   const config = useEventStore((s) => s.config);
   const connection = useEventStore((s) => s.status);
   const error = useEventStore((s) => s.error);
+  // Açıklama sahnesi sıralamayı mount anında sabitler; liste gelmeden açılırsa (sayfa
+  // yenilenince) boş kalıyordu → sahneler girişimler yüklenene kadar beklenir.
+  const startupsLoaded = useEventStore((s) => s.startupsLoaded);
 
   const origin = useSyncExternalStore(noop, getOrigin, getServerOrigin);
   const joinUrl = (process.env.NEXT_PUBLIC_SITE_URL || origin).replace(/\/$/, "");
@@ -73,7 +76,7 @@ export function StageApp() {
         <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" />
 
         <AnimatePresence mode="wait">
-          {config && mode && (
+          {config && mode && startupsLoaded && (
             <motion.div
               key={mode}
               className="absolute inset-0"
