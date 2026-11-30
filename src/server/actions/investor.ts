@@ -57,6 +57,7 @@ export async function getInvestorSession(token: string): Promise<ActionResult<In
         nickname: row.nickname,
         remaining_budget: row.remaining_budget,
         total_invested: row.total_invested,
+        is_banned: row.is_banned,
       },
       portfolio: await loadPortfolio(row.investor_id),
     };
@@ -81,6 +82,7 @@ export async function joinEvent(token: string, nickname: string): Promise<Action
         nickname: row.nickname,
         remaining_budget: row.remaining_budget,
         total_invested: row.total_invested,
+        is_banned: row.is_banned,
       },
       portfolio: row.is_new ? [] : await loadPortfolio(row.investor_id),
     };

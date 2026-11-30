@@ -102,7 +102,7 @@ export function useInvest({ getToken, refresh }: { getToken: () => string | null
         vibrate(HAPTIC.error);
         toast.error(error === "UNKNOWN" ? "Bağlantı sorunu — yatırım gönderilemedi, bakiyen iade edildi." : errorMessage(error!));
         // Sunucu durumu bizimkiyle ayrışmış olabilir → gerçek bakiyeyi çek
-        if (error === "INVESTOR_NOT_FOUND" || error === "INSUFFICIENT_FUNDS") void refresh();
+        if (error === "INVESTOR_NOT_FOUND" || error === "INSUFFICIENT_FUNDS" || error === "INVESTOR_BANNED") void refresh();
         // Telefonlar durumu yoklamayla alır (≤3 sn gecikme); sunucu "kapalı" dediyse hemen tazele
         if (error === "VOTING_CLOSED" || error === "STARTUP_NOT_ACTIVE" || error === "STARTUP_NOT_FOUND") requestEventRefresh();
       })();

@@ -31,6 +31,8 @@ export const ERROR_MESSAGES: Record<ActionErrorCode, string> = {
   INSUFFICIENT_FUNDS: "Bakiyen yetersiz.",
   RATE_LIMITED: "Biraz yavaş! Tekrar dene.",
   INVALID_ORDER: "Sıralama güncel değil, sayfayı yenileyip tekrar dene.",
+  INVESTOR_BANNED: "Hesabın yönetici tarafından engellendi.",
+  INVALID_NICKNAME: "Geçersiz takma ad.",
   UNAUTHORIZED: "Bu işlem için yönetici girişi gerekli.",
   LOGIN_LOCKED: "Çok fazla hatalı deneme. 10 dakika sonra tekrar dene.",
   INVALID_CREDENTIALS: "Anahtar hatalı.",

@@ -100,6 +100,7 @@ export type Database = {
           remaining_budget: number;
           total_invested: number;
           last_invested_at: string | null;
+          is_banned: boolean;
           created_at: string;
         };
         Insert: {
@@ -109,6 +110,7 @@ export type Database = {
           remaining_budget: number;
           total_invested?: number;
           last_invested_at?: string | null;
+          is_banned?: boolean;
           created_at?: string;
         };
         Update: {
@@ -118,6 +120,7 @@ export type Database = {
           remaining_budget?: number;
           total_invested?: number;
           last_invested_at?: string | null;
+          is_banned?: boolean;
           created_at?: string;
         };
         Relationships: [];
@@ -177,6 +180,7 @@ export type Database = {
           remaining_budget: number;
           total_invested: number;
           is_new: boolean;
+          is_banned: boolean;
         }[];
       };
       execute_investment: {
@@ -200,6 +204,14 @@ export type Database = {
       reorder_startups: {
         Args: { p_ids: string[] };
         Returns: undefined;
+      };
+      admin_rename_investor: {
+        Args: { p_investor_id: string; p_nickname: string };
+        Returns: undefined;
+      };
+      admin_set_investor_banned: {
+        Args: { p_investor_id: string; p_banned: boolean; p_void_investments?: boolean };
+        Returns: { voided_count: number; voided_amount: number }[];
       };
       reset_event_data: {
         Args: { p_delete_investors?: boolean };
@@ -255,7 +267,13 @@ export type StageMode = Enums<"stage_mode">;
 export type InvestmentScope = Enums<"investment_scope">;
 
 /** İstemciye gönderilebilen yatırımcı görünümü — parmak izi ASLA dahil edilmez. */
-export type InvestorPublic = Pick<Tables<"investors">, "id" | "nickname" | "remaining_budget" | "total_invested">;
+export type InvestorPublic = Pick<Tables<"investors">, "id" | "nickname" | "remaining_budget" | "total_invested" | "is_banned">;
+
+/** Admin moderasyon listesi satırı — parmak izi YOK. */
+export type InvestorAdminRow = Pick<
+  Tables<"investors">,
+  "id" | "nickname" | "remaining_budget" | "total_invested" | "is_banned" | "created_at"
+>;
 
 export const STAGE_MODES = [
   "LOBBY_QR",
@@ -281,6 +299,8 @@ export const RPC_ERROR_CODES = [
   "INSUFFICIENT_FUNDS",
   "RATE_LIMITED",
   "INVALID_ORDER",
+  "INVESTOR_BANNED",
+  "INVALID_NICKNAME",
 ] as const;
 export type RpcErrorCode = (typeof RPC_ERROR_CODES)[number];
 

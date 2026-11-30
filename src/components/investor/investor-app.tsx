@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Briefcase, Loader2, Lock, Trophy, WifiOff, Zap } from "lucide-react";
+import { Ban, Briefcase, Loader2, Lock, Trophy, WifiOff, Zap } from "lucide-react";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
@@ -29,6 +29,7 @@ export function InvestorApp() {
   const config = useEventStore((s) => s.config);
   const eventError = useEventStore((s) => s.error);
   const status = useInvestorStore((s) => s.status);
+  const isBanned = useInvestorStore((s) => s.isBanned);
 
   let content: React.ReactNode;
   if (eventError && !config) {
@@ -43,6 +44,8 @@ export function InvestorApp() {
     );
   } else if (status === "anonymous") {
     content = <Onboarding budget={config.initial_budget} onJoin={session.join} persistent={session.isPersistent()} />;
+  } else if (isBanned) {
+    content = <BannedScreen />;
   } else {
     content = <Dashboard onInvest={invest} />;
   }
@@ -156,6 +159,22 @@ function Banner({
         <span className="text-sm opacity-80">{children}</span>
       </span>
     </motion.div>
+  );
+}
+
+/** Yönetici tarafından engellenen yatırımcı — yatırım yapamaz, adı ekranda gizlidir. */
+function BannedScreen() {
+  return (
+    <main className="grid min-h-dvh place-items-center p-6 text-center">
+      <div className="max-w-xs space-y-4">
+        <Ban className="mx-auto size-12 text-destructive" />
+        <h1 className="text-xl font-bold">Hesabın engellendi</h1>
+        <p className="text-sm text-muted-foreground text-pretty">
+          Etkinlik yöneticisi bu cihazdan yatırım yapılmasını durdurdu. Bir hata olduğunu düşünüyorsan görevlilere
+          danışabilirsin.
+        </p>
+      </div>
+    </main>
   );
 }
 

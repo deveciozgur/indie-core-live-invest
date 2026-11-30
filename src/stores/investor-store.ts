@@ -27,6 +27,8 @@ export interface PendingInvestment {
 interface InvestorState {
   status: SessionStatus;
   nickname: string | null;
+  /** Yönetici tarafından engellendi → yatırım ekranı yerine bilgi ekranı */
+  isBanned: boolean;
   confirmedBalance: number;
   confirmedInvested: number;
   /** startupId → onaylı toplam */
@@ -43,6 +45,7 @@ interface InvestorState {
 export const useInvestorStore = create<InvestorState>()((set) => ({
   status: "loading",
   nickname: null,
+  isBanned: false,
   confirmedBalance: 0,
   confirmedInvested: 0,
   portfolio: {},
@@ -51,15 +54,16 @@ export const useInvestorStore = create<InvestorState>()((set) => ({
   applySession: (session) =>
     set((s) => {
       if (!session) {
-        return { status: "anonymous", nickname: null, confirmedBalance: 0, confirmedInvested: 0, portfolio: {}, pending: [] };
+        return { status: "anonymous", nickname: null, isBanned: false, confirmedBalance: 0, confirmedInvested: 0, portfolio: {}, pending: [] };
       }
       // Yanıtı beklenen işlem varken sunucu görüntüsü onu içeriyor da olabilir, içermiyor
       // da — bakiye/portföy uygulanırsa çift sayım riski var. Bu durumda yalnızca kimlik
       // güncellenir; bakiye zaten her onay yanıtıyla sunucudan geliyor.
-      if (s.pending.length > 0) return { status: "ready", nickname: session.investor.nickname };
+      if (s.pending.length > 0) return { status: "ready", nickname: session.investor.nickname, isBanned: session.investor.is_banned };
       return {
         status: "ready",
         nickname: session.investor.nickname,
+        isBanned: session.investor.is_banned,
         confirmedBalance: session.investor.remaining_budget,
         confirmedInvested: session.investor.total_invested,
         portfolio: Object.fromEntries(session.portfolio.map((p) => [p.startup_id, p.amount])),

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
+import { connection } from "next/server";
 import { AdminConsole } from "@/components/admin/admin-console";
 import { LoginScreen } from "@/components/admin/login-screen";
 import { verifyAdminSession } from "@/server/auth/admin-session";
@@ -10,6 +11,9 @@ import { verifyAdminSession } from "@/server/auth/admin-session";
  * içinde (runAdmin) tekrar yapılır.
  */
 async function AdminGate() {
+  // Oturum doğrulaması Date.now() ile süre kontrol eder → render istek anında yapılmalı
+  // (Cache Components önceden render ederken zamana bağlı değer kullanılamaz).
+  await connection();
   return (await verifyAdminSession()) ? <AdminConsole /> : <LoginScreen />;
 }
 

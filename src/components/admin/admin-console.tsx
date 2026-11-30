@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { logoutAdmin } from "@/server/actions/admin-auth";
 import { useEventStore } from "@/stores/event-store";
 import { StageDirector } from "./stage-director";
+import { InvestorModeration } from "./investor-moderation";
 import { StartupList } from "./startup-list";
 import { SystemPanel } from "./system-panel";
 
@@ -93,6 +94,7 @@ export function AdminConsole() {
         <>
           <StageDirector />
           <StartupList />
+          <InvestorModeration />
           <SystemPanel />
         </>
       ) : (
