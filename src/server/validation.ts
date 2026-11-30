@@ -1,0 +1,70 @@
+import "server-only";
+
+import { z } from "zod";
+import { INVESTMENT_SCOPES, STAGE_MODES } from "@/types/database";
+
+/**
+ * Sunucu tarafı girdi doğrulama. İstemciden gelen HİÇBİR değere güvenilmez;
+ * TypeScript tipleri çalışma zamanında koruma sağlamaz.
+ */
+
+/** Postgres BIGINT güvenli sınırı (JS Number.MAX_SAFE_INTEGER altında). */
+const MAX_AMOUNT = 1_000_000_000_000;
+
+export const uuidSchema = z.uuid({ error: "Geçersiz kimlik." });
+
+/** localStorage'daki cihaz anahtarı — istemcide crypto.randomUUID() ile üretilir. */
+export const deviceTokenSchema = z.uuid({ error: "Geçersiz cihaz anahtarı." });
+
+export const nicknameSchema = z
+  .string()
+  .transform((s) => s.replace(/\s+/g, " ").trim())
+  .pipe(z.string().min(1, "Takma ad boş olamaz.").max(32, "Takma ad en fazla 32 karakter olabilir."));
+
+export const amountSchema = z
+  .number({ error: "Geçersiz miktar." })
+  .int("Miktar tam sayı olmalı.")
+  .positive("Miktar pozitif olmalı.")
+  .max(MAX_AMOUNT, "Miktar çok büyük.");
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `En fazla ${max} karakter.`)
+    .optional()
+    .transform((s) => s ?? "");
+
+export const startupInputSchema = z.object({
+  name: z.string().trim().min(1, "Girişim adı zorunlu.").max(80, "En fazla 80 karakter."),
+  tagline: optionalText(140),
+  description: optionalText(600),
+  founders: optionalText(200).transform((s) => (s === "" ? null : s)),
+  logo_url: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .transform((s) => (s ? s : null))
+    .refine((s) => s === null || /^https?:\/\/\S+$/i.test(s), "Logo adresi http(s):// ile başlamalı."),
+  pitch_order: z.number().int().min(0).max(10_000).optional(),
+});
+export type StartupInput = z.input<typeof startupInputSchema>;
+
+export const stageModeSchema = z.enum(STAGE_MODES);
+export const investmentScopeSchema = z.enum(INVESTMENT_SCOPES);
+export const initialBudgetSchema = amountSchema;
+
+export const reorderSchema = z.array(uuidSchema).min(1).max(500);
+
+export { RESET_CONFIRMATION } from "@/lib/constants";
+
+/** Zod hatalarını { alan: ilk mesaj } biçimine çevirir (form alanlarında göstermek için). */
+export function fieldErrors(error: z.ZodError): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = issue.path.join(".") || "_";
+    out[key] ??= issue.message;
+  }
+  return out;
+}

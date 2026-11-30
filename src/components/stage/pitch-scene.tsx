@@ -1,0 +1,115 @@
+"use client";
+
+import { useCallback } from "react";
+import { motion } from "framer-motion";
+import { Rocket, TrendingUp, Users } from "lucide-react";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { StartupLogo } from "@/components/StartupLogo";
+import type { FeedItem } from "@/hooks/use-stage-feed";
+import { formatIC } from "@/lib/format";
+import { useEventStore } from "@/stores/event-store";
+import { Eyebrow, LiveFeed, MiniQr } from "./shared";
+
+/**
+ * PITCHING — solda sahnedeki girişimin profili + canlı fon sayacı,
+ * sağda kısmalı canlı yatırım akışı, köşede sabit mini QR.
+ */
+export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; feed: FeedItem[]; investorCount: number }) {
+  const startups = useEventStore((s) => s.startups);
+  const activeId = useEventStore((s) => s.config?.active_startup_id ?? null);
+  const active = startups.find((s) => s.id === activeId) ?? null;
+  const nameOf = useCallback((id: string) => startups.find((s) => s.id === id)?.name, [startups]);
+
+  const total = startups.reduce((sum, s) => sum + s.total_raised, 0);
+  const share = active && total > 0 ? active.total_raised / total : 0;
+
+  return (
+    <div className="absolute inset-0 grid grid-cols-[1fr_640px] gap-[56px] px-[80px] py-[64px]">
+      {/* SOL — girişim profili */}
+      <section className="flex min-h-0 flex-col justify-center">
+        {active ? (
+          <motion.div
+            key={active.id}
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ type: "spring", stiffness: 70, damping: 16 }}
+            className="space-y-[36px]"
+          >
+            <span className="inline-flex items-center gap-[12px] rounded-full bg-orange-500 px-[22px] py-[10px] text-[22px] font-extrabold tracking-widest text-black">
+              <span className="size-[12px] animate-pulse rounded-full bg-black" /> ŞU AN SAHNEDE
+            </span>
+
+            <div className="flex items-center gap-[40px]">
+              <StartupLogo startup={active} className="size-[176px] text-[64px]" rounded="rounded-[40px]" />
+              <div className="min-w-0">
+                <h1 className="truncate text-[104px] font-extrabold leading-none tracking-tight">{active.name}</h1>
+                {active.tagline && <p className="mt-[18px] text-[36px] font-medium text-violet-200">{active.tagline}</p>}
+              </div>
+            </div>
+
+            {active.description && <p className="max-w-[1000px] text-[30px] leading-snug text-zinc-400">{active.description}</p>}
+            {active.founders && (
+              <p className="flex items-center gap-[14px] text-[28px] text-zinc-300">
+                <Users className="size-[32px] text-zinc-500" /> {active.founders}
+              </p>
+            )}
+
+            {/* Canlı fon sayacı */}
+            <div className="rounded-[36px] border border-white/10 bg-white/[0.03] p-[40px]">
+              <p className="flex items-center gap-[12px] text-[22px] font-bold uppercase tracking-[0.25em] text-zinc-400">
+                <TrendingUp className="size-[28px] text-emerald-400" /> Toplanan fon
+              </p>
+              <p className="mt-[12px] text-[128px] font-extrabold leading-none text-emerald-400 tabular">
+                <AnimatedNumber value={active.total_raised} stiffness={55} />
+                <span className="ml-[20px] text-[44px] text-emerald-700">$IC</span>
+              </p>
+              <div className="mt-[28px] h-[18px] overflow-hidden rounded-full bg-white/10">
+                <motion.div
+                  className="relative h-full rounded-full bg-gradient-to-r from-violet-500 via-orange-400 to-emerald-400"
+                  animate={{ width: `${Math.max(2, share * 100)}%` }}
+                  transition={{ type: "spring", stiffness: 50, damping: 16 }}
+                >
+                  <div className="animate-shimmer absolute inset-0" />
+                </motion.div>
+              </div>
+              <p className="mt-[14px] text-[24px] text-zinc-500">Salondaki toplam fonun %{Math.round(share * 100)}&apos;i</p>
+            </div>
+          </motion.div>
+        ) : (
+          <div className="space-y-[24px] text-center">
+            <Rocket className="mx-auto size-[120px] text-violet-400" />
+            <h1 className="text-[84px] font-extrabold">Sıradaki girişim hazırlanıyor…</h1>
+            <p className="text-[36px] text-zinc-400">Yatırım bütçeni hazır tut!</p>
+          </div>
+        )}
+      </section>
+
+      {/* SAĞ — canlı akış */}
+      <section className="relative flex min-h-0 flex-col rounded-[36px] border border-white/10 bg-black/40 p-[32px] backdrop-blur">
+        <div className="mb-[24px] flex items-center justify-between">
+          <h2 className="flex items-center gap-[14px] text-[30px] font-extrabold">
+            <span className="relative flex size-[16px]">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-500 opacity-75" />
+              <span className="relative inline-flex size-[16px] rounded-full bg-rose-500" />
+            </span>
+            CANLI YATIRIM AKIŞI
+          </h2>
+          <span className="text-[24px] text-zinc-400">
+            <b className="text-white tabular">{formatIC(investorCount)}</b> yatırımcı
+          </span>
+        </div>
+
+        <div className="relative mb-[190px] min-h-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
+          <LiveFeed items={feed} highlightStartupId={active?.id} nameOf={nameOf} />
+          {feed.length === 0 && <p className="pt-[160px] text-center text-[30px] text-zinc-500">İlk yatırımı kim yapacak? 👀</p>}
+        </div>
+
+        <MiniQr joinUrl={joinUrl} className="absolute right-[32px] bottom-[32px]" />
+      </section>
+
+      <Eyebrow className="absolute left-[80px] top-[28px] text-[18px] opacity-60">
+        <span lang="en">Indie Core</span> · Demo Day
+      </Eyebrow>
+    </div>
+  );
+}
