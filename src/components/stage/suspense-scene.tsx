@@ -20,9 +20,9 @@ export function SuspenseScene() {
   return (
     <div className="absolute inset-0 flex flex-col px-[120px] py-[72px] tall:px-[56px] tall:py-[120px]">
       <header className="mb-[48px] text-center">
-        <Eyebrow>Demo Day Yatırım Sıralaması</Eyebrow>
+        <Eyebrow>Community Choice Sıralaması</Eyebrow>
         <h1 className="mt-[16px] font-display text-[100px] font-bold leading-none tracking-tight text-balance tall:leading-[1.1]">
-          Halk Oylaması <span className="text-gradient">şampiyonu kim?</span>
+          Community Choice <span className="text-gradient">şampiyonu kim?</span>
         </h1>
       </header>
 

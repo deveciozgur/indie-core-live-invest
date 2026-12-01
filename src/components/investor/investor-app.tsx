@@ -76,7 +76,7 @@ function Dashboard({ onInvest }: { onInvest: ReturnType<typeof useInvest> }) {
 
         {locked && (
           <Banner icon={<Lock className="size-5" />} tone="rose" title="Oylama şu anda kilitli">
-            Halk Oylaması sonuçları hesaplanıyor…
+            Community Choice sonuçları hesaplanıyor…
           </Banner>
         )}
         {results && (

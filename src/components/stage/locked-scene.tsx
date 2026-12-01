@@ -29,7 +29,7 @@ export function LockedScene({ stats }: { stats: EventStats | null }) {
 
       <Eyebrow>Yatırımlar kapandı</Eyebrow>
       <h1 className="mt-[20px] font-display text-[116px] font-bold leading-none tracking-tight text-balance tall:text-[100px] tall:leading-[1.05]">
-        Halk Oylaması kilitlendi
+        Community Choice oylaması kilitlendi
       </h1>
       <p className="mt-[28px] text-[44px] text-zinc-300 text-balance">
         Sonuçlar hesaplanıyor

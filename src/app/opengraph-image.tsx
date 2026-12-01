@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 // WhatsApp / Telegram / X paylaşım önizlemesi (build anında bir kez üretilir)
-export const alt = "Indie Core Live Invest — Halk Oylaması";
+export const alt = "Indie Core Live Invest — Community Choice";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -26,7 +26,7 @@ export default function OpengraphImage() {
         </div>
         <div style={{ display: "flex", fontSize: 104, fontWeight: 800, lineHeight: 1.05, marginTop: 24 }}>Live Invest</div>
         <div style={{ display: "flex", fontSize: 40, color: "#d4d4d8", marginTop: 28, maxWidth: 950 }}>
-          Girişimlere canlı yatırım yapın, Halk Oylaması şampiyonunu birlikte belirleyelim.
+          Girişimlere canlı yatırım yapın, Community Choice şampiyonunu birlikte belirleyelim.
         </div>
         <div
           style={{
