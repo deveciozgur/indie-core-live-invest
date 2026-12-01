@@ -88,7 +88,7 @@ export function AdminConsole() {
         <Stat
           icon={<ModeIcon />}
           label="Sahne"
-          value={config ? stageModeMeta(config.stage_mode).label : "—"}
+          value={config ? stageModeMeta(config.stage_mode).status : "—"}
           accent
           className="col-span-3 sm:col-span-1"
         />
