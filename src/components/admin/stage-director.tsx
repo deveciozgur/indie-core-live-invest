@@ -200,7 +200,7 @@ export function StageDirector() {
           <SettingSwitch
             id="sound"
             label="Sahne ses efektleri"
-            hint="Yatırım geldikçe ka-ching, açıklamada fanfar"
+            hint="Yeni yatırımlarda ve sonuç açıklamasında ses efekti"
             checked={config.sound_enabled}
             onChange={(on) => void optimistic({ sound_enabled: on }, () => setSoundEnabled(on))}
           />
@@ -242,9 +242,9 @@ export function StageDirector() {
       <AlertDialog open={confirmReveal} onOpenChange={setConfirmReveal}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Büyük açıklama başlasın mı?</AlertDialogTitle>
+            <AlertDialogTitle>Sonuçlar açıklansın mı?</AlertDialogTitle>
             <AlertDialogDescription>
-              Dev ekranda sıralama sonuncudan birinciye açıklanacak. Yatırımlar kapalı kalır.
+              Sahne ekranında sıralama sonuncudan birinciye doğru açıklanacak. Yatırımlar kapalı kalır.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -252,7 +252,7 @@ export function StageDirector() {
             <AlertDialogAction
               onClick={() => void optimistic({ stage_mode: "LEADERBOARD_REVEAL" }, () => setStageMode("LEADERBOARD_REVEAL"))}
             >
-              Açıkla 🏆
+              Sonuçları Açıkla
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

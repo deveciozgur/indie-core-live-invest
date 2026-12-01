@@ -34,7 +34,7 @@ export function PortfolioView({ embedded = false }: { embedded?: boolean }) {
   return (
     <div className={embedded ? "space-y-3" : "space-y-4 px-4 pt-4 pb-10 lg:px-6 lg:pt-6"}>
       <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(140deg,rgba(124,58,237,0.24),rgba(17,17,24,0.9)_60%)] p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Toplam yatırımın</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Toplam yatırımınız</p>
         <p className="mt-1 font-display text-3xl font-bold tabular">
           {formatIC(total)} <span className="text-base text-emerald-300">$IC</span>
         </p>
@@ -53,13 +53,13 @@ export function PortfolioView({ embedded = false }: { embedded?: boolean }) {
           />
         </div>
         <p className="mt-2 text-xs text-zinc-400 tabular">
-          Bütçenin %{Math.round(share * 100)}&apos;ini {items.length} girişime yatırdın
+          Bütçenizin %{Math.round(share * 100)} kadarını {items.length} girişime yatırdınız
         </p>
       </section>
 
       {items.length === 0 ? (
         <p className={embedded ? "px-2 py-4 text-center text-sm text-zinc-400" : "py-10 text-center text-zinc-400"}>
-          Henüz yatırım yapmadın. İlk melek yatırımın seni bekliyor! 🚀
+          Henüz yatırım yapmadınız. Sahnedeki girişimlere yatırım yaparak portföyünüzü oluşturun.
         </p>
       ) : (
         <ul className="space-y-2" aria-label="Yatırım dağılımı">

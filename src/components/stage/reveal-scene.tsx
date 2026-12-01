@@ -134,15 +134,15 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
         <AnimatePresence mode="wait">
           {champion ? (
             <motion.div key="champ" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 120, damping: 10 }}>
-              <Eyebrow className="text-yellow-300">Halk oylaması şampiyonu</Eyebrow>
+              <Eyebrow className="text-yellow-300">Halk Oylaması şampiyonu</Eyebrow>
               <h1 className="mt-[12px] truncate font-display text-[112px] font-bold leading-none drop-shadow-[0_0_50px_rgba(250,204,21,0.4)] tall:whitespace-normal tall:text-[88px] tall:leading-[1.05] tall:text-balance">
                 🏆 <span className="text-gradient">{champion.name}</span>
               </h1>
             </motion.div>
           ) : (
             <motion.div key="title" exit={{ opacity: 0 }}>
-              <Eyebrow>Büyük final</Eyebrow>
-              <h1 className="mt-[12px] font-display text-[96px] font-bold leading-none tracking-tight">Ve halkın seçimi…</h1>
+              <Eyebrow>Demo Day Yatırım Sıralaması</Eyebrow>
+              <h1 className="mt-[12px] font-display text-[96px] font-bold leading-none tracking-tight">Ve Halk Oylaması sonuçları…</h1>
             </motion.div>
           )}
         </AnimatePresence>
@@ -277,22 +277,22 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
           >
             <Award
               icon={<Fish />}
-              title="Gecenin Balinası"
+              title="En Yüksek Tek Seferlik Yatırım"
               who={awards.whale?.nickname}
-              detail={awards.whale ? `Tek seferde ${formatIC(awards.whale.amount)} $IC → ${nameOf.get(awards.whale.startup_id) ?? "?"}` : ""}
+              detail={awards.whale ? `${formatIC(awards.whale.amount)} $IC · ${nameOf.get(awards.whale.startup_id) ?? "?"}` : ""}
             />
-            <Award icon={<Zap />} title="En Hızlı Parmak" who={awards.fastest_finger?.nickname} detail={awards.fastest_finger ? `${awards.fastest_finger.count} yatırım` : ""} />
+            <Award icon={<Zap />} title="En Aktif Yatırımcı" who={awards.fastest_finger?.nickname} detail={awards.fastest_finger ? `${awards.fastest_finger.count} yatırım işlemi` : ""} />
             <Award
               icon={<Gift />}
-              title="En Cömert Melek"
+              title="En Yüksek Toplam Yatırım"
               who={awards.most_generous?.nickname}
               detail={awards.most_generous ? `Toplam ${formatShort(awards.most_generous.amount)} $IC` : ""}
             />
             <Award
               icon={<HeartHandshake />}
-              title="Halkın Sevgilisi"
+              title="En Geniş Destekçi Tabanı"
               who={awards.crowd_favorite ? nameOf.get(awards.crowd_favorite.startup_id) : undefined}
-              detail={awards.crowd_favorite ? `${awards.crowd_favorite.backers} farklı destekçi` : ""}
+              detail={awards.crowd_favorite ? `${awards.crowd_favorite.backers} farklı yatırımcı` : ""}
             />
           </motion.div>
         )}

@@ -22,25 +22,25 @@ export type ActionResult<T = null> =
   | { ok: false; error: ActionErrorCode; fieldErrors?: Record<string, string> };
 
 export const ERROR_MESSAGES: Record<ActionErrorCode, string> = {
-  INVALID_FINGERPRINT: "Oturum bilgisi geçersiz. Sayfayı yenile.",
+  INVALID_FINGERPRINT: "Oturum bilgisi geçersiz. Lütfen sayfayı yenileyin.",
   INVALID_AMOUNT: "Geçersiz miktar.",
-  VOTING_CLOSED: "Yatırımlar şu an kapalı.",
-  STARTUP_NOT_ACTIVE: "Şu an sadece sahnedeki girişime yatırım yapılabiliyor.",
+  VOTING_CLOSED: "Yatırımlar şu anda kapalı.",
+  STARTUP_NOT_ACTIVE: "Şu anda yalnızca sahnedeki girişime yatırım yapılabilir.",
   STARTUP_NOT_FOUND: "Girişim bulunamadı.",
-  INVESTOR_NOT_FOUND: "Oturumun sıfırlanmış, lütfen tekrar katıl.",
-  INSUFFICIENT_FUNDS: "Bakiyen yetersiz.",
-  RATE_LIMITED: "Biraz yavaş! Tekrar dene.",
-  INVALID_ORDER: "Sıralama güncel değil, sayfayı yenileyip tekrar dene.",
-  INVESTOR_BANNED: "Hesabın yönetici tarafından engellendi.",
+  INVESTOR_NOT_FOUND: "Oturumunuz sıfırlandı. Lütfen etkinliğe yeniden katılın.",
+  INSUFFICIENT_FUNDS: "Yetersiz bakiye.",
+  RATE_LIMITED: "Çok hızlı işlem yapıldı. Lütfen birkaç saniye sonra tekrar deneyin.",
+  INVALID_ORDER: "Sıralama güncel değil. Lütfen sayfayı yenileyip tekrar deneyin.",
+  INVESTOR_BANNED: "Hesabınız etkinlik yönetimi tarafından askıya alındı.",
   INVALID_NICKNAME: "Geçersiz takma ad.",
   UNAUTHORIZED: "Bu işlem için yönetici girişi gerekli.",
-  LOGIN_LOCKED: "Çok fazla hatalı deneme. 10 dakika sonra tekrar dene.",
-  INVALID_CREDENTIALS: "Anahtar hatalı.",
+  LOGIN_LOCKED: "Çok fazla hatalı deneme yapıldı. Lütfen 10 dakika sonra tekrar deneyin.",
+  INVALID_CREDENTIALS: "Yönetici anahtarı hatalı.",
   ADMIN_NOT_CONFIGURED: "Sunucuda ADMIN_SECRET_KEY tanımlı değil veya çok kısa.",
-  VALIDATION_FAILED: "Girilen bilgileri kontrol et.",
+  VALIDATION_FAILED: "Lütfen girilen bilgileri kontrol edin.",
   CONFIRMATION_MISMATCH: "Onay metni eşleşmedi.",
   NOT_FOUND: "Kayıt bulunamadı.",
-  UNKNOWN: "Bir şeyler ters gitti, tekrar dene.",
+  UNKNOWN: "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
 };
 
 export function errorMessage(code: ActionErrorCode): string {

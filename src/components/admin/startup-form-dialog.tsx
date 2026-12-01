@@ -93,7 +93,7 @@ function StartupForm({ startup, onDone }: { startup: Startup | null; onDone: () 
     <form onSubmit={submit} noValidate>
       <DialogHeader>
         <DialogTitle>{startup ? "Girişimi düzenle" : "Yeni girişim"}</DialogTitle>
-        <DialogDescription>Sahnede ve izleyici ekranında görünecek bilgiler.</DialogDescription>
+        <DialogDescription>Sahne ekranında ve katılımcı ekranında görünecek bilgiler.</DialogDescription>
       </DialogHeader>
 
       <div className="my-5 space-y-4">
@@ -103,7 +103,7 @@ function StartupForm({ startup, onDone }: { startup: Startup | null; onDone: () 
         <Field id="tagline" label="Kısa slogan" error={errors.tagline}>
           <Input id="tagline" value={form.tagline} onChange={set("tagline")} maxLength={140} aria-invalid={!!errors.tagline} />
         </Field>
-        <Field id="description" label="Açıklama" hint="Sunum sırasında dev ekranda görünür" error={errors.description}>
+        <Field id="description" label="Açıklama" hint="Sunum sırasında sahne ekranında görünür" error={errors.description}>
           <Textarea
             id="description"
             value={form.description}

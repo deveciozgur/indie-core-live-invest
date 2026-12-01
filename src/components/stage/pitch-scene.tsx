@@ -74,14 +74,14 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
                   <div className="animate-shimmer absolute inset-0" />
                 </motion.div>
               </div>
-              <p className="mt-[14px] text-[24px] text-zinc-500">Salondaki toplam fonun %{Math.round(share * 100)}&apos;i</p>
+              <p className="mt-[14px] text-[24px] text-zinc-400">Toplam yatırımın %{Math.round(share * 100)} kadarı</p>
             </div>
           </motion.div>
         ) : (
           <div className="space-y-[24px] text-center">
             <Rocket className="mx-auto size-[120px] text-violet-400" />
-            <h1 className="font-display text-[84px] font-bold text-balance">Sıradaki girişim hazırlanıyor…</h1>
-            <p className="text-[36px] text-zinc-400">Yatırım bütçeni hazır tut!</p>
+            <h1 className="font-display text-[84px] font-bold text-balance">Bir sonraki sunum hazırlanıyor…</h1>
+            <p className="text-[36px] text-zinc-400">Sunum başladığında yatırımlarınızı yapabilirsiniz.</p>
           </div>
         )}
       </section>
@@ -103,7 +103,7 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
 
         <div className="relative mb-[190px] min-h-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
           <LiveFeed items={feed} highlightStartupId={active?.id} nameOf={nameOf} />
-          {feed.length === 0 && <p className="pt-[160px] text-center text-[30px] text-zinc-500">İlk yatırımı kim yapacak? 👀</p>}
+          {feed.length === 0 && <p className="pt-[160px] text-center text-[30px] text-zinc-400">İlk yatırım bekleniyor…</p>}
         </div>
 
         <MiniQr joinUrl={joinUrl} className="absolute right-[32px] bottom-[32px]" />

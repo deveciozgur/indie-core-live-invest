@@ -10,13 +10,13 @@ export interface Avatar {
 
 export const AVATARS: readonly Avatar[] = [
   { emoji: "🦄", title: "Unicorn Avcısı" },
-  { emoji: "🦈", title: "Köpekbalığı" },
+  { emoji: "🦈", title: "Stratejik Melek Yatırımcı" },
   { emoji: "🚀", title: "Erken Aşama Meleği" },
-  { emoji: "💎", title: "Elmas Eller" },
-  { emoji: "🐋", title: "Balina" },
-  { emoji: "🦉", title: "Bilge Baykuş" },
-  { emoji: "🔥", title: "Hype Avcısı" },
-  { emoji: "🎮", title: "Oyuncu Melek" },
+  { emoji: "💎", title: "Uzun Vadeli Yatırımcı" },
+  { emoji: "🐋", title: "Lider Yatırımcı" },
+  { emoji: "🦉", title: "Analitik Yatırımcı" },
+  { emoji: "🔥", title: "Trend Avcısı" },
+  { emoji: "🎮", title: "Oyun Sektörü Meleği" },
 ];
 
 export const randomAvatar = (): Avatar => AVATARS[Math.floor(Math.random() * AVATARS.length)]!;

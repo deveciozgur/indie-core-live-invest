@@ -69,7 +69,7 @@ export function useInvest({ getToken, refresh }: { getToken: () => string | null
         return false;
       }
       if (!Number.isSafeInteger(amount) || amount <= 0 || amount > balance) {
-        toast.error(balance <= 0 ? "Bakiyen bitti! 💸" : errorMessage("INSUFFICIENT_FUNDS"));
+        toast.error(balance <= 0 ? "Bakiyeniz tükendi." : errorMessage("INSUFFICIENT_FUNDS"));
         vibrate(HAPTIC.error);
         return false;
       }
@@ -100,7 +100,7 @@ export function useInvest({ getToken, refresh }: { getToken: () => string | null
 
         useInvestorStore.getState().rollbackPending(id);
         vibrate(HAPTIC.error);
-        toast.error(error === "UNKNOWN" ? "Bağlantı sorunu — yatırım gönderilemedi, bakiyen iade edildi." : errorMessage(error!));
+        toast.error(error === "UNKNOWN" ? "Bağlantı sorunu nedeniyle yatırım iletilemedi; tutar bakiyenize iade edildi." : errorMessage(error!));
         // Sunucu durumu bizimkiyle ayrışmış olabilir → gerçek bakiyeyi çek
         if (error === "INVESTOR_NOT_FOUND" || error === "INSUFFICIENT_FUNDS" || error === "INVESTOR_BANNED") void refresh();
         // Telefonlar durumu yoklamayla alır (≤3 sn gecikme); sunucu "kapalı" dediyse hemen tazele

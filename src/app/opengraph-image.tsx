@@ -26,7 +26,7 @@ export default function OpengraphImage() {
         </div>
         <div style={{ display: "flex", fontSize: 104, fontWeight: 800, lineHeight: 1.05, marginTop: 24 }}>Live Invest</div>
         <div style={{ display: "flex", fontSize: 40, color: "#d4d4d8", marginTop: 28, maxWidth: 950 }}>
-          Girişimlere canlı yatırım yap, halk oylaması şampiyonunu belirle!
+          Girişimlere canlı yatırım yapın, Halk Oylaması şampiyonunu birlikte belirleyelim.
         </div>
         <div
           style={{

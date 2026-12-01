@@ -14,11 +14,11 @@ export interface StageModeMeta {
 
 /** Etkinlik akışındaki sırayla. */
 export const STAGE_MODE_META: readonly StageModeMeta[] = [
-  { mode: "LOBBY_QR", label: "QR Bekleme", short: "QR", description: "Dev QR + katılım akışı", icon: QrCode, hotkey: "1" },
+  { mode: "LOBBY_QR", label: "QR Bekleme", short: "QR", description: "Büyük QR kod ve katılım akışı", icon: QrCode, hotkey: "1" },
   { mode: "PITCHING", label: "Canlı Sunum", short: "Sunum", description: "Sahnedeki girişim + yatırım akışı", icon: Mic, hotkey: "2" },
-  { mode: "VOTING_LOCKED", label: "Oylama Kilitli", short: "Kilit", description: "Yatırımlar kapanır, hesaplanıyor", icon: Lock, hotkey: "3" },
-  { mode: "LEADERBOARD_SUSPENSE", label: "Sonuçlar Gizli", short: "Gerilim", description: "Liste görünür, rakamlar ???", icon: EyeOff, hotkey: "4" },
-  { mode: "LEADERBOARD_REVEAL", label: "Büyük Açıklama", short: "Açıklama", description: "Sıralama + konfeti", icon: Trophy, hotkey: "5" },
+  { mode: "VOTING_LOCKED", label: "Oylamayı Kilitle", short: "Kilit", description: "Yatırımlar kapanır, sonuçlar hesaplanır", icon: Lock, hotkey: "3" },
+  { mode: "LEADERBOARD_SUSPENSE", label: "Gerilim Modu", short: "Gerilim", description: "Sıralama gizli, tutarlar şifreli", icon: EyeOff, hotkey: "4" },
+  { mode: "LEADERBOARD_REVEAL", label: "Sonuçları Açıkla", short: "Açıklama", description: "Sıralama ve kazananlar açıklanır", icon: Trophy, hotkey: "5" },
 ];
 
 export function stageModeMeta(mode: StageMode): StageModeMeta {

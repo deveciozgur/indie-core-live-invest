@@ -81,7 +81,7 @@ export function StartupList() {
     const rollback = useEventStore
       .getState()
       .patchConfigOptimistic({ active_startup_id: s.id, stage_mode: "PITCHING" });
-    const res = await runAction(() => setActiveStartup(s.id), { success: `${s.name} sahnede 🎤` });
+    const res = await runAction(() => setActiveStartup(s.id), { success: `${s.name} sahneye alındı` });
     if (res === undefined) rollback();
     else useEventStore.getState().setConfig(res);
   };

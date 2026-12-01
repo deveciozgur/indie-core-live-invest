@@ -98,7 +98,7 @@ export function InvestorModeration() {
           <Users className="size-5 text-emerald-400" /> Yatırımcılar
           <Badge variant="secondary">{formatIC(total)}</Badge>
         </CardTitle>
-        <CardDescription className="hidden sm:block">Dev ekranda görünen isimleri düzenle, uygunsuz yatırımcıları engelle.</CardDescription>
+        <CardDescription className="hidden sm:block">Sahnede görünen adları düzenleyin, uygunsuz katılımcıları engelleyin.</CardDescription>
         <CardAction className="flex gap-1 rounded-lg bg-white/5 p-1">
           {(["all", "banned"] as const).map((f) => (
             <button
@@ -246,7 +246,7 @@ function RenameForm({ investor, onClose, onDone }: { investor: InvestorAdminRow;
     setError(null);
     startTransition(async () => {
       const ok = await runAction(() => renameInvestor(investor.id, name), {
-        success: "Ad güncellendi — sahnede de değişti",
+        success: "Ad güncellendi; sahne ekranı da güncellendi",
         onError: (r) => setError(Object.values(r.fieldErrors ?? {})[0] ?? null),
       });
       if (ok !== undefined) onDone();
@@ -258,7 +258,7 @@ function RenameForm({ investor, onClose, onDone }: { investor: InvestorAdminRow;
       <DialogHeader>
         <DialogTitle>Takma adı değiştir</DialogTitle>
         <DialogDescription>
-          Yeni ad dev ekrandaki akışta ve ödüllerde de görünür. Aynı içerik kuralları uygulanır.
+          Yeni ad sahne ekranındaki akışta ve ödüllerde de görünür. Aynı içerik kuralları uygulanır.
         </DialogDescription>
       </DialogHeader>
       <div className="my-5 space-y-1.5">
@@ -335,7 +335,7 @@ function BanDialog({
           <AlertDialogDescription>
             {unban
               ? "Yeniden yatırım yapabilir ve adı ekranda görünür. Daha önce geri alınan yatırımlar geri gelmez."
-              : "Yeni yatırım yapamaz. Adı dev ekranda, lobide ve ödüllerde \"Gizli Melek\" olarak görünür."}
+              : "Yeni yatırım yapamaz. Adı sahne ekranında, lobide ve ödüllerde \"Gizli Melek\" olarak görünür."}
           </AlertDialogDescription>
         </AlertDialogHeader>
 

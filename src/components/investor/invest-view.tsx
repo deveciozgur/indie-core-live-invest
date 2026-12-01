@@ -54,8 +54,8 @@ export function InvestView({
         ) : (
           <div className="glass rounded-3xl border-dashed p-7 text-center text-muted-foreground">
             <Radio className="mx-auto mb-2 size-7 text-violet-400/70" />
-            <p className="font-display font-semibold text-zinc-200">Sıradaki sunum birazdan başlıyor…</p>
-            <p className="mt-1 text-sm">Bütçen hazır, gözün sahnede olsun.</p>
+            <p className="font-display font-semibold text-zinc-200">Bir sonraki sunum hazırlanıyor…</p>
+            <p className="mt-1 text-sm">Sunum başladığında yatırım yapabilirsiniz.</p>
           </div>
         )}
 
@@ -69,7 +69,7 @@ export function InvestView({
                 "Tüm girişimler"
               ) : (
                 <>
-                  <Lock className="size-3.5" /> Diğer girişimler · şu an kilitli
+                  <Lock className="size-3.5" /> Diğer girişimler · şu anda yatırıma kapalı
                 </>
               )}
             </h2>
@@ -163,7 +163,7 @@ const HeroPitchCard = memo(function HeroPitchCard({
       )}
       {mine > 0 && (
         <p className="relative mt-3 inline-flex rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-200 tabular">
-          Senin yatırımın: {formatIC(mine)} $IC
+          Yatırımınız: {formatIC(mine)} $IC
         </p>
       )}
       <Floaters startupId={startup.id} className="right-5 top-5" />
@@ -243,7 +243,7 @@ function ActionDock({
 
         {balance <= 0 && (
           <p role="status" className="mb-3 rounded-2xl bg-emerald-500/10 px-3 py-2.5 text-center text-sm font-semibold text-emerald-300">
-            Tüm bütçeni yatırdın! 🎉 Sonuçlar için gözler sahnede.
+            Bütçenizin tamamını yatırdınız. Sonuçlar sahnede açıklanacak.
           </p>
         )}
 
@@ -252,7 +252,7 @@ function ActionDock({
             <div className="relative mb-2.5 flex items-center gap-2 px-1 text-sm text-zinc-400">
               <StartupLogo startup={target} className="size-6 text-[10px]" rounded="rounded-md" />
               <span className="truncate">
-                Hedef: <b className="font-display text-foreground">{target.name}</b>
+                Seçili girişim: <b className="font-display text-foreground">{target.name}</b>
               </span>
               {/* Butonların üstünden yükselen "+100.000 $IC 💸" partikülleri */}
               <Floaters startupId={target.id} className="right-2 -top-1" />
@@ -263,13 +263,13 @@ function ActionDock({
                   key={amount}
                   disabled={amount > balance}
                   onPress={() => onInvest(target.id, amount, `q${amount}`)}
-                  label={`${formatShort(amount)} $IC yatır`}
+                  label={`${formatShort(amount)} $IC yatırım yap`}
                 >
                   +{formatShort(amount)}
                 </AmountButton>
               ))}
-              <AmountButton allIn disabled={balance <= 0} onPress={() => onInvest(target.id, "ALL_IN", "allin")} label="Tüm bakiyeni yatır">
-                ALL IN <Flame className="size-4" />
+              <AmountButton allIn disabled={balance <= 0} onPress={() => onInvest(target.id, "ALL_IN", "allin")} label="Tüm bütçeyi yatır (All-In)">
+                ALL-IN <Flame className="size-4" />
               </AmountButton>
             </div>
             <form
@@ -283,7 +283,7 @@ function ActionDock({
               }}
             >
               <label htmlFor="custom-amount" className="sr-only">
-                Özel miktar
+                Yatırım tutarı
               </label>
               <input
                 id="custom-amount"
@@ -292,7 +292,7 @@ function ActionDock({
                 autoComplete="off"
                 value={custom ? formatIC(customValue) : ""}
                 onChange={(e) => setCustom(e.target.value.replace(/\D/g, "").slice(0, 12))}
-                placeholder="Özel miktar"
+                placeholder="Tutar girin"
                 className="h-12 min-w-0 flex-1 rounded-xl border border-white/10 bg-black/40 px-4 font-display text-base tabular outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/30"
               />
               <motion.button
@@ -301,7 +301,7 @@ function ActionDock({
                 disabled={!customValue || customValue > balance}
                 className="h-12 cursor-pointer rounded-xl bg-gradient-to-br from-violet-600 to-purple-600 px-5 font-display font-bold text-white transition enabled:hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Yatır
+                Onayla
               </motion.button>
             </form>
           </>
@@ -309,10 +309,10 @@ function ActionDock({
           <p className="flex items-center gap-3 p-2 text-sm text-zinc-400">
             <Wallet className="size-5 shrink-0 opacity-60" />
             {!open
-              ? "Yatırımlar şu an kapalı."
+              ? "Yatırımlar şu anda kapalı."
               : scopeAll
-                ? "Yatırım yapmak için listeden bir girişim seç."
-                : "Sahneye bir girişim çıktığında yatırım yapabilirsin."}
+                ? "Yatırım yapmak için listeden bir girişim seçin."
+                : "Sahneye bir girişim çıktığında yatırım yapabilirsiniz."}
           </p>
         )}
       </div>
@@ -336,7 +336,7 @@ function PortfolioBar({ onOpen }: { onOpen: () => void }) {
       type="button"
       onClick={onOpen}
       className="mb-2.5 flex w-full items-center justify-between gap-2 rounded-xl bg-white/[0.04] px-3 py-2 text-left text-sm transition active:bg-white/10 lg:hidden"
-      aria-label="Portföyümü aç"
+      aria-label="Portföyümü görüntüle"
     >
       <span className="font-semibold text-zinc-200">
         Yatırımlarım <span className="text-zinc-400">({count} girişim)</span>

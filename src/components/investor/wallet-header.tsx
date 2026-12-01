@@ -31,12 +31,12 @@ export function WalletHeader() {
 
         <div className="relative flex items-center justify-between gap-3">
           <p lang="en" className="font-display text-[10px] font-bold uppercase tracking-[0.3em] text-violet-200/90">
-            Indie Core · Wallet
+            Indie Core · Yatırım Cüzdanı
           </p>
           <span className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-300" aria-live="polite">
             {connection === "offline" ? (
               <>
-                <WifiOff className="size-3.5 text-destructive" aria-hidden /> Bağlantı yok
+                <WifiOff className="size-3.5 text-destructive" aria-hidden /> Bağlantı kesildi
               </>
             ) : (
               <>
@@ -53,7 +53,7 @@ export function WalletHeader() {
         <div className="relative mt-3 flex items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-              Bakiye {syncing && <Loader2 className="ml-1 inline size-3 animate-spin" aria-label="Gönderiliyor" />}
+              Bakiyeniz {syncing && <Loader2 className="ml-1 inline size-3 animate-spin" aria-label="Gönderiliyor" />}
             </p>
             <p className="font-display text-[2rem] leading-none font-bold text-white tabular lg:text-[2.6rem]" aria-live="polite">
               <AnimatedNumber value={balance} stiffness={180} />
@@ -89,8 +89,8 @@ export function WalletHeader() {
             />
           </div>
           <p className="mt-1.5 flex justify-between text-[11px] text-zinc-400 tabular">
-            <span>Bütçenin %{Math.round(left * 100)}&apos;i duruyor</span>
-            {invested > 0 && <span className="text-zinc-300">Yatırılan: {Math.round((1 - left) * 100)}%</span>}
+            <span>Kullanılabilir bütçe: %{Math.round(left * 100)}</span>
+            {invested > 0 && <span className="text-zinc-300">Yatırılan: %{Math.round((1 - left) * 100)}</span>}
           </p>
         </div>
       </div>

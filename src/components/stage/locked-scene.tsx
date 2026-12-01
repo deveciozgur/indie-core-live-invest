@@ -29,10 +29,10 @@ export function LockedScene({ stats }: { stats: EventStats | null }) {
 
       <Eyebrow>Yatırımlar kapandı</Eyebrow>
       <h1 className="mt-[20px] font-display text-[116px] font-bold leading-none tracking-tight text-balance tall:text-[100px] tall:leading-[1.05]">
-        Oylama kilitlendi!
+        Halk Oylaması kilitlendi
       </h1>
       <p className="mt-[28px] text-[44px] text-zinc-300 text-balance">
-        Jüri ve halk oylaması hesaplanıyor
+        Sonuçlar hesaplanıyor
         <motion.span animate={{ opacity: [0.2, 1, 0.2] }} transition={{ repeat: Infinity, duration: 1.4 }}>
           …
         </motion.span>

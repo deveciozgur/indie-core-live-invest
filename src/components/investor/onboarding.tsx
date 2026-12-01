@@ -10,7 +10,7 @@ import { AVATAR_PREFIX_LEN, AVATARS, randomAvatar, withAvatar, type Avatar } fro
 import { formatIC } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const ANON_NAMES = ["Anonim Melek", "Gizemli Balina", "Sessiz Yatırımcı", "Gölge Melek", "Kayıp Unicorn", "Gece Kuşu"];
+const ANON_NAMES = ["Anonim Yatırımcı", "Anonim Melek", "Gizli Yatırımcı", "Sessiz Yatırımcı", "Bağımsız Yatırımcı"];
 
 /**
  * Sıfır sürtünmeli katılım, oyun karakter kartı estetiğinde:
@@ -53,11 +53,11 @@ export function Onboarding({
           Indie Core · Demo Day
         </p>
         <h1 className="mt-3 font-display text-[2.1rem] leading-[1.05] font-bold tracking-tight text-balance lg:text-6xl">
-          Melek yatırımcı olmaya <span className="text-gradient">hazır mısın?</span>
+          Halk Oylamasına <span className="text-gradient">yatırımcı olarak katılın</span>
         </h1>
         <p className="mt-3 max-w-xs text-zinc-300 text-pretty lg:mt-5 lg:max-w-md lg:text-lg">
-          Cebinde <b className="font-display text-emerald-300 tabular">{coins} $IC</b> var. Sahnedeki girişimlere yatır, halkın
-          şampiyonunu sen seç.
+          Size <b className="font-display text-emerald-300 tabular">{coins} $IC</b> sanal yatırım bütçesi tanımlandı. Sahnedeki
+          girişimlere yatırım yaparak Halk Oylaması şampiyonunu birlikte belirleyelim.
         </p>
       </section>
 
@@ -90,9 +90,9 @@ export function Onboarding({
             </motion.span>
           </AnimatePresence>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300">{avatar.title}</p>
-            <p className="truncate font-display text-xl font-bold">{name.trim() || "Takma adın"}</p>
-            <p className="text-xs text-emerald-300 tabular">{coins} $IC · Seviye 1 Melek</p>
+            <p className="text-xs font-bold tracking-wide text-amber-300">{avatar.title}</p>
+            <p className="truncate font-display text-xl font-bold">{name.trim() || "Adınız"}</p>
+            <p className="text-xs text-emerald-300 tabular">{coins} $IC · Melek Yatırımcı</p>
           </div>
         </div>
 
@@ -100,7 +100,7 @@ export function Onboarding({
         <div className="mb-4">
           <div className="mb-2 flex items-center justify-between">
             <p id="avatar-label" className="text-sm font-medium text-zinc-300">
-              Rozetini seç
+              Yatırımcı rozetinizi seçin
             </p>
             <button
               type="button"
@@ -139,7 +139,7 @@ export function Onboarding({
           className="space-y-3"
         >
           <label htmlFor="nickname" className="text-sm font-medium text-zinc-300">
-            Sahnede görünecek adın
+            Adınızı veya takma adınızı girin
           </label>
           <Input
             id="nickname"
@@ -159,7 +159,7 @@ export function Onboarding({
               disabled={!name.trim() || pending}
               className="h-14 w-full rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 font-display text-lg font-bold shadow-[0_8px_30px_-8px_rgba(124,58,237,0.8)]"
             >
-              {pending ? <Loader2 className="size-5 animate-spin" /> : <Rocket className="size-5" />} Salona gir
+              {pending ? <Loader2 className="size-5 animate-spin" /> : <Rocket className="size-5" />} Etkinliğe Katıl
             </Button>
           </motion.div>
           <Button
@@ -169,17 +169,17 @@ export function Onboarding({
             onClick={() => submit(ANON_NAMES[Math.floor(Math.random() * ANON_NAMES.length)]!)}
             className="h-12 w-full rounded-2xl"
           >
-            <VenetianMask className="size-5" /> Hızlı giriş: Anonim Melek
+            <VenetianMask className="size-5" /> Anonim Olarak Katıl
           </Button>
           {error && (
             <p id="join-error" role="alert" className="text-center text-sm text-destructive">
               {error}
             </p>
           )}
-          <p className="pt-1 text-center text-xs text-zinc-400">Kayıt yok, şifre yok. Tamamen eğlence amaçlı sanal para. 🎮</p>
+          <p className="pt-1 text-center text-xs text-zinc-400">Kayıt veya şifre gerekmez. Bu ad sahnedeki ekranda görünür; yatırımlar gerçek para içermeyen sanal $IC ile yapılır.</p>
           {!persistent && (
             <p role="note" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-center text-xs text-amber-200">
-              Gizli sekmedesin gibi görünüyor: sayfayı yenilersen veya kapatırsan bakiyen kaybolabilir.
+              Gizli sekmede olduğunuz görülüyor: sayfayı yenilediğinizde veya kapattığınızda bakiyeniz kaybolabilir.
             </p>
           )}
         </form>

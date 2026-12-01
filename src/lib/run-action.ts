@@ -16,7 +16,7 @@ export async function runAction<T>(
     result = await action();
   } catch {
     // Ağ kopması vb. — Server Action yanıtı hiç gelmedi
-    toast.error("Sunucuya ulaşılamadı. Bağlantını kontrol et.");
+    toast.error("Sunucuya ulaşılamadı. Lütfen internet bağlantınızı kontrol edin.");
     return undefined;
   }
 

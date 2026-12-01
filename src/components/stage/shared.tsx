@@ -17,9 +17,9 @@ export function MiniQr({ joinUrl, className }: { joinUrl: string; className?: st
   return (
     <div className={cn("flex items-end gap-4", className)}>
       <p className="mb-1 text-right text-[20px] font-semibold leading-tight text-zinc-300">
-        Okut &amp;
+        QR kodu okutun,
         <br />
-        <span className="text-violet-300">yatırım yap</span>
+        <span className="text-violet-300">yatırıma katılın</span>
       </p>
       <div className="rounded-[18px] bg-[linear-gradient(135deg,#9333ea,#f97316)] p-[4px] shadow-[0_0_50px_-8px_rgba(147,51,234,0.8)]">
         <div className="rounded-[14px] bg-white p-[10px]">
@@ -61,7 +61,7 @@ export function LiveFeed({
               >
                 <Zap className="size-[30px] shrink-0 text-orange-300" />
                 <span className="min-w-0 flex-1 truncate">
-                  <b>+{item.count} yatırım</b> birden!{" "}
+                  <b>+{item.count} yeni yatırım</b>{" "}
                   <b className="text-yellow-300 tabular">{formatShort(item.total)} $IC</b>
                 </span>
               </motion.li>
@@ -94,7 +94,7 @@ export function LiveFeed({
               <span className="relative min-w-0 flex-1">
                 {big && forActive && (
                   <span className="mb-[2px] block font-display text-[17px] font-bold tracking-[0.2em] text-amber-300">
-                    BALİNA YATIRIMI! 🐋
+                    LİDER YATIRIM
                   </span>
                 )}
                 <span className="block truncate">

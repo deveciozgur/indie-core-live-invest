@@ -9,5 +9,5 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || DEFAULT_SIT
 
 export const SITE_NAME = "Indie Core Live Invest";
 export const SITE_TITLE = "Indie Core Live Invest | Halk Oylaması";
-export const SITE_DESCRIPTION = "Indie Core Demo Day girişimlerine canlı yatırım yap, halk oylaması şampiyonunu belirle!";
+export const SITE_DESCRIPTION = "Indie Core Demo Day girişimlerine $IC sanal yatırım bütçesiyle canlı yatırım yapın, Halk Oylaması şampiyonunu birlikte belirleyelim.";
 export const THEME_COLOR = "#060609";

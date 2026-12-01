@@ -75,13 +75,13 @@ function Dashboard({ onInvest }: { onInvest: ReturnType<typeof useInvest> }) {
         <WalletHeader />
 
         {locked && (
-          <Banner icon={<Lock className="size-5" />} tone="rose" title="Oylama kilitlendi!">
-            Jüri ve halk oylaması hesaplanıyor…
+          <Banner icon={<Lock className="size-5" />} tone="rose" title="Oylama şu anda kilitli">
+            Halk Oylaması sonuçları hesaplanıyor…
           </Banner>
         )}
         {results && (
-          <Banner icon={<Trophy className="size-5" />} tone="amber" title="Sonuçlar dev ekranda!">
-            Gözler sahneye 👀 Portföyün aşağıda.
+          <Banner icon={<Trophy className="size-5" />} tone="amber" title="Sonuçlar sahnede açıklanıyor">
+            Portföyünüzü aşağıda görüntüleyebilirsiniz.
           </Banner>
         )}
 
@@ -140,10 +140,10 @@ function BannedScreen() {
     <main className="mesh-bg grid min-h-dvh place-items-center p-6 text-center">
       <div className="glass max-w-xs space-y-4 rounded-3xl p-8">
         <Ban className="mx-auto size-12 text-destructive" />
-        <h1 className="font-display text-xl font-bold">Hesabın engellendi</h1>
+        <h1 className="font-display text-xl font-bold">Hesabınız askıya alındı</h1>
         <p className="text-sm text-muted-foreground text-pretty">
-          Etkinlik yöneticisi bu cihazdan yatırım yapılmasını durdurdu. Bir hata olduğunu düşünüyorsan görevlilere
-          danışabilirsin.
+          Etkinlik yönetimi bu cihazdan yatırım yapılmasını durdurdu. Bir hata olduğunu düşünüyorsanız etkinlik
+          görevlilerine başvurabilirsiniz.
         </p>
       </div>
     </main>
@@ -158,7 +158,7 @@ function FullScreenMessage({ title, detail, onRetry }: { title: string; detail?:
         <p className="font-display text-lg font-semibold">{title}</p>
         {detail && <p className="text-sm text-muted-foreground">{detail}</p>}
         <Button onClick={onRetry} size="lg">
-          Tekrar dene
+          Tekrar Dene
         </Button>
       </div>
     </main>

@@ -25,7 +25,7 @@ export function LobbyScene({ joinUrl, stats, budget }: { joinUrl: string; stats:
           <span lang="en">Indie Core</span> · Demo Day
         </Eyebrow>
         <h1 className="mt-[14px] font-display text-[80px] font-bold leading-none tracking-tight text-balance tall:leading-[1.1]">
-          Telefonunu çıkar, <span className="text-gradient">melek yatırımcı ol!</span>
+          Akıllı telefonunuzla <span className="text-gradient">yatırıma katılın</span>
         </h1>
       </header>
 
@@ -66,7 +66,7 @@ export function LobbyScene({ joinUrl, stats, budget }: { joinUrl: string; stats:
           <AnimatedNumber value={stats?.investorCount ?? 0} className="font-display text-[72px] leading-none font-bold text-emerald-300 tabular" />
         </div>
         <span className="text-[32px] font-semibold text-zinc-300">
-          Herkese <b className="font-display text-amber-300 tabular">{formatIC(budget)} $IC</b>
+          Katılımcı başına <b className="font-display text-amber-300 tabular">{formatIC(budget)} $IC</b> sanal yatırım bütçesi
         </span>
       </footer>
     </div>

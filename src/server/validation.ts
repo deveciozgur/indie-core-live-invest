@@ -26,16 +26,16 @@ export const nicknameSchema = z
       .string()
       .min(1, "Takma ad boş olamaz.")
       .max(32, "Takma ad en fazla 32 karakter olabilir.")
-      .refine((s) => /[\p{L}\p{N}]/u.test(s), "Takma ad en az bir harf veya rakam içermeli.")
+      .refine((s) => /[\p{L}\p{N}]/u.test(s), "Takma ad en az bir harf veya rakam içermelidir.")
       .refine((s) => emojiCount(s) <= NICKNAME_RULES.MAX_EMOJI, `En fazla ${NICKNAME_RULES.MAX_EMOJI} emoji kullanabilirsin.`)
-      .refine((s) => !isOffensive(s), "Bu takma ad dev ekranda gösterilemez, başka bir ad dene."),
+      .refine((s) => !isOffensive(s), "Bu takma ad sahnede gösterilemez; lütfen farklı bir ad girin."),
   );
 
 export const amountSchema = z
-  .number({ error: "Geçersiz miktar." })
-  .int("Miktar tam sayı olmalı.")
-  .positive("Miktar pozitif olmalı.")
-  .max(MAX_AMOUNT, "Miktar çok büyük.");
+  .number({ error: "Geçersiz tutar." })
+  .int("Tutar tam sayı olmalıdır.")
+  .positive("Tutar sıfırdan büyük olmalıdır.")
+  .max(MAX_AMOUNT, "Tutar izin verilen sınırı aşıyor.");
 
 const optionalText = (max: number) =>
   z
