@@ -105,7 +105,10 @@ export function StageDirector() {
 
       <CardContent className="space-y-6">
         {/* Mod akışı */}
-        <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label="Sahne modları">
+        <ol
+          className="grid grid-cols-2 gap-2 sm:grid-cols-5 max-sm:[&>li:last-child]:col-span-2"
+          aria-label="Sahne modları"
+        >
           {STAGE_MODE_META.map((m, i) => {
             const isActive = m.mode === config.stage_mode;
             const done = i < currentStep;
@@ -117,7 +120,7 @@ export function StageDirector() {
                   aria-pressed={isActive}
                   aria-keyshortcuts={m.hotkey}
                   className={cn(
-                    "group relative flex h-full w-full flex-col gap-2 rounded-xl border p-3 text-left transition outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "group relative flex h-full w-full flex-col gap-1.5 rounded-xl border p-2.5 text-left transition outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-2 sm:p-3",
                     isActive
                       ? m.mode === "LEADERBOARD_REVEAL"
                         ? "border-amber-400 bg-amber-400/15 text-amber-100"
@@ -127,10 +130,11 @@ export function StageDirector() {
                 >
                   <span className="flex items-center justify-between">
                     <m.icon className={cn("size-5", isActive && "text-primary", isActive && m.mode === "LEADERBOARD_REVEAL" && "text-amber-300")} />
-                    <kbd className="rounded border border-border px-1.5 text-[10px] text-muted-foreground">{m.hotkey}</kbd>
+                    {/* Kısayol yalnızca klavyeli ekranlarda anlamlı */}
+                    <kbd className="hidden rounded border border-border px-1.5 text-[10px] text-muted-foreground sm:inline">{m.hotkey}</kbd>
                   </span>
                   <span className="text-sm font-semibold leading-tight">{m.label}</span>
-                  <span className="text-xs leading-snug opacity-70">{m.description}</span>
+                  <span className="hidden text-xs leading-snug opacity-70 sm:block">{m.description}</span>
                   {done && <span className="absolute right-2 bottom-2 size-1.5 rounded-full bg-primary/60" aria-hidden />}
                 </button>
               </li>
@@ -142,19 +146,20 @@ export function StageDirector() {
         <div className="rounded-xl border border-border bg-black/20 p-4">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sahnedeki girişim</p>
           {active ? (
-            <div className="flex flex-wrap items-center gap-4">
-              <StartupLogo startup={active} className="size-14 text-lg" rounded="rounded-xl" />
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <StartupLogo startup={active} className="size-12 text-base sm:size-14 sm:text-lg" rounded="rounded-xl" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-lg font-bold">{active.name}</p>
                 <p className="text-sm text-muted-foreground tabular">{formatIC(active.total_raised)} $IC toplandı</p>
               </div>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={() => putOnStage(null)}>
+              {/* Telefonda butonlar alt satırda tam genişlikte */}
+              <div className="flex w-full gap-2 sm:w-auto">
+                <Button variant="outline" size="sm" className="flex-1 sm:flex-none" onClick={() => putOnStage(null)}>
                   <ArrowDownToLine /> Sahneden indir
                 </Button>
                 {next && (
-                  <Button size="sm" onClick={() => putOnStage(next.id)}>
-                    <SkipForward /> Sıradaki: {next.name}
+                  <Button size="sm" className="min-w-0 flex-1 sm:flex-none" onClick={() => putOnStage(next.id)}>
+                    <SkipForward /> <span className="truncate">Sıradaki: {next.name}</span>
                   </Button>
                 )}
               </div>
@@ -163,8 +168,8 @@ export function StageDirector() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">Sahnede girişim yok.</p>
               {startups[0] && (
-                <Button size="sm" onClick={() => putOnStage(startups[0]!.id)}>
-                  <ChevronRight /> İlk sunumu başlat: {startups[0].name}
+                <Button size="sm" className="max-w-full" onClick={() => putOnStage(startups[0]!.id)}>
+                  <ChevronRight /> <span className="truncate">İlk sunumu başlat: {startups[0].name}</span>
                 </Button>
               )}
             </div>
@@ -192,6 +197,42 @@ export function StageDirector() {
           />
         </div>
       </CardContent>
+
+      {/*
+        Telefonda alta sabit mod çubuğu: moderasyon/listeler arasında kaydırırken de sahne
+        modu tek dokunuşla değişir. sm+ ekranlarda yukarıdaki kartlar yeterli.
+      */}
+      <nav
+        aria-label="Sahne modu (hızlı geçiş)"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 px-1.5 pt-1.5 pb-[max(env(safe-area-inset-bottom),6px)] backdrop-blur-xl sm:hidden"
+      >
+        <ol className="grid grid-cols-5 gap-1">
+          {STAGE_MODE_META.map((m) => {
+            const isActive = m.mode === config.stage_mode;
+            return (
+              <li key={m.mode}>
+                <button
+                  type="button"
+                  onClick={() => changeMode(m.mode)}
+                  aria-pressed={isActive}
+                  aria-label={m.label}
+                  className={cn(
+                    "flex h-14 w-full flex-col items-center justify-center gap-1 rounded-lg px-0.5 text-[10px] font-semibold leading-tight transition",
+                    isActive
+                      ? m.mode === "LEADERBOARD_REVEAL"
+                        ? "bg-amber-400/20 text-amber-200"
+                        : "bg-primary/20 text-foreground"
+                      : "text-muted-foreground active:bg-white/10",
+                  )}
+                >
+                  <m.icon className={cn("size-5", isActive && (m.mode === "LEADERBOARD_REVEAL" ? "text-amber-300" : "text-primary"))} />
+                  <span className="line-clamp-1 text-center">{m.short}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
 
       <AlertDialog open={confirmReveal} onOpenChange={setConfirmReveal}>
         <AlertDialogContent>

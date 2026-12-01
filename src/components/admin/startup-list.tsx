@@ -192,7 +192,8 @@ function SortableRow({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        "flex items-center gap-3 rounded-xl border bg-card p-2.5 pr-3",
+        // Telefonda iki satır: [tutamak · sıra · logo · ad] / [işlem butonları]
+        "flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border bg-card p-2.5 pr-3 sm:flex-nowrap",
         onStage ? "border-orange-400/60 bg-orange-500/[0.07]" : "border-border",
         isDragging && "relative z-10 shadow-2xl shadow-black/60 ring-2 ring-primary",
       )}
@@ -226,10 +227,13 @@ function SortableRow({
         {formatIC(startup.total_raised)} <span className="text-xs text-muted-foreground">$IC</span>
       </p>
 
-      <div className="flex items-center gap-0.5">
+      <div className="flex w-full items-center justify-end gap-0.5 border-t border-border/60 pt-1.5 sm:w-auto sm:border-0 sm:pt-0">
+        <span className="mr-auto text-xs font-semibold text-muted-foreground tabular sm:hidden">
+          {formatIC(startup.total_raised)} $IC
+        </span>
         {!onStage && (
           <Button size="sm" variant="secondary" className="mr-1" onClick={onPutOnStage}>
-            <Mic /> <span className="hidden md:inline">Sahneye al</span>
+            <Mic /> <span className="max-sm:inline hidden md:inline">Sahneye al</span>
           </Button>
         )}
         <IconButton label="Yukarı taşı" disabled={isFirst} onClick={() => onMove(-1)}>

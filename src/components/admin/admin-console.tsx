@@ -32,12 +32,13 @@ export function AdminConsole() {
   };
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 p-4 pb-16 md:p-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">
+    // Telefonda alttaki sabit mod çubuğu (StageDirector) içeriği örtmesin diye ekstra alt boşluk
+    <main className="mx-auto max-w-6xl space-y-4 p-3 pb-32 sm:space-y-6 sm:p-4 sm:pb-16 md:p-8">
+      <header className="flex items-start justify-between gap-3 sm:flex-wrap sm:items-center sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
             <span className="text-gradient">Live Director</span>
-            <span className="text-muted-foreground"> · Indie Core Demo Day</span>
+            <span className="hidden text-muted-foreground sm:inline"> · Indie Core Demo Day</span>
           </h1>
           <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
             {status === "live" ? (
@@ -55,19 +56,20 @@ export function AdminConsole() {
             )}
           </p>
         </div>
-        <nav className="flex flex-wrap gap-2">
+        <nav className="flex shrink-0 gap-1.5 sm:flex-wrap sm:gap-2">
           <Button variant="outline" size="sm" asChild>
-            <a href="/stage" target="_blank" rel="noopener">
-              <Monitor /> Sahne ekranı <ExternalLink className="opacity-60" />
+            <a href="/stage" target="_blank" rel="noopener" aria-label="Sahne ekranını yeni sekmede aç">
+              <Monitor /> <span className="hidden sm:inline">Sahne ekranı</span> <ExternalLink className="hidden opacity-60 sm:block" />
             </a>
           </Button>
           <Button variant="outline" size="sm" asChild>
-            <a href="/" target="_blank" rel="noopener">
-              <Smartphone /> İzleyici ekranı <ExternalLink className="opacity-60" />
+            <a href="/" target="_blank" rel="noopener" aria-label="İzleyici ekranını yeni sekmede aç">
+              <Smartphone /> <span className="hidden sm:inline">İzleyici ekranı</span>{" "}
+              <ExternalLink className="hidden opacity-60 sm:block" />
             </a>
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => void logout()}>
-            <LogOut /> Çıkış
+          <Button variant="ghost" size="sm" onClick={() => void logout()} aria-label="Çıkış yap">
+            <LogOut /> <span className="hidden sm:inline">Çıkış</span>
           </Button>
         </nav>
       </header>
@@ -78,7 +80,8 @@ export function AdminConsole() {
         </div>
       )}
 
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Canlı istatistikler">
+      {/* Telefonda: 3 küçük sayaç yan yana, sahne modu tam genişlikte; lg+: 4 sütun */}
+      <section className="grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4" aria-label="Canlı istatistikler">
         <Stat icon={<Users />} label="Yatırımcı" value={stats ? formatIC(stats.investorCount) : "—"} />
         <Stat icon={<Activity />} label="İşlem" value={stats ? formatIC(stats.investmentCount) : "—"} />
         <Stat icon={<Coins />} label="Toplam fon" value={`${formatShort(totalRaised)} $IC`} />
@@ -87,6 +90,7 @@ export function AdminConsole() {
           label="Sahne"
           value={config ? stageModeMeta(config.stage_mode).label : "—"}
           accent
+          className="col-span-3 sm:col-span-1"
         />
       </section>
 
@@ -117,21 +121,34 @@ export function AdminConsole() {
   );
 }
 
-function Stat({ icon, label, value, accent }: { icon: React.ReactNode; label: string; value: string; accent?: boolean }) {
+function Stat({
+  icon,
+  label,
+  value,
+  accent,
+  className,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  accent?: boolean;
+  className?: string;
+}) {
   return (
-    <Card className="py-4">
-      <CardContent className="flex items-center gap-3 px-4">
+    <Card className={cn("py-3 sm:py-4", className)}>
+      <CardContent className="flex items-center gap-3 px-3 sm:px-4">
         <div
           className={cn(
-            "grid size-10 shrink-0 place-items-center rounded-lg [&_svg]:size-5",
-            accent ? "bg-primary/15 text-primary" : "bg-white/5 text-muted-foreground",
+            "size-10 shrink-0 place-items-center rounded-lg [&_svg]:size-5",
+            // Dar sayaçlarda ikon yer kaplamasın; sahne modu kartında hep görünür
+            accent ? "grid bg-primary/15 text-primary" : "hidden bg-white/5 text-muted-foreground sm:grid",
           )}
         >
           {icon}
         </div>
         <div className="min-w-0">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
-          <p className="truncate text-lg font-bold tabular">{value}</p>
+          <p className="truncate text-[10px] uppercase tracking-wider text-muted-foreground sm:text-xs">{label}</p>
+          <p className="truncate text-base font-bold tabular sm:text-lg">{value}</p>
         </div>
       </CardContent>
     </Card>

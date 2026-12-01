@@ -98,7 +98,7 @@ export function InvestorModeration() {
           <Users className="size-5 text-emerald-400" /> Yatırımcılar
           <Badge variant="secondary">{formatIC(total)}</Badge>
         </CardTitle>
-        <CardDescription>Dev ekranda görünen isimleri düzenle, uygunsuz yatırımcıları engelle.</CardDescription>
+        <CardDescription className="hidden sm:block">Dev ekranda görünen isimleri düzenle, uygunsuz yatırımcıları engelle.</CardDescription>
         <CardAction className="flex gap-1 rounded-lg bg-white/5 p-1">
           {(["all", "banned"] as const).map((f) => (
             <button
@@ -145,9 +145,9 @@ export function InvestorModeration() {
             {debounced || filter === "banned" ? "Eşleşen yatırımcı yok." : "Henüz katılan yok."}
           </p>
         ) : (
-          <ul className="max-h-[480px] divide-y divide-border overflow-y-auto rounded-xl border border-border" aria-label="Yatırımcı listesi">
+          <ul className="max-h-[60vh] divide-y divide-border overflow-y-auto rounded-xl border border-border sm:max-h-[480px]" aria-label="Yatırımcı listesi">
             {rows.map((r) => (
-              <li key={r.id} className={cn("flex items-center gap-3 px-3 py-2.5", r.is_banned && "bg-destructive/5")}>
+              <li key={r.id} className={cn("flex items-center gap-2 px-3 py-2.5 sm:gap-3", r.is_banned && "bg-destructive/5")}>
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 truncate font-semibold">
                     <span className={cn("truncate", r.is_banned && "text-muted-foreground line-through")}>{r.nickname}</span>
@@ -177,7 +177,8 @@ export function InvestorModeration() {
                 >
                   {r.is_banned ? (
                     <>
-                      <ShieldCheck /> Engeli kaldır
+                      <ShieldCheck /> <span className="hidden sm:inline">Engeli kaldır</span>
+                      <span className="sm:hidden">Kaldır</span>
                     </>
                   ) : (
                     <>
