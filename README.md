@@ -1,7 +1,5 @@
 # Indie Core Live Invest: Virtual Investment & Audience Vote
 
-[Türkçe README](README.tr.md)
-
 Demo Day audience members scan the QR code on stage, join without signing up or a password, and invest **Indie Coin ($IC)** in the startups. The big screen shows a live investment feed, and the finale reveals the "Audience Vote Champion" from last place to first.
 
 | Page | Who | What it does |
