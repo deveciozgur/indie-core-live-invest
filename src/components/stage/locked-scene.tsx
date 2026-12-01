@@ -9,7 +9,7 @@ import { Eyebrow } from "./shared";
 /** VOTING_LOCKED — "Oylama kilitlendi, hesaplanıyor" + gecenin genel istatistikleri. */
 export function LockedScene({ stats }: { stats: EventStats | null }) {
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center px-[120px] text-center">
+    <div className="absolute inset-0 flex flex-col items-center justify-center px-[120px] text-center tall:px-[64px]">
       <div className="relative mb-[56px]">
         {/* Dönen tarama halkası */}
         <motion.div
@@ -28,8 +28,10 @@ export function LockedScene({ stats }: { stats: EventStats | null }) {
       </div>
 
       <Eyebrow>Yatırımlar kapandı</Eyebrow>
-      <h1 className="mt-[20px] text-[112px] font-extrabold leading-none tracking-tight">Oylama kilitlendi!</h1>
-      <p className="mt-[28px] text-[44px] text-zinc-300">
+      <h1 className="mt-[20px] text-[112px] font-extrabold leading-none tracking-tight text-balance tall:text-[100px] tall:leading-[1.05]">
+        Oylama kilitlendi!
+      </h1>
+      <p className="mt-[28px] text-[44px] text-zinc-300 text-balance">
         Jüri ve halk oylaması hesaplanıyor
         <motion.span animate={{ opacity: [0.2, 1, 0.2] }} transition={{ repeat: Infinity, duration: 1.4 }}>
           …
@@ -41,7 +43,7 @@ export function LockedScene({ stats }: { stats: EventStats | null }) {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="mt-[80px] grid grid-cols-3 gap-[40px]"
+          className="mt-[80px] grid grid-cols-3 gap-[40px] tall:grid-cols-1 tall:gap-[24px]"
         >
           <Stat label="Melek yatırımcı" value={stats.investorCount} />
           <Stat label="Yatırım işlemi" value={stats.investmentCount} />
@@ -54,7 +56,7 @@ export function LockedScene({ stats }: { stats: EventStats | null }) {
 
 function Stat({ label, value, short }: { label: string; value: number; short?: boolean }) {
   return (
-    <div className="min-w-[340px] rounded-[32px] border border-white/10 bg-white/[0.04] px-[40px] py-[32px]">
+    <div className="min-w-[340px] rounded-[32px] tall:min-w-[560px] border border-white/10 bg-white/[0.04] px-[40px] py-[32px]">
       <dt className="text-[22px] font-bold uppercase tracking-[0.2em] text-zinc-500">{label}</dt>
       <dd className="mt-[10px] text-[72px] font-extrabold leading-none text-emerald-400 tabular">
         <AnimatedNumber value={value} short={short} stiffness={40} />

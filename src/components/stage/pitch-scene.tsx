@@ -24,8 +24,8 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
   const share = active && total > 0 ? active.total_raised / total : 0;
 
   return (
-    <div className="absolute inset-0 grid grid-cols-[minmax(0,1fr)_640px] gap-[56px] px-[80px] py-[64px]">
-      {/* SOL — girişim profili */}
+    <div className="absolute inset-0 grid grid-cols-[minmax(0,1fr)_640px] gap-[56px] px-[80px] py-[64px] tall:grid-cols-1 tall:grid-rows-[auto_minmax(0,1fr)] tall:gap-[48px] tall:px-[56px] tall:pt-[96px]">
+      {/* SOL (dikeyde ÜST) — girişim profili */}
       <section className="flex min-h-0 min-w-0 flex-col justify-center">
         {active ? (
           <motion.div
@@ -39,10 +39,10 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
               <span className="size-[12px] animate-pulse rounded-full bg-black" /> ŞU AN SAHNEDE
             </span>
 
-            <div className="flex items-center gap-[40px]">
-              <StartupLogo startup={active} className="size-[176px] text-[64px]" rounded="rounded-[40px]" />
+            <div className="flex items-center gap-[40px] tall:gap-[32px]">
+              <StartupLogo startup={active} className="size-[176px] shrink-0 text-[64px] tall:size-[140px] tall:text-[52px]" rounded="rounded-[40px]" />
               <div className="min-w-0">
-                <h1 className="truncate text-[104px] font-extrabold leading-none tracking-tight">{active.name}</h1>
+                <h1 className="truncate text-[104px] font-extrabold leading-none tracking-tight tall:text-[84px]">{active.name}</h1>
                 {active.tagline && <p className="mt-[18px] line-clamp-2 text-[36px] font-medium text-violet-200">{active.tagline}</p>}
               </div>
             </div>
@@ -60,7 +60,7 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
               <p className="flex items-center gap-[12px] text-[22px] font-bold uppercase tracking-[0.25em] text-zinc-400">
                 <TrendingUp className="size-[28px] text-emerald-400" /> Toplanan fon
               </p>
-              <p className="mt-[12px] text-[128px] font-extrabold leading-none text-emerald-400 tabular">
+              <p className="mt-[12px] text-[128px] font-extrabold leading-none text-emerald-400 tabular tall:text-[108px]">
                 <AnimatedNumber value={active.total_raised} stiffness={55} />
                 <span className="ml-[20px] text-[44px] text-emerald-700">$IC</span>
               </p>
@@ -79,7 +79,7 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
         ) : (
           <div className="space-y-[24px] text-center">
             <Rocket className="mx-auto size-[120px] text-violet-400" />
-            <h1 className="text-[84px] font-extrabold">Sıradaki girişim hazırlanıyor…</h1>
+            <h1 className="text-[84px] font-extrabold text-balance">Sıradaki girişim hazırlanıyor…</h1>
             <p className="text-[36px] text-zinc-400">Yatırım bütçeni hazır tut!</p>
           </div>
         )}
@@ -108,7 +108,7 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
         <MiniQr joinUrl={joinUrl} className="absolute right-[32px] bottom-[32px]" />
       </section>
 
-      <Eyebrow className="absolute left-[80px] top-[28px] text-[18px] opacity-60">
+      <Eyebrow className="absolute left-[80px] top-[28px] text-[18px] opacity-60 tall:top-[40px] tall:left-[56px]">
         <span lang="en">Indie Core</span> · Demo Day
       </Eyebrow>
     </div>

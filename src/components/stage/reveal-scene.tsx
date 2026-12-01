@@ -127,14 +127,14 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
   }
 
   return (
-    <div className="absolute inset-0 flex flex-col px-[80px] pt-[56px] pb-[40px]">
+    <div className="absolute inset-0 flex flex-col px-[80px] pt-[56px] pb-[40px] tall:px-[48px] tall:pt-[96px] tall:pb-[64px]">
       {/* Başlık */}
-      <header className="h-[170px] text-center">
+      <header className="h-[170px] shrink-0 text-center tall:h-auto tall:min-h-[170px] tall:pb-[24px]">
         <AnimatePresence mode="wait">
           {champion ? (
             <motion.div key="champ" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 120, damping: 10 }}>
               <Eyebrow className="text-yellow-300">Halk oylaması şampiyonu</Eyebrow>
-              <h1 className="mt-[12px] text-[108px] font-extrabold leading-none drop-shadow-[0_0_50px_rgba(250,204,21,0.4)]">
+              <h1 className="mt-[12px] truncate text-[108px] font-extrabold leading-none drop-shadow-[0_0_50px_rgba(250,204,21,0.4)] tall:whitespace-normal tall:text-[88px] tall:leading-[1.05] tall:text-balance">
                 🏆 <span className="text-gradient">{champion.name}</span>
               </h1>
             </motion.div>
@@ -147,10 +147,16 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
         </AnimatePresence>
       </header>
 
-      <div className={cn("grid min-h-0 flex-1 gap-[64px]", rest.length > 0 ? "grid-cols-[780px_minmax(0,1fr)]" : "grid-cols-1")}>
+      {/* Yatay: liste | kürsü (oranlar 16:10…21:9 arası esner). Dikey: kürsü üstte, liste altta */}
+      <div
+        className={cn(
+          "grid min-h-0 flex-1 gap-[64px] tall:grid-cols-1 tall:grid-rows-[auto_auto] tall:content-center tall:gap-[56px]",
+          rest.length > 0 ? "grid-cols-[minmax(0,46fr)_minmax(0,54fr)]" : "grid-cols-1",
+        )}
+      >
         {/* 4. ve sonrası — alttan üste açılır */}
         {rest.length > 0 && (
-          <ol className="flex flex-col justify-end gap-[14px] pb-[10px]">
+          <ol className="flex flex-col justify-end gap-[14px] pb-[10px] tall:order-2 tall:justify-start">
             {rest.map((s, i) => {
               const rank = i + 4;
               // Sonuncu ilk açılır: rest.length - i'inci adımda
@@ -194,7 +200,7 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
         )}
 
         {/* Kürsü — 2. | 1. | 3. */}
-        <div className="flex items-end justify-center gap-[28px] pb-[10px]">
+        <div className="flex items-end justify-center gap-[28px] pb-[10px] tall:order-1 tall:gap-[20px]">
           {([2, 1, 3] as const)
             .filter((r) => r <= podiumCount)
             .map((rank) => {
@@ -203,8 +209,8 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
               const revealed = podiumRevealed >= podiumCount - rank + 1;
               const justRevealed = revealed && revealedRank === rank;
               return (
-                <div key={rank} className="flex w-[300px] flex-col items-center">
-                  <div className="mb-[18px] flex h-[230px] flex-col items-center justify-end text-center">
+                <div key={rank} className="flex w-[300px] min-w-0 flex-col items-center">
+                  <div className="mb-[18px] flex h-[230px] flex-col items-center justify-end text-center tall:h-[320px]">
                     {/* Bilerek AnimatePresence yok: "?" sonsuz nabız animasyonundadır; mode="wait"
                         onun çıkışını beklerken yeni içerik hiç gelmiyordu. */}
                     {revealed ? (
@@ -218,7 +224,7 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
                         >
                           {rank === 1 && <Crown className="size-[64px] text-yellow-300 drop-shadow-[0_0_20px_rgba(250,204,21,0.8)]" />}
                           <StartupLogo startup={s} className={cn("size-[110px] text-[40px] ring-[6px]", p.ring)} rounded="rounded-[28px]" />
-                          <p className="max-w-[300px] truncate text-[34px] font-extrabold">{s.name}</p>
+                          <p className="max-w-full truncate text-[34px] font-extrabold">{s.name}</p>
                           <p className={cn("text-[38px] font-black tabular", p.text)}>
                             <AnimatedNumber value={s.total_raised} short stiffness={40} />
                           </p>
@@ -261,7 +267,7 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
             initial={{ opacity: 0, y: 60 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 120, damping: 18 }}
-            className="mt-[24px] grid grid-cols-4 gap-[24px]"
+            className="mt-[24px] grid shrink-0 grid-cols-4 gap-[24px] tall:grid-cols-2 tall:gap-[16px]"
           >
             <Award
               icon={<Fish />}

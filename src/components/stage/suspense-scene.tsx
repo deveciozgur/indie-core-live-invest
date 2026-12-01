@@ -15,10 +15,10 @@ export function SuspenseScene() {
   const rowH = Math.min(120, Math.floor(720 / Math.max(1, startups.length)) - 16);
 
   return (
-    <div className="absolute inset-0 flex flex-col px-[120px] py-[72px]">
+    <div className="absolute inset-0 flex flex-col px-[120px] py-[72px] tall:px-[56px] tall:py-[120px]">
       <header className="mb-[48px] text-center">
         <Eyebrow>Büyük final</Eyebrow>
-        <h1 className="mt-[16px] text-[96px] font-extrabold leading-none tracking-tight">
+        <h1 className="mt-[16px] text-[96px] font-extrabold leading-none tracking-tight text-balance tall:leading-[1.1]">
           Halkın şampiyonu <span className="text-gradient">kim?</span>
         </h1>
       </header>
@@ -30,12 +30,12 @@ export function SuspenseScene() {
             initial={{ opacity: 0, x: -60 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: i * 0.12, type: "spring", stiffness: 120, damping: 18 }}
-            className="flex items-center gap-[28px]"
+            className="flex items-center gap-[28px] tall:gap-[20px]"
             style={{ height: rowH }}
           >
-            <span className="w-[70px] text-center text-[44px] font-black text-zinc-600">?</span>
-            <StartupLogo startup={s} className="size-[88px] text-[32px]" rounded="rounded-[22px]" />
-            <span className="w-[440px] truncate text-[44px] font-bold">{s.name}</span>
+            <span className="w-[70px] shrink-0 text-center text-[44px] font-black text-zinc-600 tall:w-[40px]">?</span>
+            <StartupLogo startup={s} className="size-[88px] shrink-0 text-[32px] tall:size-[72px] tall:text-[26px]" rounded="rounded-[22px]" />
+            <span className="w-[440px] shrink-0 truncate text-[44px] font-bold tall:w-[330px] tall:text-[38px]">{s.name}</span>
             <div className="relative h-[56px] flex-1 overflow-hidden rounded-full bg-white/[0.06]">
               <motion.div
                 className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-zinc-700 to-zinc-500"
@@ -47,7 +47,7 @@ export function SuspenseScene() {
               </motion.div>
             </div>
             <motion.span
-              className="w-[300px] text-right text-[48px] font-extrabold text-zinc-400 tabular"
+              className="w-[300px] shrink-0 text-right text-[48px] font-extrabold text-zinc-400 tabular tall:w-[190px] tall:text-[38px]"
               animate={{ opacity: [0.4, 1, 0.4] }}
               transition={{ repeat: Infinity, duration: 1.2, delay: i * 0.15 }}
             >

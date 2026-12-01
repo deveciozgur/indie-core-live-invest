@@ -5,6 +5,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import type { EventStats } from "@/hooks/use-event-stats";
 import { formatIC } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { Eyebrow } from "./shared";
 
 /**
@@ -17,18 +18,19 @@ export function LobbyScene({ joinUrl, stats, budget }: { joinUrl: string; stats:
   const right = joins.filter((_, i) => i % 2 === 1).slice(0, 7);
 
   return (
-    <div className="absolute inset-0 flex flex-col items-center px-[96px] pt-[64px] pb-[56px]">
+    <div className="absolute inset-0 flex flex-col items-center px-[96px] pt-[64px] pb-[56px] tall:px-[56px] tall:pt-[96px] tall:pb-[80px]">
       <header className="text-center">
         <Eyebrow>
           <span lang="en">Indie Core</span> · Demo Day
         </Eyebrow>
-        <h1 className="mt-[14px] text-[76px] font-extrabold leading-none tracking-tight">
+        <h1 className="mt-[14px] text-[76px] font-extrabold leading-none tracking-tight text-balance tall:leading-[1.1]">
           Telefonunu çıkar, <span className="text-gradient">melek yatırımcı ol!</span>
         </h1>
       </header>
 
-      <div className="mt-[44px] grid w-full flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[64px]">
-        <JoinWing names={left} align="right" />
+      {/* Yatay: sol kanat | QR | sağ kanat. Dikey: QR, altında tüm katılanlar ortalanmış */}
+      <div className="mt-[44px] grid w-full flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[64px] tall:flex tall:flex-col tall:justify-center tall:gap-[56px]">
+        <JoinWing names={left} align="right" className="tall:hidden" />
 
         {/* Dev QR */}
         <div className="flex flex-col items-center">
@@ -36,7 +38,7 @@ export function LobbyScene({ joinUrl, stats, budget }: { joinUrl: string; stats:
             initial={{ scale: 0.9, rotate: -3 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: "spring", stiffness: 80, damping: 12 }}
-            className="relative rounded-[40px] bg-white p-[28px]"
+            className="relative rounded-[40px] bg-white p-[28px] tall:[&>svg]:size-[720px]"
           >
             <div className="absolute -inset-[14px] -z-10 animate-pulse rounded-[52px] bg-gradient-to-br from-violet-500 via-orange-400 to-emerald-400 opacity-70 blur-2xl" />
             {joinUrl && <QRCodeSVG value={joinUrl} size={520} level="M" marginSize={0} />}
@@ -46,10 +48,11 @@ export function LobbyScene({ joinUrl, stats, budget }: { joinUrl: string; stats:
           </p>
         </div>
 
-        <JoinWing names={right} align="left" />
+        <JoinWing names={right} align="left" className="tall:hidden" />
+        <JoinWing names={joins.slice(0, 8)} align="center" className="hidden tall:flex" />
       </div>
 
-      <footer className="mt-[36px] flex items-center gap-[48px] text-[34px] font-bold">
+      <footer className="mt-[36px] flex items-center gap-[48px] text-[34px] font-bold tall:flex-col tall:gap-[16px]">
         <span className="flex items-center gap-[18px]">
           <span className="relative flex size-[22px]">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
@@ -67,15 +70,32 @@ export function LobbyScene({ joinUrl, stats, budget }: { joinUrl: string; stats:
   );
 }
 
-function JoinWing({ names, align }: { names: { nickname: string; joined_at: string }[]; align: "left" | "right" }) {
+function JoinWing({
+  names,
+  align,
+  className,
+}: {
+  names: { nickname: string; joined_at: string }[];
+  align: "left" | "right" | "center";
+  className?: string;
+}) {
   return (
-    <ul className={`flex flex-col gap-[14px] ${align === "right" ? "items-end" : "items-start"}`} aria-label="Yeni katılanlar">
+    <ul
+      className={cn(
+        "flex gap-[14px]",
+        align === "center" ? "flex-row flex-wrap content-start justify-center" : "flex-col",
+        align === "right" && "items-end",
+        align === "left" && "items-start",
+        className,
+      )}
+      aria-label="Yeni katılanlar"
+    >
       <AnimatePresence initial={false}>
         {names.map((j) => (
           <motion.li
             key={`${j.nickname}-${j.joined_at}`}
             layout
-            initial={{ opacity: 0, x: align === "right" ? -60 : 60, scale: 0.8 }}
+            initial={{ opacity: 0, x: align === "right" ? -60 : align === "left" ? 60 : 0, scale: 0.8 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ type: "spring", stiffness: 220, damping: 22 }}

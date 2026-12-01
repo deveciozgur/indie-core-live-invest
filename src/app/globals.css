@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Sahne ekranı dikey düzeni (telefon / dikey LED) — StageCanvas data-stage-layout="tall" koyar */
+@custom-variant tall (&:where([data-stage-layout="tall"] *));
 
 @theme inline {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
