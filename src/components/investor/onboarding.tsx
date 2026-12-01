@@ -39,11 +39,11 @@ export function Onboarding({
   };
 
   return (
-    <main className="bg-grid relative flex min-h-dvh flex-col overflow-hidden">
+    <main className="bg-grid relative flex min-h-dvh flex-col overflow-hidden lg:flex-row lg:items-center lg:justify-center lg:gap-20 lg:px-10">
       <div className="pointer-events-none absolute -top-40 left-1/2 size-[28rem] -translate-x-1/2 rounded-full bg-primary/30 blur-3xl" />
 
-      {/* Üst: marka ve vaat */}
-      <section className="relative flex flex-1 flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top),2rem)] text-center">
+      {/* Üst (masaüstünde sol): marka ve vaat */}
+      <section className="relative flex flex-1 flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top),2rem)] text-center lg:max-w-xl lg:flex-none lg:items-start lg:px-0 lg:pt-0 lg:text-left">
         <motion.div
           initial={{ scale: 0.6, rotate: -12, opacity: 0 }}
           animate={{ scale: 1, rotate: 0, opacity: 1 }}
@@ -56,10 +56,10 @@ export function Onboarding({
         <p lang="en" className="text-xs font-bold uppercase tracking-[0.3em] text-violet-300">
           Indie Core · Demo Day
         </p>
-        <h1 className="mt-3 text-[2rem] font-extrabold leading-tight text-balance">
+        <h1 className="mt-3 text-[2rem] font-extrabold leading-tight text-balance lg:text-6xl">
           Melek yatırımcı olmaya <span className="text-gradient">hazır mısın?</span>
         </h1>
-        <p className="mt-3 max-w-xs text-muted-foreground text-pretty">
+        <p className="mt-3 max-w-xs text-muted-foreground text-pretty lg:mt-5 lg:max-w-md lg:text-lg">
           Cebinde <b className="text-emerald-400 tabular">{formatIC(budget ?? 1_000_000)} $IC</b> var. Sahnedeki girişimlere
           yatır, halkın şampiyonunu sen seç.
         </p>
@@ -70,10 +70,10 @@ export function Onboarding({
         initial={{ y: 80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 140, damping: 20, delay: 0.1 }}
-        className="relative rounded-t-[2rem] border-t border-white/10 bg-card/95 px-5 pt-6 pb-[max(env(safe-area-inset-bottom),1.25rem)] shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+        className="relative rounded-t-[2rem] border-t border-white/10 bg-card/95 px-5 pt-6 pb-[max(env(safe-area-inset-bottom),1.25rem)] shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl lg:w-[420px] lg:shrink-0 lg:rounded-[2rem] lg:border lg:p-8 lg:shadow-2xl lg:shadow-black/60"
         aria-labelledby="join-title"
       >
-        <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-white/15" aria-hidden />
+        <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-white/15 lg:hidden" aria-hidden />
         <h2 id="join-title" className="sr-only">
           Etkinliğe katıl
         </h2>

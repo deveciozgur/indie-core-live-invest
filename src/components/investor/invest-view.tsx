@@ -16,8 +16,12 @@ import { Floaters } from "./floaters";
 
 type InvestFn = (startupId: string, amount: number | "ALL_IN", buttonKey: string) => boolean;
 
-/** Yatırım sekmesi: sahne kartı + liste + alt yatırım paneli. */
-export function InvestView({ onInvest }: { onInvest: InvestFn }) {
+/**
+ * Yatırım sekmesi: sahne kartı + liste + yatırım paneli.
+ * Mobilde panel ekranın altına sabitlenir; lg+ ekranda sağ sütunda yapışkan durur ve
+ * altında `sidebar` (portföy özeti) gösterilir.
+ */
+export function InvestView({ onInvest, sidebar }: { onInvest: InvestFn; sidebar?: React.ReactNode }) {
   const config = useEventStore((s) => s.config);
   const startups = useEventStore((s) => s.startups);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -34,8 +38,8 @@ export function InvestView({ onInvest }: { onInvest: InvestFn }) {
     selected && canInvestIn(config, selected.id) ? selected : active && canInvestIn(config, active.id) ? active : null;
 
   return (
-    <>
-      <div className="space-y-5 px-4 pt-4 pb-72">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-8 lg:px-6 lg:pt-6">
+      <div className="space-y-5 px-4 pt-4 pb-72 lg:px-0 lg:pt-0 lg:pb-12">
         {active ? (
           <ActiveCard startup={active} selected={target?.id === active.id} onSelect={setSelectedId} />
         ) : (
@@ -50,7 +54,7 @@ export function InvestView({ onInvest }: { onInvest: InvestFn }) {
             <h2 id="others-title" className="px-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
               {config.investment_scope === "ALL_STARTUPS" ? "Tüm girişimler" : "Diğer girişimler · şu an kilitli"}
             </h2>
-            <ul className="space-y-2">
+            <ul className="grid grid-cols-1 gap-2 xl:grid-cols-2">
               {others.map((s) => (
                 <StartupRow
                   key={s.id}
@@ -65,8 +69,11 @@ export function InvestView({ onInvest }: { onInvest: InvestFn }) {
         )}
       </div>
 
-      <InvestPad target={target} open={open} scopeAll={config.investment_scope === "ALL_STARTUPS"} onInvest={onInvest} />
-    </>
+      <aside className="lg:sticky lg:top-28 lg:space-y-4 lg:pb-8" aria-label="Yatırım paneli">
+        <InvestPad target={target} open={open} scopeAll={config.investment_scope === "ALL_STARTUPS"} onInvest={onInvest} />
+        {sidebar && <div className="hidden lg:block">{sidebar}</div>}
+      </aside>
+    </div>
   );
 }
 
@@ -93,7 +100,7 @@ const ActiveCard = memo(function ActiveCard({
       transition={{ type: "spring", stiffness: 160, damping: 18 }}
       aria-pressed={selected}
       className={cn(
-        "relative w-full overflow-hidden rounded-3xl border p-5 text-left transition-colors",
+        "relative w-full overflow-hidden rounded-3xl border p-5 text-left transition-colors lg:p-8",
         selected ? "border-orange-400/60 bg-gradient-to-br from-orange-500/15 via-primary/10 to-transparent" : "border-white/10 bg-card/70",
       )}
     >
@@ -102,13 +109,13 @@ const ActiveCard = memo(function ActiveCard({
         <span className="size-1.5 animate-pulse rounded-full bg-black" /> ŞU AN SAHNEDE
       </span>
       <div className="flex items-center gap-4">
-        <StartupLogo startup={startup} className="size-16 text-xl" />
+        <StartupLogo startup={startup} className="size-16 text-xl lg:size-24 lg:text-3xl" />
         <div className="min-w-0">
-          <h2 className="truncate text-2xl font-extrabold">{startup.name}</h2>
-          {startup.tagline && <p className="text-sm text-zinc-300 text-pretty">{startup.tagline}</p>}
+          <h2 className="truncate text-2xl font-extrabold lg:text-4xl">{startup.name}</h2>
+          {startup.tagline && <p className="text-sm text-zinc-300 text-pretty lg:mt-1 lg:text-lg">{startup.tagline}</p>}
         </div>
       </div>
-      {startup.founders && <p className="mt-3 text-xs text-muted-foreground">Kurucular: {startup.founders}</p>}
+      {startup.founders && <p className="mt-3 text-xs text-muted-foreground lg:text-sm">Kurucular: {startup.founders}</p>}
       {mine > 0 && (
         <p className="mt-3 inline-block rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300 tabular">
           Senin yatırımın: {formatIC(mine)} $IC
@@ -144,6 +151,7 @@ const StartupRow = memo(function StartupRow({
         className={cn(
           "relative flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition active:scale-[0.98]",
           selected ? "border-primary/70 bg-primary/10" : "border-white/5 bg-card/60",
+          enabled && !selected && "cursor-pointer hover:border-white/15 hover:bg-card/80",
           !enabled && "opacity-45",
         )}
       >
@@ -182,8 +190,9 @@ function InvestPad({
   const customValue = Number(custom || 0);
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md px-3 pb-[max(env(safe-area-inset-bottom),12px)]">
-      <div className="rounded-3xl border border-white/10 bg-card/95 p-3 shadow-2xl shadow-black backdrop-blur-xl">
+    <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md px-3 pb-[max(env(safe-area-inset-bottom),12px)] lg:static lg:max-w-none lg:p-0">
+      <div className="rounded-3xl border border-white/10 bg-card/95 p-3 shadow-2xl shadow-black backdrop-blur-xl lg:p-5 lg:shadow-xl">
+        <p className="mb-3 hidden px-1 text-xs font-bold uppercase tracking-wider text-muted-foreground lg:block">Yatırım yap</p>
         {balance <= 0 && (
           <p role="status" className="mb-3 rounded-2xl bg-emerald-500/10 px-3 py-2.5 text-center text-sm font-semibold text-emerald-300">
             Tüm bütçeni yatırdın! 🎉 Sonuçlar için gözler sahnede.
@@ -238,7 +247,7 @@ function InvestPad({
               <button
                 type="submit"
                 disabled={!customValue || customValue > balance}
-                className="h-12 rounded-xl bg-primary px-5 font-bold text-primary-foreground transition active:scale-95 disabled:opacity-40"
+                className="h-12 cursor-pointer rounded-xl bg-primary px-5 font-bold text-primary-foreground transition enabled:hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Yatır
               </button>
@@ -280,10 +289,10 @@ function AmountButton({
       onClick={onPress}
       aria-label={label}
       className={cn(
-        "flex h-14 touch-manipulation items-center justify-center gap-1 rounded-2xl text-sm font-extrabold tabular transition-opacity select-none disabled:opacity-30",
+        "flex h-14 cursor-pointer touch-manipulation items-center justify-center gap-1 rounded-2xl text-sm font-extrabold tabular transition select-none disabled:cursor-not-allowed disabled:opacity-30",
         allIn
-          ? "bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-lg shadow-orange-500/30"
-          : "border border-primary/30 bg-primary/15 text-violet-100",
+          ? "bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-lg shadow-orange-500/30 enabled:hover:brightness-110"
+          : "border border-primary/30 bg-primary/15 text-violet-100 enabled:hover:bg-primary/25",
       )}
     >
       {children}

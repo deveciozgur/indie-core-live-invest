@@ -7,7 +7,8 @@ import { formatIC, formatShort } from "@/lib/format";
 import { useEventStore } from "@/stores/event-store";
 import { selectBalance, selectTotalInvested, useInvestorStore } from "@/stores/investor-store";
 
-export function PortfolioView() {
+/** @param embedded Masaüstü yan panelinde (yatırım panelinin altında) kenar boşluksuz gösterim */
+export function PortfolioView({ embedded = false }: { embedded?: boolean }) {
   const startups = useEventStore((s) => s.startups);
   const total = useInvestorStore(selectTotalInvested);
   const balance = useInvestorStore(selectBalance);
@@ -27,7 +28,7 @@ export function PortfolioView() {
     .sort((a, b) => b.amount - a.amount);
 
   return (
-    <div className="space-y-4 px-4 pt-4 pb-10">
+    <div className={embedded ? "space-y-3" : "space-y-4 px-4 pt-4 pb-10 lg:px-6 lg:pt-6"}>
       <section className="rounded-3xl border border-white/10 bg-gradient-to-br from-primary/20 to-transparent p-5">
         <p className="text-xs uppercase tracking-wider text-muted-foreground">Toplam yatırımın</p>
         <p className="mt-1 text-3xl font-extrabold tabular">
@@ -51,7 +52,7 @@ export function PortfolioView() {
       </section>
 
       {items.length === 0 ? (
-        <p className="py-10 text-center text-muted-foreground">Henüz yatırım yapmadın. İlk melek yatırımın seni bekliyor! 🚀</p>
+        <p className={embedded ? "px-2 py-4 text-center text-sm text-muted-foreground" : "py-10 text-center text-muted-foreground"}>Henüz yatırım yapmadın. İlk melek yatırımın seni bekliyor! 🚀</p>
       ) : (
         <ul className="space-y-2">
           {items.map(({ startup, amount }) => (
