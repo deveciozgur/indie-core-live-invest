@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback } from "react";
-import { motion } from "framer-motion";
+import { useCallback, useEffect, useRef } from "react";
+import { motion, useAnimationControls } from "framer-motion";
 import { Rocket, TrendingUp, Users } from "lucide-react";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { StartupLogo } from "@/components/StartupLogo";
@@ -24,7 +24,7 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
   const share = active && total > 0 ? active.total_raised / total : 0;
 
   return (
-    <div className="absolute inset-0 grid grid-cols-[minmax(0,1fr)_640px] gap-[56px] px-[80px] py-[64px] tall:grid-cols-1 tall:grid-rows-[auto_minmax(0,1fr)] tall:gap-[48px] tall:px-[56px] tall:pt-[96px]">
+    <div className="absolute inset-0 grid grid-cols-[minmax(0,58fr)_minmax(560px,36fr)] gap-[56px] px-[80px] py-[64px] tall:grid-cols-1 tall:grid-rows-[auto_minmax(0,1fr)] tall:gap-[48px] tall:px-[56px] tall:pt-[96px]">
       {/* SOL (dikeyde ÜST) — girişim profili */}
       <section className="flex min-h-0 min-w-0 flex-col justify-center">
         {active ? (
@@ -35,14 +35,18 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
             transition={{ type: "spring", stiffness: 70, damping: 16 }}
             className="min-w-0 space-y-[36px]"
           >
-            <span className="inline-flex items-center gap-[12px] rounded-full bg-orange-500 px-[22px] py-[10px] text-[22px] font-extrabold tracking-widest text-black">
-              <span className="size-[12px] animate-pulse rounded-full bg-black" /> ŞU AN SAHNEDE
+            <span className="inline-flex items-center gap-[14px] rounded-full bg-gradient-to-r from-orange-500 to-red-500 px-[26px] py-[12px] font-display text-[24px] font-bold tracking-[0.2em] text-white shadow-[0_0_40px_-6px_rgba(249,115,22,0.9)]">
+              <span className="relative flex size-[14px]">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-80" />
+                <span className="relative inline-flex size-[14px] rounded-full bg-white" />
+              </span>
+              ŞU AN SAHNEDE
             </span>
 
             <div className="flex items-center gap-[40px] tall:gap-[32px]">
               <StartupLogo startup={active} className="size-[176px] shrink-0 text-[64px] tall:size-[140px] tall:text-[52px]" rounded="rounded-[40px]" />
               <div className="min-w-0">
-                <h1 className="truncate text-[104px] font-extrabold leading-none tracking-tight tall:text-[84px]">{active.name}</h1>
+                <h1 className="truncate font-display text-[108px] font-bold leading-none tracking-tight tall:text-[84px]">{active.name}</h1>
                 {active.tagline && <p className="mt-[18px] line-clamp-2 text-[36px] font-medium text-violet-200">{active.tagline}</p>}
               </div>
             </div>
@@ -56,14 +60,11 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
             )}
 
             {/* Canlı fon sayacı */}
-            <div className="rounded-[36px] border border-white/10 bg-white/[0.03] p-[40px]">
+            <div className="rounded-[36px] border border-emerald-400/20 bg-[linear-gradient(150deg,rgba(16,185,129,0.14),rgba(17,17,24,0.85)_55%)] p-[40px] shadow-[0_0_80px_-30px_rgba(16,185,129,0.6)]">
               <p className="flex items-center gap-[12px] text-[22px] font-bold uppercase tracking-[0.25em] text-zinc-400">
                 <TrendingUp className="size-[28px] text-emerald-400" /> Toplanan fon
               </p>
-              <p className="mt-[12px] text-[128px] font-extrabold leading-none text-emerald-400 tabular tall:text-[108px]">
-                <AnimatedNumber value={active.total_raised} stiffness={55} />
-                <span className="ml-[20px] text-[44px] text-emerald-700">$IC</span>
-              </p>
+              <FundCounter value={active.total_raised} />
               <div className="mt-[28px] h-[18px] overflow-hidden rounded-full bg-white/10">
                 <motion.div
                   className="relative h-full rounded-full bg-gradient-to-r from-violet-500 via-orange-400 to-emerald-400"
@@ -79,16 +80,16 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
         ) : (
           <div className="space-y-[24px] text-center">
             <Rocket className="mx-auto size-[120px] text-violet-400" />
-            <h1 className="text-[84px] font-extrabold text-balance">Sıradaki girişim hazırlanıyor…</h1>
+            <h1 className="font-display text-[84px] font-bold text-balance">Sıradaki girişim hazırlanıyor…</h1>
             <p className="text-[36px] text-zinc-400">Yatırım bütçeni hazır tut!</p>
           </div>
         )}
       </section>
 
       {/* SAĞ — canlı akış */}
-      <section className="relative flex min-h-0 flex-col rounded-[36px] border border-white/10 bg-black/40 p-[32px] backdrop-blur">
+      <section className="relative flex min-h-0 flex-col rounded-[36px] border border-white/10 bg-[#0d0d13]/85 p-[32px]">
         <div className="mb-[24px] flex items-center justify-between">
-          <h2 className="flex items-center gap-[14px] text-[30px] font-extrabold">
+          <h2 className="flex items-center gap-[14px] font-display text-[30px] font-bold tracking-wide">
             <span className="relative flex size-[16px]">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-500 opacity-75" />
               <span className="relative inline-flex size-[16px] rounded-full bg-rose-500" />
@@ -112,5 +113,26 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
         <span lang="en">Indie Core</span> · Demo Day
       </Eyebrow>
     </div>
+  );
+}
+
+/** Dev fon sayacı: sayarak artar (yay animasyonu) ve her artışta hafifçe zıplar. */
+function FundCounter({ value }: { value: number }) {
+  const controls = useAnimationControls();
+  const prev = useRef(value);
+  useEffect(() => {
+    if (value > prev.current) void controls.start({ scale: [1, 1.07, 1], transition: { duration: 0.45, ease: "easeOut" } });
+    prev.current = value;
+  }, [value, controls]);
+
+  return (
+    <motion.p
+      animate={controls}
+      style={{ transformOrigin: "left center" }}
+      className="mt-[12px] font-display text-[136px] leading-none font-bold text-emerald-300 tabular tall:text-[108px]"
+    >
+      <AnimatedNumber value={value} stiffness={55} />
+      <span className="ml-[20px] text-[48px] text-emerald-600">$IC</span>
+    </motion.p>
   );
 }

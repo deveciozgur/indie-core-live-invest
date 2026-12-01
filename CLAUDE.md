@@ -54,6 +54,8 @@ Next.js 16 App Router + Server Actions (React 19, strict TS) · Supabase (Postgr
 
 **Stage modes** (`StageMode` in `src/types/database.ts`, metadata/hotkeys in `src/lib/stage-modes.ts`): `LOBBY_QR → PITCHING → VOTING_LOCKED → LEADERBOARD_SUSPENSE → LEADERBOARD_REVEAL`. Investing is allowed only in `INVESTABLE_MODES`; the DB enforces this and the "only the startup on stage" scope. Each mode has a scene component in `src/components/stage/`.
 
+**Design system** (`src/app/globals.css`): obsidian `#060609` background, tokens `brand` (#7C3AED), `coin` (#10B981), `gold` (#F59E0B), `live` (#F97316); `font-display` = Space Grotesk for headings/numbers (always `tabular` for amounts); helpers `.mesh-bg`, `.glass`, `.neon-live|brand|gold`, `.bg-allin`, `.aura`. On the stage avoid CSS `blur()`/`backdrop-filter` (LED FPS) — use radial gradients. Investor avatars are an emoji prefix on the nickname (`src/lib/avatar.ts`, `splitAvatar()` to render) — no schema field.
+
 **Nicknames** appear on the big screen: sanitization/profanity filtering is in `src/server/nickname.ts`; banned investors are shown as `masked_nickname()` ("Gizli Melek") in all public RPC output.
 
 ## Database & schema changes

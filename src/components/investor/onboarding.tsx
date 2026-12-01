@@ -1,18 +1,21 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { motion } from "framer-motion";
-import { Loader2, Rocket, VenetianMask } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Dices, Loader2, Rocket, VenetianMask } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { errorMessage, type ActionResult } from "@/lib/action-result";
+import { AVATAR_PREFIX_LEN, AVATARS, randomAvatar, withAvatar, type Avatar } from "@/lib/avatar";
 import { formatIC } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 const ANON_NAMES = ["Anonim Melek", "Gizemli Balina", "Sessiz Yatırımcı", "Gölge Melek", "Kayıp Unicorn", "Gece Kuşu"];
 
 /**
- * Sıfır sürtünmeli katılım: tek alan (takma ad) veya tek dokunuş (Anonim Melek).
- * Alt kısma yaslanmış "bottom sheet" — başparmakla erişilebilir.
+ * Sıfır sürtünmeli katılım, oyun karakter kartı estetiğinde:
+ * avatar seç (veya zar at) + takma ad → "Salona gir". Tek dokunuşla anonim giriş de var.
+ * Telefonda alttan açılan panel (başparmak bölgesi); masaüstünde sağda kart.
  */
 export function Onboarding({
   budget,
@@ -25,58 +28,109 @@ export function Onboarding({
   persistent: boolean;
 }) {
   const [name, setName] = useState("");
+  const [avatar, setAvatar] = useState<Avatar>(AVATARS[0]!);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const coins = formatIC(budget ?? 1_000_000);
 
   const submit = (nickname: string) => {
     if (!nickname.trim() || pending) return;
     setError(null);
     startTransition(async () => {
-      const res = await onJoin(nickname);
+      const res = await onJoin(withAvatar(avatar, nickname));
       // Sunucu doğrulama mesajı (ör. "Bu takma ad dev ekranda gösterilemez") varsa onu göster
       if (!res.ok) setError(Object.values(res.fieldErrors ?? {})[0] ?? errorMessage(res.error));
     });
   };
 
   return (
-    <main className="bg-grid relative flex min-h-dvh flex-col overflow-hidden lg:flex-row lg:items-center lg:justify-center lg:gap-20 lg:px-10">
-      <div className="pointer-events-none absolute -top-40 left-1/2 size-[28rem] -translate-x-1/2 rounded-full bg-primary/30 blur-3xl" />
+    <main className="mesh-bg relative flex min-h-dvh flex-col overflow-hidden lg:flex-row lg:items-center lg:justify-center lg:gap-20 lg:px-10">
+      <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden />
 
       {/* Üst (masaüstünde sol): marka ve vaat */}
-      <section className="relative flex flex-1 flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top),2rem)] text-center lg:max-w-xl lg:flex-none lg:items-start lg:px-0 lg:pt-0 lg:text-left">
-        <motion.div
-          initial={{ scale: 0.6, rotate: -12, opacity: 0 }}
-          animate={{ scale: 1, rotate: 0, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 160, damping: 12 }}
-          className="mb-6 grid size-20 place-items-center rounded-3xl bg-gradient-to-br from-violet-500 to-orange-400 text-4xl shadow-xl shadow-violet-600/40"
-          aria-hidden
-        >
-          🪙
-        </motion.div>
-        <p lang="en" className="text-xs font-bold uppercase tracking-[0.3em] text-violet-300">
+      <section className="relative flex flex-1 flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top),1.5rem)] pb-4 text-center lg:max-w-xl lg:flex-none lg:items-start lg:px-0 lg:pt-0 lg:text-left">
+        <p lang="en" className="font-display text-xs font-bold uppercase tracking-[0.35em] text-violet-300">
           Indie Core · Demo Day
         </p>
-        <h1 className="mt-3 text-[2rem] font-extrabold leading-tight text-balance lg:text-6xl">
+        <h1 className="mt-3 font-display text-[2.1rem] leading-[1.05] font-bold tracking-tight text-balance lg:text-6xl">
           Melek yatırımcı olmaya <span className="text-gradient">hazır mısın?</span>
         </h1>
-        <p className="mt-3 max-w-xs text-muted-foreground text-pretty lg:mt-5 lg:max-w-md lg:text-lg">
-          Cebinde <b className="text-emerald-400 tabular">{formatIC(budget ?? 1_000_000)} $IC</b> var. Sahnedeki girişimlere
-          yatır, halkın şampiyonunu sen seç.
+        <p className="mt-3 max-w-xs text-zinc-300 text-pretty lg:mt-5 lg:max-w-md lg:text-lg">
+          Cebinde <b className="font-display text-emerald-300 tabular">{coins} $IC</b> var. Sahnedeki girişimlere yatır, halkın
+          şampiyonunu sen seç.
         </p>
       </section>
 
-      {/* Alt sayfa (bottom sheet) */}
+      {/* Karakter kartı + katılım (telefonda bottom sheet) */}
       <motion.section
         initial={{ y: 80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 140, damping: 20, delay: 0.1 }}
-        className="relative rounded-t-[2rem] border-t border-white/10 bg-card/95 px-5 pt-6 pb-[max(env(safe-area-inset-bottom),1.25rem)] shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl lg:w-[420px] lg:shrink-0 lg:rounded-[2rem] lg:border lg:p-8 lg:shadow-2xl lg:shadow-black/60"
+        className="relative rounded-t-[2rem] border-t border-white/12 bg-[#101017]/95 px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl lg:w-[440px] lg:shrink-0 lg:rounded-[2rem] lg:border lg:p-8 lg:shadow-2xl"
         aria-labelledby="join-title"
       >
-        <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-white/15 lg:hidden" aria-hidden />
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/15 lg:hidden" aria-hidden />
         <h2 id="join-title" className="sr-only">
           Etkinliğe katıl
         </h2>
+
+        {/* Önizleme: oyun karakter kartı */}
+        <div className="neon-brand relative mb-4 flex items-center gap-4 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,rgba(124,58,237,0.35),rgba(17,17,24,0.9)_60%,rgba(245,158,11,0.14))] p-4">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={avatar.emoji}
+              initial={{ scale: 0.4, rotate: -20, opacity: 0 }}
+              animate={{ scale: 1, rotate: 0, opacity: 1 }}
+              exit={{ scale: 0.4, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 320, damping: 16 }}
+              className="grid size-16 shrink-0 place-items-center rounded-2xl bg-black/35 text-4xl"
+              aria-hidden
+            >
+              {avatar.emoji}
+            </motion.span>
+          </AnimatePresence>
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300">{avatar.title}</p>
+            <p className="truncate font-display text-xl font-bold">{name.trim() || "Takma adın"}</p>
+            <p className="text-xs text-emerald-300 tabular">{coins} $IC · Seviye 1 Melek</p>
+          </div>
+        </div>
+
+        {/* Avatar seçici */}
+        <div className="mb-4">
+          <div className="mb-2 flex items-center justify-between">
+            <p id="avatar-label" className="text-sm font-medium text-zinc-300">
+              Rozetini seç
+            </p>
+            <button
+              type="button"
+              onClick={() => setAvatar(randomAvatar())}
+              className="flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-violet-300 hover:bg-white/5"
+            >
+              <Dices className="size-4" /> Rastgele
+            </button>
+          </div>
+          <div role="radiogroup" aria-labelledby="avatar-label" className="grid grid-cols-8 gap-1.5">
+            {AVATARS.map((a) => (
+              <button
+                key={a.emoji}
+                type="button"
+                role="radio"
+                aria-checked={avatar.emoji === a.emoji}
+                aria-label={a.title}
+                title={a.title}
+                onClick={() => setAvatar(a)}
+                className={cn(
+                  "grid aspect-square place-items-center rounded-xl text-xl transition active:scale-90",
+                  avatar.emoji === a.emoji ? "bg-violet-500/30 ring-2 ring-violet-400" : "bg-white/5 hover:bg-white/10",
+                )}
+              >
+                {a.emoji}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -84,14 +138,14 @@ export function Onboarding({
           }}
           className="space-y-3"
         >
-          <label htmlFor="nickname" className="text-sm font-medium text-muted-foreground">
+          <label htmlFor="nickname" className="text-sm font-medium text-zinc-300">
             Sahnede görünecek adın
           </label>
           <Input
             id="nickname"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            maxLength={32}
+            maxLength={32 - AVATAR_PREFIX_LEN}
             autoComplete="nickname"
             enterKeyHint="go"
             placeholder="örn. Ahmet Y."
@@ -99,9 +153,15 @@ export function Onboarding({
             aria-describedby={error ? "join-error" : undefined}
             className="h-14 rounded-2xl px-5 text-lg"
           />
-          <Button type="submit" disabled={!name.trim() || pending} className="h-14 w-full rounded-2xl text-lg font-bold">
-            {pending ? <Loader2 className="size-5 animate-spin" /> : <Rocket className="size-5" />} Salona gir
-          </Button>
+          <motion.div whileTap={{ scale: 0.97 }}>
+            <Button
+              type="submit"
+              disabled={!name.trim() || pending}
+              className="h-14 w-full rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 font-display text-lg font-bold shadow-[0_8px_30px_-8px_rgba(124,58,237,0.8)]"
+            >
+              {pending ? <Loader2 className="size-5 animate-spin" /> : <Rocket className="size-5" />} Salona gir
+            </Button>
+          </motion.div>
           <Button
             type="button"
             variant="outline"
@@ -116,9 +176,7 @@ export function Onboarding({
               {error}
             </p>
           )}
-          <p className="pt-1 text-center text-xs text-muted-foreground">
-            Kayıt yok, şifre yok. Tamamen eğlence amaçlı sanal para. 🎮
-          </p>
+          <p className="pt-1 text-center text-xs text-zinc-400">Kayıt yok, şifre yok. Tamamen eğlence amaçlı sanal para. 🎮</p>
           {!persistent && (
             <p role="note" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-center text-xs text-amber-200">
               Gizli sekmedesin gibi görünüyor: sayfayı yenilersen veya kapatırsan bakiyen kaybolabilir.

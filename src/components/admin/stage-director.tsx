@@ -39,6 +39,15 @@ async function optimistic(patch: Partial<EventConfig>, action: () => ReturnType<
   else useEventStore.getState().setConfig(res);
 }
 
+/** Renk kodu: her mod stres altında bir bakışta ayırt edilsin. */
+const MODE_TONE: Record<StageMode, { active: string; icon: string; bar: string }> = {
+  LOBBY_QR: { active: "border-violet-400 bg-violet-500/20 text-violet-50 neon-brand", icon: "text-violet-300", bar: "bg-violet-400" },
+  PITCHING: { active: "border-orange-400 bg-orange-500/20 text-orange-50 neon-live", icon: "text-orange-300", bar: "bg-orange-400" },
+  VOTING_LOCKED: { active: "border-rose-400 bg-rose-500/20 text-rose-50 shadow-[0_0_28px_-6px_rgba(244,63,94,0.6)]", icon: "text-rose-300", bar: "bg-rose-400" },
+  LEADERBOARD_SUSPENSE: { active: "border-sky-400 bg-sky-500/20 text-sky-50 shadow-[0_0_28px_-6px_rgba(56,189,248,0.6)]", icon: "text-sky-300", bar: "bg-sky-400" },
+  LEADERBOARD_REVEAL: { active: "border-amber-400 bg-amber-500/20 text-amber-50 neon-gold", icon: "text-amber-300", bar: "bg-amber-400" },
+};
+
 function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null;
   return !!el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
@@ -120,20 +129,20 @@ export function StageDirector() {
                   aria-pressed={isActive}
                   aria-keyshortcuts={m.hotkey}
                   className={cn(
-                    "group relative flex h-full w-full flex-col gap-1.5 rounded-xl border p-2.5 text-left transition outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-2 sm:p-3",
+                    "group relative flex h-full w-full flex-col gap-1.5 overflow-hidden rounded-xl border p-2.5 text-left transition outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-2 sm:p-3",
                     isActive
-                      ? m.mode === "LEADERBOARD_REVEAL"
-                        ? "border-amber-400 bg-amber-400/15 text-amber-100"
-                        : "border-primary bg-primary/15 text-foreground"
-                      : "border-border bg-white/[0.02] text-muted-foreground hover:border-white/25 hover:text-foreground",
+                      ? MODE_TONE[m.mode].active
+                      : "border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25 hover:bg-white/[0.06] hover:text-foreground",
                   )}
                 >
+                  {/* Sol renk şeridi: aktif olmayan modda da rengi ipucu olarak gösterir */}
+                  <span className={cn("absolute inset-y-0 left-0 w-1", MODE_TONE[m.mode].bar, !isActive && "opacity-40")} aria-hidden />
                   <span className="flex items-center justify-between">
-                    <m.icon className={cn("size-5", isActive && "text-primary", isActive && m.mode === "LEADERBOARD_REVEAL" && "text-amber-300")} />
+                    <m.icon className={cn("size-5", MODE_TONE[m.mode].icon)} />
                     {/* Kısayol yalnızca klavyeli ekranlarda anlamlı */}
                     <kbd className="hidden rounded border border-border px-1.5 text-[10px] text-muted-foreground sm:inline">{m.hotkey}</kbd>
                   </span>
-                  <span className="text-sm font-semibold leading-tight">{m.label}</span>
+                  <span className="font-display text-sm font-bold leading-tight sm:text-[15px]">{m.label}</span>
                   <span className="hidden text-xs leading-snug opacity-70 sm:block">{m.description}</span>
                   {done && <span className="absolute right-2 bottom-2 size-1.5 rounded-full bg-primary/60" aria-hidden />}
                 </button>
@@ -143,13 +152,13 @@ export function StageDirector() {
         </ol>
 
         {/* Sahnedeki girişim */}
-        <div className="rounded-xl border border-border bg-black/20 p-4">
+        <div className={cn("rounded-xl border p-4", active ? "neon-live border-transparent bg-orange-500/[0.06]" : "border-border bg-black/20")}>
           <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sahnedeki girişim</p>
           {active ? (
             <div className="flex flex-wrap items-center gap-3 sm:gap-4">
               <StartupLogo startup={active} className="size-12 text-base sm:size-14 sm:text-lg" rounded="rounded-xl" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-lg font-bold">{active.name}</p>
+                <p className="truncate font-display text-lg font-bold">{active.name}</p>
                 <p className="text-sm text-muted-foreground tabular">{formatIC(active.total_raised)} $IC toplandı</p>
               </div>
               {/* Telefonda butonlar alt satırda tam genişlikte */}
@@ -218,14 +227,10 @@ export function StageDirector() {
                   aria-label={m.label}
                   className={cn(
                     "flex h-14 w-full flex-col items-center justify-center gap-1 rounded-lg px-0.5 text-[10px] font-semibold leading-tight transition",
-                    isActive
-                      ? m.mode === "LEADERBOARD_REVEAL"
-                        ? "bg-amber-400/20 text-amber-200"
-                        : "bg-primary/20 text-foreground"
-                      : "text-muted-foreground active:bg-white/10",
+                    isActive ? MODE_TONE[m.mode].active : "text-muted-foreground active:bg-white/10",
                   )}
                 >
-                  <m.icon className={cn("size-5", isActive && (m.mode === "LEADERBOARD_REVEAL" ? "text-amber-300" : "text-primary"))} />
+                  <m.icon className={cn("size-5", isActive ? MODE_TONE[m.mode].icon : "opacity-80")} />
                   <span className="line-clamp-1 text-center">{m.short}</span>
                 </button>
               </li>

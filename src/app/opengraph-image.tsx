@@ -16,7 +16,7 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "center",
           padding: "0 90px",
-          background: "radial-gradient(circle at 15% 10%, #4c1d95 0%, #050507 55%), #050507",
+          background: "radial-gradient(circle at 15% 10%, #4c1d95 0%, #060609 55%), #060609",
           color: "#fafafa",
           fontFamily: "sans-serif",
         }}
@@ -34,7 +34,7 @@ export default function OpengraphImage() {
             marginTop: 56,
             fontSize: 34,
             fontWeight: 700,
-            color: "#050507",
+            color: "#060609",
             background: "#fb923c",
             padding: "14px 30px",
             borderRadius: 999,

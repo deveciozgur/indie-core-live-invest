@@ -9,6 +9,7 @@ import { StartupLogo } from "@/components/StartupLogo";
 import { formatIC, formatShort } from "@/lib/format";
 import { playFanfare, playThump } from "@/lib/sound";
 import { getBrowserClient } from "@/lib/supabase/client";
+import { splitAvatar } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
 import { useEventStore } from "@/stores/event-store";
 import type { Awards, Startup } from "@/types/database";
@@ -134,14 +135,14 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
           {champion ? (
             <motion.div key="champ" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 120, damping: 10 }}>
               <Eyebrow className="text-yellow-300">Halk oylaması şampiyonu</Eyebrow>
-              <h1 className="mt-[12px] truncate text-[108px] font-extrabold leading-none drop-shadow-[0_0_50px_rgba(250,204,21,0.4)] tall:whitespace-normal tall:text-[88px] tall:leading-[1.05] tall:text-balance">
+              <h1 className="mt-[12px] truncate font-display text-[112px] font-bold leading-none drop-shadow-[0_0_50px_rgba(250,204,21,0.4)] tall:whitespace-normal tall:text-[88px] tall:leading-[1.05] tall:text-balance">
                 🏆 <span className="text-gradient">{champion.name}</span>
               </h1>
             </motion.div>
           ) : (
             <motion.div key="title" exit={{ opacity: 0 }}>
               <Eyebrow>Büyük final</Eyebrow>
-              <h1 className="mt-[12px] text-[92px] font-extrabold leading-none tracking-tight">Ve halkın seçimi…</h1>
+              <h1 className="mt-[12px] font-display text-[96px] font-bold leading-none tracking-tight">Ve halkın seçimi…</h1>
             </motion.div>
           )}
         </AnimatePresence>
@@ -176,7 +177,7 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
                       >
                         <StartupLogo startup={s} className="size-[64px] text-[24px]" rounded="rounded-[16px]" />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[30px] font-bold leading-tight">{s.name}</p>
+                          <p className="truncate font-display text-[30px] font-bold leading-tight">{s.name}</p>
                           <div className="mt-[8px] h-[14px] overflow-hidden rounded-full bg-white/[0.06]">
                             <motion.div
                               className="h-full rounded-full bg-gradient-to-r from-violet-600 to-violet-400"
@@ -186,7 +187,7 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
                             />
                           </div>
                         </div>
-                        <span className="w-[170px] text-right text-[32px] font-extrabold text-zinc-200 tabular">
+                        <span className="w-[170px] text-right font-display text-[32px] font-bold text-zinc-100 tabular">
                           <AnimatedNumber value={s.total_raised} short stiffness={45} />
                         </span>
                       </motion.div>
@@ -222,10 +223,15 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
                           transition={{ type: "spring", stiffness: 200, damping: justRevealed ? 9 : 14 }}
                           className="flex flex-col items-center gap-[12px]"
                         >
-                          {rank === 1 && <Crown className="size-[64px] text-yellow-300 drop-shadow-[0_0_20px_rgba(250,204,21,0.8)]" />}
-                          <StartupLogo startup={s} className={cn("size-[110px] text-[40px] ring-[6px]", p.ring)} rounded="rounded-[28px]" />
-                          <p className="max-w-full truncate text-[34px] font-extrabold">{s.name}</p>
-                          <p className={cn("text-[38px] font-black tabular", p.text)}>
+                          {/* Taç logonun köşesinde: üstte ayrı satır olsaydı başlık alanına taşıyordu */}
+                          <div className="relative">
+                            <StartupLogo startup={s} className={cn("size-[110px] text-[40px] ring-[6px]", p.ring)} rounded="rounded-[28px]" />
+                            {rank === 1 && (
+                              <Crown className="absolute -top-[34px] -right-[30px] size-[60px] rotate-[18deg] text-yellow-300 drop-shadow-[0_0_20px_rgba(250,204,21,0.8)]" />
+                            )}
+                          </div>
+                          <p className="max-w-full truncate font-display text-[34px] font-bold">{s.name}</p>
+                          <p className={cn("font-display text-[40px] font-bold tabular", p.text)}>
                             <AnimatedNumber value={s.total_raised} short stiffness={40} />
                           </p>
                         </motion.div>
@@ -250,7 +256,7 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
                     transition={{ type: "spring", stiffness: 70, damping: 14 }}
                   >
                     {!revealed && <div className="animate-shimmer absolute inset-0" />}
-                    <span className={cn("relative text-[64px] font-black", revealed ? "text-black/70" : "text-white/30")}>
+                    <span className={cn("relative font-display text-[64px] font-bold", revealed ? "text-black/70" : "text-white/30")}>
                       {rank}
                     </span>
                   </motion.div>
@@ -297,11 +303,11 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
 
 function Award({ icon, title, who, detail }: { icon: React.ReactNode; title: string; who?: string; detail: string }) {
   return (
-    <div className="flex items-center gap-[20px] rounded-[24px] border border-white/10 bg-white/[0.05] px-[24px] py-[20px] [&_svg]:size-[36px]">
-      <div className="grid size-[64px] shrink-0 place-items-center rounded-[16px] bg-violet-500/20 text-violet-300">{icon}</div>
+    <div className="flex items-center gap-[20px] rounded-[24px] border border-amber-400/20 bg-[linear-gradient(135deg,rgba(245,158,11,0.12),rgba(17,17,24,0.85)_55%)] px-[24px] py-[20px] [&_svg]:size-[36px]">
+      <div className="grid size-[64px] shrink-0 place-items-center rounded-[16px] bg-amber-500/15 text-amber-300">{icon}</div>
       <div className="min-w-0">
         <p className="text-[17px] font-bold uppercase tracking-wider text-zinc-500">{title}</p>
-        <p className="truncate text-[30px] font-extrabold leading-tight">{who ?? "—"}</p>
+        <p className="truncate font-display text-[30px] font-bold leading-tight">{splitAvatar(who ?? "—").name}</p>
         <p className="truncate text-[19px] text-zinc-400">{detail}</p>
       </div>
     </div>

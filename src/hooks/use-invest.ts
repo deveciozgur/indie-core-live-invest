@@ -5,7 +5,7 @@ import confetti from "canvas-confetti";
 import { toast } from "sonner";
 import { errorMessage, type ActionErrorCode } from "@/lib/action-result";
 import { INVEST_THROTTLE_MS } from "@/lib/constants";
-import { formatShort } from "@/lib/format";
+import { formatIC } from "@/lib/format";
 import { HAPTIC, vibrate } from "@/lib/haptics";
 import { isInvestable } from "@/lib/stage-modes";
 import { invest as investAction } from "@/server/actions/investor";
@@ -76,7 +76,7 @@ export function useInvest({ getToken, refresh }: { getToken: () => string | null
 
       const id = crypto.randomUUID();
       investor.addPending({ id, startupId, amount });
-      useFloaterStore.getState().spawn(startupId, `-${formatShort(amount)}`);
+      useFloaterStore.getState().spawn(startupId, `+${formatIC(amount)} $IC 💸`);
       vibrate(HAPTIC.tap);
 
       void (async () => {

@@ -36,7 +36,7 @@ export function AdminConsole() {
     <main className="mx-auto max-w-6xl space-y-4 p-3 pb-32 sm:space-y-6 sm:p-4 sm:pb-16 md:p-8">
       <header className="flex items-start justify-between gap-3 sm:flex-wrap sm:items-center sm:gap-4">
         <div className="min-w-0">
-          <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+          <h1 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
             <span className="text-gradient">Live Director</span>
             <span className="hidden text-muted-foreground sm:inline"> · Indie Core Demo Day</span>
           </h1>
@@ -135,7 +135,7 @@ function Stat({
   className?: string;
 }) {
   return (
-    <Card className={cn("py-3 sm:py-4", className)}>
+    <Card className={cn("py-3 sm:py-4", accent && "border-violet-500/40 bg-violet-500/[0.08]", className)}>
       <CardContent className="flex items-center gap-3 px-3 sm:px-4">
         <div
           className={cn(
@@ -148,7 +148,7 @@ function Stat({
         </div>
         <div className="min-w-0">
           <p className="truncate text-[10px] uppercase tracking-wider text-muted-foreground sm:text-xs">{label}</p>
-          <p className="truncate text-base font-bold tabular sm:text-lg">{value}</p>
+          <p className="truncate font-display text-base font-bold tabular sm:text-xl">{value}</p>
         </div>
       </CardContent>
     </Card>

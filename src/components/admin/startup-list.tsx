@@ -194,7 +194,7 @@ function SortableRow({
       className={cn(
         // Telefonda iki satır: [tutamak · sıra · logo · ad] / [işlem butonları]
         "flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border bg-card p-2.5 pr-3 sm:flex-nowrap",
-        onStage ? "border-orange-400/60 bg-orange-500/[0.07]" : "border-border",
+        onStage ? "neon-live border-transparent bg-orange-500/[0.08]" : "border-border hover:border-white/20",
         isDragging && "relative z-10 shadow-2xl shadow-black/60 ring-2 ring-primary",
       )}
     >
@@ -212,11 +212,11 @@ function SortableRow({
       <StartupLogo startup={startup} className="size-10 text-sm" rounded="rounded-lg" />
 
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-2 truncate font-semibold">
+        <p className="flex items-center gap-2 truncate font-display font-semibold">
           {startup.name}
           {onStage && (
-            <Badge className="gap-1 bg-orange-500 text-black hover:bg-orange-500">
-              <span className="size-1.5 animate-pulse rounded-full bg-black" /> SAHNEDE
+            <Badge className="gap-1 bg-gradient-to-r from-orange-500 to-red-500 text-white hover:from-orange-500">
+              <span className="size-1.5 animate-pulse rounded-full bg-white" /> SAHNEDE
             </Badge>
           )}
         </p>
@@ -232,8 +232,12 @@ function SortableRow({
           {formatIC(startup.total_raised)} $IC
         </span>
         {!onStage && (
-          <Button size="sm" variant="secondary" className="mr-1" onClick={onPutOnStage}>
-            <Mic /> <span className="max-sm:inline hidden md:inline">Sahneye al</span>
+          <Button
+            size="sm"
+            className="mr-1 bg-gradient-to-r from-violet-600 to-purple-600 font-display font-bold tracking-wide text-white shadow-[0_4px_18px_-6px_rgba(124,58,237,0.9)] hover:brightness-110"
+            onClick={onPutOnStage}
+          >
+            <Mic /> <span className="max-sm:inline hidden uppercase md:inline">Sahneye al</span>
           </Button>
         )}
         <IconButton label="Yukarı taşı" disabled={isFirst} onClick={() => onMove(-1)}>

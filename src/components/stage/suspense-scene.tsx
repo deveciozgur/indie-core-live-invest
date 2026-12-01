@@ -1,14 +1,17 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { Lock } from "lucide-react";
 import { StartupLogo } from "@/components/StartupLogo";
 import { useEventStore } from "@/stores/event-store";
 import { Eyebrow } from "./shared";
 
 /**
  * LEADERBOARD_SUSPENSE — girişimler SUNUM SIRASIYLA listelenir (sıralama ipucu
- * vermemek için), miktarlar "??? $IC". Bar uzunlukları da sahtedir ve eşittir.
- * Not: gerçek rakamlar DOM'a hiç yazılmaz (bulanıklaştırılmış metin bile değil).
+ * vermemek için), miktarlar kayan şifreli karakterlerle gizlenir. Bar uzunlukları da sahtedir ve eşittir.
+ * Not: gerçek rakamlar DOM'a hiç yazılmaz (bulanıklaştırılmış metin bile değil); kayan
+ * "şifreli" rakamlar tamamen rastgeledir.
  */
 export function SuspenseScene() {
   const startups = useEventStore((s) => s.startups);
@@ -18,7 +21,7 @@ export function SuspenseScene() {
     <div className="absolute inset-0 flex flex-col px-[120px] py-[72px] tall:px-[56px] tall:py-[120px]">
       <header className="mb-[48px] text-center">
         <Eyebrow>Büyük final</Eyebrow>
-        <h1 className="mt-[16px] text-[96px] font-extrabold leading-none tracking-tight text-balance tall:leading-[1.1]">
+        <h1 className="mt-[16px] font-display text-[100px] font-bold leading-none tracking-tight text-balance tall:leading-[1.1]">
           Halkın şampiyonu <span className="text-gradient">kim?</span>
         </h1>
       </header>
@@ -33,9 +36,11 @@ export function SuspenseScene() {
             className="flex items-center gap-[28px] tall:gap-[20px]"
             style={{ height: rowH }}
           >
-            <span className="w-[70px] shrink-0 text-center text-[44px] font-black text-zinc-600 tall:w-[40px]">?</span>
+            <span className="grid w-[70px] shrink-0 place-items-center text-zinc-500 tall:w-[40px]">
+              <Lock className="size-[34px] tall:size-[28px]" />
+            </span>
             <StartupLogo startup={s} className="size-[88px] shrink-0 text-[32px] tall:size-[72px] tall:text-[26px]" rounded="rounded-[22px]" />
-            <span className="w-[440px] shrink-0 truncate text-[44px] font-bold tall:w-[330px] tall:text-[38px]">{s.name}</span>
+            <span className="w-[440px] shrink-0 truncate font-display text-[44px] font-bold tall:w-[330px] tall:text-[38px]">{s.name}</span>
             <div className="relative h-[56px] flex-1 overflow-hidden rounded-full bg-white/[0.06]">
               <motion.div
                 className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-zinc-700 to-zinc-500"
@@ -46,16 +51,27 @@ export function SuspenseScene() {
                 <div className="animate-shimmer absolute inset-0" />
               </motion.div>
             </div>
-            <motion.span
-              className="w-[300px] shrink-0 text-right text-[48px] font-extrabold text-zinc-400 tabular tall:w-[190px] tall:text-[38px]"
-              animate={{ opacity: [0.4, 1, 0.4] }}
-              transition={{ repeat: Infinity, duration: 1.2, delay: i * 0.15 }}
-            >
-              ??? $IC
-            </motion.span>
+            <span className="w-[300px] shrink-0 text-right font-display text-[48px] font-bold text-violet-200/80 tabular tall:w-[190px] tall:text-[38px]">
+              <Scramble seed={i} /> <span className="text-zinc-500">$IC</span>
+            </span>
           </motion.li>
         ))}
       </ol>
     </div>
   );
+}
+
+const GLYPHS = "0123456789#%&$?@";
+
+/** Rastgele kayan "şifreli" karakterler — gerçek miktarla hiçbir ilişkisi yoktur. */
+function Scramble({ seed, length = 6 }: { seed: number; length?: number }) {
+  const [text, setText] = useState("??????".slice(0, length));
+  useEffect(() => {
+    const id = setInterval(
+      () => setText(Array.from({ length }, () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)]).join("")),
+      110 + (seed % 3) * 30,
+    );
+    return () => clearInterval(id);
+  }, [seed, length]);
+  return <span aria-label="gizli miktar">{text}</span>;
 }

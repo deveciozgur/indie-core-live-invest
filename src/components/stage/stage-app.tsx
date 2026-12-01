@@ -67,10 +67,11 @@ export function StageApp() {
   return (
     <div className={controls ? "" : "cursor-none"} onPointerDown={audioOn ? undefined : enableAudio}>
       <StageCanvas>
-        {/* Ortam ışıkları */}
-        <div className="pointer-events-none absolute -left-[200px] -top-[260px] size-[1000px] rounded-full bg-violet-700/20 blur-[160px]" />
-        <div className="pointer-events-none absolute -bottom-[320px] -right-[200px] size-[900px] rounded-full bg-orange-600/15 blur-[160px]" />
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" />
+        {/* Ortam: yavaş süzülen ışık hüzmeleri (radial-gradient — blur filtresi yok, GPU dostu) + ızgara */}
+        <div className="aura animate-aura -top-[420px] -left-[360px] size-[1400px] bg-[radial-gradient(circle,rgba(124,58,237,0.30),transparent_62%)]" />
+        <div className="aura animate-aura-slow -right-[380px] -bottom-[460px] size-[1300px] bg-[radial-gradient(circle,rgba(249,115,22,0.20),transparent_62%)]" />
+        <div className="aura animate-aura top-[30%] left-[45%] size-[900px] bg-[radial-gradient(circle,rgba(16,185,129,0.07),transparent_65%)]" />
+        <div className="bg-grid pointer-events-none absolute inset-0 opacity-50" />
 
         <AnimatePresence mode="wait">
           {config && mode && startupsLoaded && (

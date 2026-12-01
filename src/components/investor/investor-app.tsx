@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Ban, Briefcase, Loader2, Lock, Trophy, WifiOff, Zap } from "lucide-react";
-import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { Ban, Loader2, Lock, Trophy, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { useEventSync } from "@/hooks/use-event-sync";
@@ -11,16 +10,18 @@ import { useInvest } from "@/hooks/use-invest";
 import { useInvestorSession } from "@/hooks/use-investor-session";
 import { cn } from "@/lib/utils";
 import { useEventStore } from "@/stores/event-store";
-import { selectBalance, selectHasPending, useInvestorStore } from "@/stores/investor-store";
+import { useInvestorStore } from "@/stores/investor-store";
 import { InvestView } from "./invest-view";
 import { Onboarding } from "./onboarding";
+import { PortfolioDrawer } from "./portfolio-drawer";
 import { PortfolioView } from "./portfolio-view";
+import { WalletHeader } from "./wallet-header";
 
 /**
- * Yatırımcı istemcisi (QR'ın açtığı sayfa). Telefona göre tasarlandı; lg (≥1024px) ve üstünde
- * bilgisayardan katılanlar için iki sütunlu düzene geçer (liste + yapışkan yatırım paneli).
- * Yalnızca event_config'e abone olur (liveStartups: false) — 500 telefonun
- * her yatırımda startups güncellemesi almaması için.
+ * Yatırımcı istemcisi (QR'ın açtığı sayfa). Telefonda tek elle kullanılan bir "oyun kumandası":
+ * üstte sabit cüzdan, ortada sahnedeki girişim, altta başparmak bölgesinde yatırım paneli.
+ * lg (≥1024px) ve üstünde iki sütunlu düzene geçer (liste + yapışkan yatırım paneli + portföy).
+ * Yalnızca event_config'i yoklar — 500 telefonun her yatırımda güncelleme almaması için.
  */
 export function InvestorApp() {
   useEventSync({ mode: "mobile" });
@@ -39,7 +40,7 @@ export function InvestorApp() {
     content = <FullScreenMessage title="Sunucuya bağlanılamadı" onRetry={session.retry} />;
   } else if (status === "loading" || !config) {
     content = (
-      <main className="grid min-h-dvh place-items-center">
+      <main className="mesh-bg grid min-h-dvh place-items-center">
         <Loader2 className="size-8 animate-spin text-primary" aria-label="Yükleniyor" />
       </main>
     );
@@ -61,91 +62,44 @@ export function InvestorApp() {
 
 function Dashboard({ onInvest }: { onInvest: ReturnType<typeof useInvest> }) {
   const mode = useEventStore((s) => s.config!.stage_mode);
-  const connection = useEventStore((s) => s.status);
-  const nickname = useInvestorStore((s) => s.nickname);
-  const balance = useInvestorStore(selectBalance);
-  const syncing = useInvestorStore(selectHasPending);
-  const [tab, setTab] = useState<"invest" | "portfolio">("invest");
+  const [portfolioOpen, setPortfolioOpen] = useState(false);
 
   const locked = mode === "VOTING_LOCKED";
   const results = mode === "LEADERBOARD_SUSPENSE" || mode === "LEADERBOARD_REVEAL";
-  // Yatırım kapalıyken yatırım sekmesinin anlamı yok → portföyü göster
-  const activeTab = locked || results ? "portfolio" : tab;
+  const closed = locked || results;
 
   return (
-    <main className="bg-grid relative mx-auto min-h-dvh max-w-md lg:max-w-6xl">
-      <header className="sticky top-0 z-20 border-b border-white/5 bg-background/85 px-4 pb-3 pt-[max(env(safe-area-inset-top),12px)] backdrop-blur-xl lg:px-6 lg:py-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p lang="en" className="text-[10px] font-bold uppercase tracking-[0.25em] text-violet-300 lg:text-xs">
-              Indie Core · Demo Day
-            </p>
-            <p className="flex items-center gap-1.5 truncate text-sm text-muted-foreground lg:text-base">
-              <span aria-hidden>👼</span>
-              <span className="truncate font-semibold text-foreground">{nickname}</span>
-              {connection === "offline" && <WifiOff className="size-3.5 shrink-0 text-destructive" aria-label="Bağlantı yok" />}
-            </p>
-          </div>
-          <div className="text-right" aria-live="polite">
-            <p className="flex items-center justify-end gap-1 text-[10px] uppercase tracking-wider text-muted-foreground">
-              {syncing && <Loader2 className="size-3 animate-spin" aria-label="Gönderiliyor" />} Bakiye
-            </p>
-            <p className="text-xl font-extrabold text-emerald-400 tabular lg:text-3xl">
-              <AnimatedNumber value={Math.max(0, balance)} stiffness={180} /> <span className="text-xs text-emerald-600">$IC</span>
-            </p>
-          </div>
-        </div>
+    <main className="mesh-bg relative min-h-dvh">
+      <div className="bg-grid pointer-events-none fixed inset-0 opacity-60" aria-hidden />
+      <div className="relative mx-auto max-w-md lg:max-w-6xl">
+        <WalletHeader />
 
-        {/* Masaüstünde yatırım ve portföy yan yana durduğu için sekmeye gerek yok */}
-        {!locked && !results && (
-          <div role="tablist" aria-label="Görünüm" className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-white/5 p-1 text-sm font-semibold lg:hidden">
-            {(["invest", "portfolio"] as const).map((t) => (
-              <button
-                key={t}
-                role="tab"
-                aria-selected={activeTab === t}
-                onClick={() => setTab(t)}
-                className={cn("relative rounded-lg py-2 transition-colors", activeTab === t ? "text-foreground" : "text-muted-foreground")}
-              >
-                {activeTab === t && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-lg bg-white/10" />}
-                <span className="relative flex items-center justify-center gap-1.5">
-                  {t === "invest" ? <Zap className="size-4" /> : <Briefcase className="size-4" />}
-                  {t === "invest" ? "Yatırım yap" : "Portföyüm"}
-                </span>
-              </button>
-            ))}
-          </div>
+        {locked && (
+          <Banner icon={<Lock className="size-5" />} tone="rose" title="Oylama kilitlendi!">
+            Jüri ve halk oylaması hesaplanıyor…
+          </Banner>
         )}
-      </header>
+        {results && (
+          <Banner icon={<Trophy className="size-5" />} tone="amber" title="Sonuçlar dev ekranda!">
+            Gözler sahneye 👀 Portföyün aşağıda.
+          </Banner>
+        )}
 
-      {locked && (
-        <Banner icon={<Lock className="size-5" />} tone="rose" title="Oylama kilitlendi!">
-          Jüri ve halk oylaması hesaplanıyor…
-        </Banner>
-      )}
-      {results && (
-        <Banner icon={<Trophy className="size-5" />} tone="amber" title="Sonuçlar dev ekranda!">
-          Gözler sahneye 👀 Portföyün aşağıda.
-        </Banner>
-      )}
-
-      {locked || results ? (
-        <div className="lg:mx-auto lg:max-w-2xl">
-          <PortfolioView />
-        </div>
-      ) : (
-        <>
-          {/* Masaüstünde sekme yok sayılır: yatırım görünümü + yan panelde portföy */}
-          <div className={activeTab === "invest" ? undefined : "hidden lg:block"}>
-            <InvestView onInvest={onInvest} sidebar={<PortfolioView embedded />} />
+        {closed ? (
+          // Yatırım kapalıyken yatırım paneli anlamsız → doğrudan portföy
+          <div className="lg:mx-auto lg:max-w-2xl">
+            <PortfolioView />
           </div>
-          {activeTab === "portfolio" && (
-            <div className="lg:hidden">
-              <PortfolioView />
-            </div>
-          )}
-        </>
-      )}
+        ) : (
+          <InvestView
+            onInvest={onInvest}
+            onOpenPortfolio={() => setPortfolioOpen(true)}
+            sidebar={<PortfolioView embedded />}
+          />
+        )}
+      </div>
+
+      <PortfolioDrawer open={portfolioOpen && !closed} onClose={() => setPortfolioOpen(false)} />
     </main>
   );
 }
@@ -167,14 +121,14 @@ function Banner({
       animate={{ opacity: 1, y: 0 }}
       role="status"
       className={cn(
-        "mx-4 mt-4 flex items-start gap-3 rounded-2xl border p-4 lg:mx-auto lg:mt-6 lg:max-w-2xl",
-        tone === "rose" ? "border-rose-500/25 bg-rose-500/10 text-rose-100" : "border-amber-500/25 bg-amber-500/10 text-amber-100",
+        "glass mx-4 mt-4 flex items-start gap-3 rounded-2xl p-4 lg:mx-auto lg:mt-6 lg:max-w-2xl",
+        tone === "rose" ? "!border-rose-500/30 text-rose-100" : "!border-amber-500/30 text-amber-100",
       )}
     >
-      <span className="mt-0.5 shrink-0">{icon}</span>
+      <span className={cn("mt-0.5 shrink-0", tone === "rose" ? "text-rose-400" : "text-amber-400")}>{icon}</span>
       <span>
-        <b className="block">{title}</b>
-        <span className="text-sm opacity-80">{children}</span>
+        <b className="block font-display">{title}</b>
+        <span className="text-sm opacity-85">{children}</span>
       </span>
     </motion.div>
   );
@@ -183,10 +137,10 @@ function Banner({
 /** Yönetici tarafından engellenen yatırımcı — yatırım yapamaz, adı ekranda gizlidir. */
 function BannedScreen() {
   return (
-    <main className="grid min-h-dvh place-items-center p-6 text-center">
-      <div className="max-w-xs space-y-4">
+    <main className="mesh-bg grid min-h-dvh place-items-center p-6 text-center">
+      <div className="glass max-w-xs space-y-4 rounded-3xl p-8">
         <Ban className="mx-auto size-12 text-destructive" />
-        <h1 className="text-xl font-bold">Hesabın engellendi</h1>
+        <h1 className="font-display text-xl font-bold">Hesabın engellendi</h1>
         <p className="text-sm text-muted-foreground text-pretty">
           Etkinlik yöneticisi bu cihazdan yatırım yapılmasını durdurdu. Bir hata olduğunu düşünüyorsan görevlilere
           danışabilirsin.
@@ -198,10 +152,10 @@ function BannedScreen() {
 
 function FullScreenMessage({ title, detail, onRetry }: { title: string; detail?: string; onRetry: () => void }) {
   return (
-    <main className="grid min-h-dvh place-items-center p-6 text-center">
+    <main className="mesh-bg grid min-h-dvh place-items-center p-6 text-center">
       <div className="space-y-4">
         <WifiOff className="mx-auto size-10 text-destructive" />
-        <p className="font-semibold">{title}</p>
+        <p className="font-display text-lg font-semibold">{title}</p>
         {detail && <p className="text-sm text-muted-foreground">{detail}</p>}
         <Button onClick={onRetry} size="lg">
           Tekrar dene

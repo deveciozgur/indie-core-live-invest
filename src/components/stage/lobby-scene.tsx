@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import type { EventStats } from "@/hooks/use-event-stats";
+import { splitAvatar } from "@/lib/avatar";
 import { formatIC } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Eyebrow } from "./shared";
@@ -23,7 +24,7 @@ export function LobbyScene({ joinUrl, stats, budget }: { joinUrl: string; stats:
         <Eyebrow>
           <span lang="en">Indie Core</span> · Demo Day
         </Eyebrow>
-        <h1 className="mt-[14px] text-[76px] font-extrabold leading-none tracking-tight text-balance tall:leading-[1.1]">
+        <h1 className="mt-[14px] font-display text-[80px] font-bold leading-none tracking-tight text-balance tall:leading-[1.1]">
           Telefonunu çıkar, <span className="text-gradient">melek yatırımcı ol!</span>
         </h1>
       </header>
@@ -34,16 +35,18 @@ export function LobbyScene({ joinUrl, stats, budget }: { joinUrl: string; stats:
 
         {/* Dev QR */}
         <div className="flex flex-col items-center">
+          {/* Neon çerçeveli QR kartı: degrade kenar + gölge ışıması (blur filtresi yok) */}
           <motion.div
             initial={{ scale: 0.9, rotate: -3 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: "spring", stiffness: 80, damping: 12 }}
-            className="relative rounded-[40px] bg-white p-[28px] tall:[&>svg]:size-[720px]"
+            className="rounded-[48px] bg-[linear-gradient(135deg,#9333ea,#f97316_50%,#10b981)] p-[8px] shadow-[0_0_80px_-6px_rgba(147,51,234,0.75),0_0_140px_-20px_rgba(249,115,22,0.55)]"
           >
-            <div className="absolute -inset-[14px] -z-10 animate-pulse rounded-[52px] bg-gradient-to-br from-violet-500 via-orange-400 to-emerald-400 opacity-70 blur-2xl" />
-            {joinUrl && <QRCodeSVG value={joinUrl} size={520} level="M" marginSize={0} />}
+            <div className="rounded-[40px] bg-white p-[28px] tall:[&>svg]:size-[720px]">
+              {joinUrl && <QRCodeSVG value={joinUrl} size={520} level="M" marginSize={0} />}
+            </div>
           </motion.div>
-          <p className="mt-[32px] rounded-[20px] border border-white/15 bg-white/5 px-[32px] py-[12px] font-mono text-[34px] text-zinc-100">
+          <p className="mt-[32px] rounded-[20px] border border-white/15 bg-black/50 px-[36px] py-[14px] font-display text-[40px] font-bold tracking-tight text-white">
             {joinUrl.replace(/^https?:\/\//, "")}
           </p>
         </div>
@@ -52,18 +55,18 @@ export function LobbyScene({ joinUrl, stats, budget }: { joinUrl: string; stats:
         <JoinWing names={joins.slice(0, 8)} align="center" className="hidden tall:flex" />
       </div>
 
-      <footer className="mt-[36px] flex items-center gap-[48px] text-[34px] font-bold tall:flex-col tall:gap-[16px]">
-        <span className="flex items-center gap-[18px]">
+      <footer className="mt-[36px] flex items-center gap-[40px] tall:flex-col tall:gap-[20px]">
+        {/* Dev salon sayacı */}
+        <div className="flex items-center gap-[24px] rounded-[28px] border border-emerald-400/30 bg-emerald-500/10 px-[36px] py-[14px] shadow-[0_0_60px_-16px_rgba(16,185,129,0.7)]">
           <span className="relative flex size-[22px]">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex size-[22px] rounded-full bg-emerald-400" />
           </span>
-          Şu an
-          <AnimatedNumber value={stats?.investorCount ?? 0} className="text-[52px] text-emerald-400 tabular" />
-          melek yatırımcı salonda!
-        </span>
-        <span className="text-zinc-400">
-          Herkese <b className="text-emerald-400 tabular">{formatIC(budget)} $IC</b>
+          <span className="font-display text-[30px] font-bold uppercase tracking-[0.12em] text-emerald-100">Salondaki yatırımcı</span>
+          <AnimatedNumber value={stats?.investorCount ?? 0} className="font-display text-[72px] leading-none font-bold text-emerald-300 tabular" />
+        </div>
+        <span className="text-[32px] font-semibold text-zinc-300">
+          Herkese <b className="font-display text-amber-300 tabular">{formatIC(budget)} $IC</b>
         </span>
       </footer>
     </div>
@@ -99,10 +102,10 @@ function JoinWing({
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ type: "spring", stiffness: 220, damping: 22 }}
-            className="flex max-w-[420px] items-center gap-[12px] rounded-full border border-white/10 bg-white/[0.05] px-[24px] py-[12px] text-[28px] font-semibold"
+            className="flex max-w-[440px] items-center gap-[12px] rounded-full border border-white/12 bg-[#14141c]/85 px-[24px] py-[12px] text-[28px] font-semibold shadow-[0_8px_24px_-10px_rgba(0,0,0,0.9)]"
           >
-            <span aria-hidden>👼</span>
-            <span className="truncate">{j.nickname}</span>
+            <span aria-hidden>{splitAvatar(j.nickname).avatar ?? "👼"}</span>
+            <span className="truncate">{splitAvatar(j.nickname).name}</span>
             <span className="text-[20px] font-normal text-emerald-400">katıldı</span>
           </motion.li>
         ))}

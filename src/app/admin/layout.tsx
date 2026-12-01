@@ -10,7 +10,8 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <TooltipProvider delayDuration={300}>
-      {children}
+      {/* Mission Control zemini: obsidyen + hafif mesh aura */}
+      <div className="mesh-bg min-h-dvh">{children}</div>
       <Toaster position="bottom-center" richColors closeButton />
     </TooltipProvider>
   );

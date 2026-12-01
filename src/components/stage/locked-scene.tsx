@@ -28,7 +28,7 @@ export function LockedScene({ stats }: { stats: EventStats | null }) {
       </div>
 
       <Eyebrow>Yatırımlar kapandı</Eyebrow>
-      <h1 className="mt-[20px] text-[112px] font-extrabold leading-none tracking-tight text-balance tall:text-[100px] tall:leading-[1.05]">
+      <h1 className="mt-[20px] font-display text-[116px] font-bold leading-none tracking-tight text-balance tall:text-[100px] tall:leading-[1.05]">
         Oylama kilitlendi!
       </h1>
       <p className="mt-[28px] text-[44px] text-zinc-300 text-balance">
@@ -56,9 +56,9 @@ export function LockedScene({ stats }: { stats: EventStats | null }) {
 
 function Stat({ label, value, short }: { label: string; value: number; short?: boolean }) {
   return (
-    <div className="min-w-[340px] rounded-[32px] tall:min-w-[560px] border border-white/10 bg-white/[0.04] px-[40px] py-[32px]">
+    <div className="min-w-[340px] rounded-[32px] border border-white/10 bg-[#14141c]/85 px-[40px] py-[32px] tall:min-w-[560px]">
       <dt className="text-[22px] font-bold uppercase tracking-[0.2em] text-zinc-500">{label}</dt>
-      <dd className="mt-[10px] text-[72px] font-extrabold leading-none text-emerald-400 tabular">
+      <dd className="mt-[10px] font-display text-[76px] font-bold leading-none text-emerald-300 tabular">
         <AnimatedNumber value={value} short={short} stiffness={40} />
       </dd>
     </div>

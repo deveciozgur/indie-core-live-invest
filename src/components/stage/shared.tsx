@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { Zap } from "lucide-react";
+import { splitAvatar } from "@/lib/avatar";
 import { formatIC, formatShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { FeedItem } from "@/hooks/use-stage-feed";
@@ -15,13 +16,15 @@ export function MiniQr({ joinUrl, className }: { joinUrl: string; className?: st
   if (!joinUrl) return null;
   return (
     <div className={cn("flex items-end gap-4", className)}>
-      <p className="mb-1 text-right text-[18px] font-semibold leading-tight text-zinc-400">
+      <p className="mb-1 text-right text-[20px] font-semibold leading-tight text-zinc-300">
         Okut &amp;
         <br />
         <span className="text-violet-300">yatırım yap</span>
       </p>
-      <div className="rounded-[16px] bg-white p-[10px] shadow-[0_0_60px_-8px_rgba(168,85,247,0.7)]">
-        <QRCodeSVG value={joinUrl} size={150} level="M" />
+      <div className="rounded-[18px] bg-[linear-gradient(135deg,#9333ea,#f97316)] p-[4px] shadow-[0_0_50px_-8px_rgba(147,51,234,0.8)]">
+        <div className="rounded-[14px] bg-white p-[10px]">
+          <QRCodeSVG value={joinUrl} size={150} level="M" />
+        </div>
       </div>
     </div>
   );
@@ -67,6 +70,7 @@ export function LiveFeed({
           const inv = item.investment;
           const forActive = !highlightStartupId || inv.startup_id === highlightStartupId;
           const big = inv.amount >= 250_000;
+          const { avatar, name } = splitAvatar(inv.investor_nickname);
           return (
             <motion.li
               key={item.key}
@@ -75,22 +79,31 @@ export function LiveFeed({
               animate={{ opacity: 1, x: 0, scale: 1 }}
               transition={{ type: "spring", stiffness: 260, damping: 26 }}
               className={cn(
-                "flex items-center gap-[14px] rounded-[18px] px-[22px] py-[16px] text-[26px] will-change-transform",
+                "relative flex items-center gap-[14px] overflow-hidden rounded-[18px] px-[22px] py-[16px] text-[26px] will-change-transform",
                 forActive
                   ? big
-                    ? "bg-gradient-to-r from-yellow-500/25 to-orange-500/10 ring-1 ring-yellow-400/40"
-                    : "bg-white/[0.07]"
+                    ? "neon-gold bg-gradient-to-r from-amber-500/30 via-yellow-500/15 to-orange-500/10"
+                    : "border border-white/10 bg-white/[0.07]"
                   : "bg-white/[0.03] text-zinc-400",
               )}
             >
-              <span className="text-[30px]" aria-hidden>
-                {emojiFor(inv.id)}
+              {big && forActive && <div className="animate-shimmer pointer-events-none absolute inset-0 opacity-60" />}
+              <span className="relative text-[32px]" aria-hidden>
+                {avatar ?? emojiFor(inv.id)}
               </span>
-              <span className="min-w-0 flex-1 truncate">
-                <b className={forActive ? "text-white" : "text-zinc-300"}>{inv.investor_nickname}</b>
-                <span className="text-zinc-500"> → </span>
-                <b className={cn("tabular", big ? "text-yellow-300" : "text-emerald-400")}>+{formatIC(inv.amount)} $IC</b>
-                {!forActive && <span className="text-zinc-500"> · {nameOf(inv.startup_id) ?? "…"}</span>}
+              <span className="relative min-w-0 flex-1">
+                {big && forActive && (
+                  <span className="mb-[2px] block font-display text-[17px] font-bold tracking-[0.2em] text-amber-300">
+                    BALİNA YATIRIMI! 🐋
+                  </span>
+                )}
+                <span className="block truncate">
+                  <b className={forActive ? "text-white" : "text-zinc-300"}>{name}</b>
+                  <span className="text-zinc-500"> • </span>
+                  <b className={cn("font-display tabular", big ? "text-amber-300" : "text-emerald-300")}>+{formatIC(inv.amount)} $IC</b>
+                  {big && forActive && <span aria-hidden> 🚀</span>}
+                  {!forActive && <span className="text-zinc-500"> · {nameOf(inv.startup_id) ?? "…"}</span>}
+                </span>
               </span>
             </motion.li>
           );
@@ -102,5 +115,5 @@ export function LiveFeed({
 
 /** Ekran üstü küçük marka etiketi. */
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <p className={cn("text-[22px] font-bold uppercase tracking-[0.4em] text-violet-300", className)}>{children}</p>;
+  return <p className={cn("font-display text-[22px] font-bold uppercase tracking-[0.4em] text-violet-300", className)}>{children}</p>;
 }

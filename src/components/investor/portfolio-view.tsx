@@ -4,10 +4,14 @@ import { motion } from "framer-motion";
 import { useShallow } from "zustand/react/shallow";
 import { StartupLogo } from "@/components/StartupLogo";
 import { formatIC, formatShort } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { useEventStore } from "@/stores/event-store";
 import { selectBalance, selectTotalInvested, useInvestorStore } from "@/stores/investor-store";
 
-/** @param embedded Masaüstü yan panelinde (yatırım panelinin altında) kenar boşluksuz gösterim */
+/**
+ * Portföy: toplam yatırım + girişim bazında dağılım.
+ * @param embedded Masaüstü yan panelinde (yatırım panelinin altında) kenar boşluksuz gösterim
+ */
 export function PortfolioView({ embedded = false }: { embedded?: boolean }) {
   const startups = useEventStore((s) => s.startups);
   const total = useInvestorStore(selectTotalInvested);
@@ -29,10 +33,10 @@ export function PortfolioView({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <div className={embedded ? "space-y-3" : "space-y-4 px-4 pt-4 pb-10 lg:px-6 lg:pt-6"}>
-      <section className="rounded-3xl border border-white/10 bg-gradient-to-br from-primary/20 to-transparent p-5">
-        <p className="text-xs uppercase tracking-wider text-muted-foreground">Toplam yatırımın</p>
-        <p className="mt-1 text-3xl font-extrabold tabular">
-          {formatIC(total)} <span className="text-base text-muted-foreground">$IC</span>
+      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(140deg,rgba(124,58,237,0.24),rgba(17,17,24,0.9)_60%)] p-5">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Toplam yatırımın</p>
+        <p className="mt-1 font-display text-3xl font-bold tabular">
+          {formatIC(total)} <span className="text-base text-emerald-300">$IC</span>
         </p>
         <div
           className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"
@@ -43,28 +47,35 @@ export function PortfolioView({ embedded = false }: { embedded?: boolean }) {
           aria-label="Bütçenin yatırılan oranı"
         >
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-violet-500 via-orange-400 to-emerald-400"
+            className="h-full rounded-full bg-gradient-to-r from-violet-500 via-amber-400 to-emerald-400"
             initial={{ width: 0 }}
             animate={{ width: `${Math.min(100, share * 100)}%` }}
           />
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">Bütçenin %{Math.round(share * 100)}&apos;ini yatırdın</p>
+        <p className="mt-2 text-xs text-zinc-400 tabular">
+          Bütçenin %{Math.round(share * 100)}&apos;ini {items.length} girişime yatırdın
+        </p>
       </section>
 
       {items.length === 0 ? (
-        <p className={embedded ? "px-2 py-4 text-center text-sm text-muted-foreground" : "py-10 text-center text-muted-foreground"}>Henüz yatırım yapmadın. İlk melek yatırımın seni bekliyor! 🚀</p>
+        <p className={embedded ? "px-2 py-4 text-center text-sm text-zinc-400" : "py-10 text-center text-zinc-400"}>
+          Henüz yatırım yapmadın. İlk melek yatırımın seni bekliyor! 🚀
+        </p>
       ) : (
-        <ul className="space-y-2">
-          {items.map(({ startup, amount }) => (
-            <li key={startup.id} className="flex items-center gap-3 rounded-2xl border border-white/5 bg-card/60 p-3">
+        <ul className="space-y-2" aria-label="Yatırım dağılımı">
+          {items.map(({ startup, amount }, i) => (
+            <li key={startup.id} className={cn("glass flex items-center gap-3 rounded-2xl p-3", i === 0 && "!border-emerald-400/25")}>
               <StartupLogo startup={startup} className="size-11 text-sm" rounded="rounded-xl" />
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{startup.name}</p>
+                <p className="truncate font-display font-semibold">{startup.name}</p>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
                   <div className="h-full rounded-full bg-emerald-400" style={{ width: `${total ? (amount / total) * 100 : 0}%` }} />
                 </div>
               </div>
-              <p className="font-bold text-emerald-300 tabular">{formatShort(amount)}</p>
+              <div className="text-right">
+                <p className="font-display font-bold text-emerald-300 tabular">{formatShort(amount)}</p>
+                <p className="text-[11px] text-zinc-500 tabular">%{total ? Math.round((amount / total) * 100) : 0}</p>
+              </div>
             </li>
           ))}
         </ul>

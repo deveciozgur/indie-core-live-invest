@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, THEME_COLOR } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
@@ -8,6 +8,13 @@ const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700", "800"],
+});
+
+// Başlıklar ve sayaçlar (tabular-nums ile titremeyen rakamlar)
+const grotesk = Space_Grotesk({
+  variable: "--font-grotesk",
+  subsets: ["latin", "latin-ext"],
+  weight: ["500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -43,8 +50,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="tr" className={cn("dark h-full antialiased", jakarta.variable)}>
-      <body className="min-h-full bg-[#09090b] font-sans text-zinc-100">{children}</body>
+    <html lang="tr" className={cn("dark h-full antialiased", jakarta.variable, grotesk.variable)}>
+      <body className="min-h-full bg-[#060609] font-sans text-zinc-100">{children}</body>
     </html>
   );
 }

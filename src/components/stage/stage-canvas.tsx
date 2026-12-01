@@ -75,11 +75,11 @@ export function StageCanvas({ children }: { children: React.ReactNode }) {
   const [w, h, scale, layout] = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot).split("|");
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-[#050507]">
+    <div className="fixed inset-0 overflow-hidden bg-[#060609]">
       {/* Taşan içerik grid/flex hücresini genişletip merkezi kaydırmasın diye mutlak konum */}
       <div
         data-stage-layout={layout}
-        className="absolute top-1/2 left-1/2 overflow-hidden bg-[#050507] text-white"
+        className="absolute top-1/2 left-1/2 overflow-hidden bg-[#060609] text-white"
         style={{
           width: Number(w),
           height: Number(h),
