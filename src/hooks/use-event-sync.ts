@@ -18,12 +18,16 @@ import type { EventConfig } from "@/types/database";
  *              Fon toplamları için startups `startupsPollMs` aralıkla toplu okunur:
  *              yatırım başına Realtime mesajı yok, en fazla saniyede bir yeniden çizim.
  *
- * Her iki modda: sekme görünür olunca / ağ geri gelince anında tazelenir. Son başarılı
+ * Her iki modda: sekme görünür olunca, sayfa geri/ileri önbellekten dönünce (iOS Safari'de
+ * visibilitychange gelmeyebilir), pencere odak alınca ve ağ geri gelince anında tazelenir;
+ * art arda gelen bu olaylar tek istekte birleştirilir. Son başarılı
  * yanıt `OFFLINE_AFTER_MS`'den eskiyse durum "offline" olur. Unmount'ta tüm zamanlayıcı ve
  * kanallar temizlenir.
  */
 
 const OFFLINE_AFTER_MS = 9000;
+/** visibilitychange + focus + pageshow çoğu zaman aynı anda gelir → tek tazeleme */
+const RESUME_DEBOUNCE_MS = 800;
 
 let refreshNow: (() => void) | null = null;
 /** Bir işlem "mod değişmiş olabilir" ipucu verdiğinde (ör. VOTING_CLOSED) anında tazele. */
@@ -122,8 +126,16 @@ export function useEventSync(
           markOk();
         })
         .subscribe((status) => {
-          if (!disposed && status === "SUBSCRIBED") refreshAll(); // (yeniden) bağlanınca kaçanları al
+          if (disposed) return;
+          if (status === "SUBSCRIBED") {
+            store().setRealtime("connected");
+            refreshAll(); // (yeniden) bağlanınca kaçanları al
+          } else {
+            // CHANNEL_ERROR / TIMED_OUT / CLOSED: istemci kendisi yeniden dener; yoklama sürer
+            store().setRealtime("reconnecting");
+          }
         });
+      store().setRealtime("connecting");
       loop(loadConfig, 4000, 500); // Realtime koparsa yedek
       loop(loadStartups, startupsPollMs, 150);
     }
@@ -133,11 +145,18 @@ export function useEventSync(
       if (lastOk && Date.now() - lastOk > OFFLINE_AFTER_MS) store().setStatus("offline");
     }, 2000);
 
+    let lastResume = 0;
     const onVisible = () => {
-      if (document.visibilityState === "visible") refreshAll();
+      if (document.visibilityState !== "visible") return;
+      const now = Date.now();
+      if (now - lastResume < RESUME_DEBOUNCE_MS) return;
+      lastResume = now;
+      refreshAll();
     };
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("online", onVisible);
+    window.addEventListener("focus", onVisible);
+    window.addEventListener("pageshow", onVisible);
 
     return () => {
       disposed = true;
@@ -146,7 +165,12 @@ export function useEventSync(
       clearInterval(health);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("online", onVisible);
-      if (channel) void sb.removeChannel(channel);
+      window.removeEventListener("focus", onVisible);
+      window.removeEventListener("pageshow", onVisible);
+      if (channel) {
+        void sb.removeChannel(channel);
+        store().setRealtime("off");
+      }
     };
   }, [mode, startupsPollMs]);
 }

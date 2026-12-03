@@ -53,7 +53,7 @@ export function Onboarding({
           Indie Core · Demo Day
         </p>
         <h1 className="mt-3 font-display text-[2.1rem] leading-[1.05] font-bold tracking-tight text-balance lg:text-6xl">
-          Community Choice'a <span className="text-gradient">yatırımcı olarak katılın</span>
+          Community Choice&apos;a <span className="text-gradient">yatırımcı olarak katılın</span>
         </h1>
         <p className="mt-3 max-w-xs text-zinc-300 text-pretty lg:mt-5 lg:max-w-md lg:text-lg">
           Size <b className="font-display text-emerald-300 tabular">{coins} $IC</b> sanal yatırım bütçesi tanımlandı. Sahnedeki

@@ -4,6 +4,8 @@ import { create } from "zustand";
 import type { EventConfig, Startup } from "@/types/database";
 
 export type ConnectionStatus = "connecting" | "live" | "offline";
+/** Yalnızca "display" modunda (sahne/admin) anlamlıdır; telefonlar Realtime kullanmaz. */
+export type RealtimeStatus = "off" | "connecting" | "connected" | "reconnecting";
 
 /** İyimser bir değişiklikten sonra, sunucudan gelen (eski) veriyi bu süre yok say. */
 const OPTIMISTIC_HOLD_MS = 1500;
@@ -15,6 +17,7 @@ interface EventState {
   /** Girişim listesi en az bir kez yüklendi mi (sahne açıklaması bunu bekler) */
   startupsLoaded: boolean;
   status: ConnectionStatus;
+  realtime: RealtimeStatus;
   error: string | null;
   /** İyimser güncelleme bekleyen alanlar için "şu zamana kadar sunucu verisini yok say" */
   holdConfigUntil: number;
@@ -29,6 +32,7 @@ interface EventState {
   /** İyimser sıralama — geri alma fonksiyonu döner. */
   reorderOptimistic: (orderedIds: string[]) => () => void;
   setStatus: (status: ConnectionStatus) => void;
+  setRealtime: (realtime: RealtimeStatus) => void;
   setError: (error: string | null) => void;
 }
 
@@ -81,6 +85,7 @@ export const useEventStore = create<EventState>()((set, get) => ({
   startups: [],
   startupsLoaded: false,
   status: "connecting",
+  realtime: "off",
   error: null,
   holdConfigUntil: 0,
   holdStartupsUntil: 0,
@@ -133,6 +138,9 @@ export const useEventStore = create<EventState>()((set, get) => ({
 
   setStatus: (status) => {
     if (get().status !== status) set({ status });
+  },
+  setRealtime: (realtime) => {
+    if (get().realtime !== realtime) set({ realtime });
   },
   setError: (error) => set({ error }),
 }));

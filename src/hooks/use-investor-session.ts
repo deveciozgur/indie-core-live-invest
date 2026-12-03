@@ -10,7 +10,8 @@ import type { ActionResult } from "@/lib/action-result";
 /**
  * Yatırımcı oturumunu yükler ve şu durumlarda tazeler:
  *  - event_config.data_version değişince (admin sıfırlaması bakiyeleri değiştirir)
- *  - sekme tekrar görünür olunca / ağ geri gelince
+ *  - sekme tekrar görünür olunca, sayfa önbellekten dönünce (pageshow), odak alınca,
+ *    ağ geri gelince — telefon kilidi açıldığında beklemeden güncel bakiye
  *
  * Sürü etkisini önlemek için (500 telefon aynı anda) sürüm kaynaklı yenilemeler
  * 0–2,5 sn rastgele gecikmeyle yayılır.
@@ -53,14 +54,22 @@ export function useInvestorSession() {
     return () => clearTimeout(t);
   }, [version, refresh]);
 
-  // Görünürlük / ağ geri geldiğinde
+  // Görünürlük / önbellekten dönüş / odak / ağ geri geldiğinde (art arda olaylar tek istek)
   useEffect(() => {
-    const onVisible = () => document.visibilityState === "visible" && void refresh();
+    let last = 0;
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      const now = Date.now();
+      if (now - last < 800) return;
+      last = now;
+      void refresh();
+    };
+    const events = ["online", "focus", "pageshow"] as const;
     document.addEventListener("visibilitychange", onVisible);
-    window.addEventListener("online", onVisible);
+    events.forEach((e) => window.addEventListener(e, onVisible));
     return () => {
       document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("online", onVisible);
+      events.forEach((e) => window.removeEventListener(e, onVisible));
     };
   }, [refresh]);
 

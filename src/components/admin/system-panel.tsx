@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Coins, Loader2, RotateCcw, TriangleAlert } from "lucide-react";
+import { Coins, FileSpreadsheet, Loader2, RotateCcw, TriangleAlert } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -11,6 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -19,13 +20,15 @@ import { Switch } from "@/components/ui/switch";
 import { RESET_CONFIRMATION } from "@/lib/constants";
 import { formatIC } from "@/lib/format";
 import { runAction } from "@/lib/run-action";
+import { exportEventReport } from "@/server/actions/admin-report";
 import { resetEventData, setInitialBudget } from "@/server/actions/admin-stage";
 import { useEventStore } from "@/stores/event-store";
 
 export function SystemPanel() {
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
       <BudgetCard />
+      <ReportCard />
       <ResetCard />
     </div>
   );
@@ -77,6 +80,46 @@ function BudgetCard() {
             {pending && <Loader2 className="animate-spin" />} Kaydet
           </Button>
         </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Tek tıkla Excel uyumlu (UTF-8 BOM, ";" ayırıcı) etkinlik raporu. */
+function ReportCard() {
+  const [pending, startTransition] = useTransition();
+
+  const download = () =>
+    startTransition(async () => {
+      const res = await runAction(() => exportEventReport());
+      if (!res) return;
+      // BOM: Excel UTF-8'i (Türkçe karakterleri) ancak bununla doğru tanır
+      const blob = new Blob(["﻿", res.csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = res.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success(`Rapor indirildi · ${formatIC(res.investmentCount)} yatırım işlemi`);
+    });
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <FileSpreadsheet className="size-5 text-sky-400" /> Etkinlik raporu
+        </CardTitle>
+        <CardDescription>
+          Community Choice sıralaması, girişim fonları ve tüm yatırım hareketleri tek bir Excel uyumlu CSV dosyasında.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button variant="outline" onClick={download} disabled={pending}>
+          {pending ? <Loader2 className="animate-spin" /> : <FileSpreadsheet />} CSV olarak indir
+        </Button>
       </CardContent>
     </Card>
   );
