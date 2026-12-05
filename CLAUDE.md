@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Live audience-voting app for a Demo Day: phones invest virtual "Indie Coin" in startups, an LED stage screen shows a live feed and a final reveal, and an admin "Live Director" drives the show. The UI, code comments and error messages are in **Turkish** — keep new user-facing text in Turkish. See `README.md` for the product overview, stage flow and stress-test results.
 
+**Copy rules:** the vote is called **"Community Choice"** (never "Halk Oylaması"; leaderboard = "Community Choice Sıralaması", winner = "Community Choice Şampiyonu", Turkish suffix with apostrophe: "Community Choice'a" — write `&apos;` in JSX). Public screens (phone, stage) use a formal, inviting **"siz"** tone — no slang or bare imperatives ("Katılın", "Bakiyeniz", "Yetersiz bakiye"); the currency is always `$IC` / "sanal yatırım bütçesi". Admin UI may use standard verbs (Kaydet, Sil, Vazgeç).
+
 ## Commands
 
 ```
@@ -29,7 +31,7 @@ Next.js 16 App Router + Server Actions (React 19, strict TS) · Supabase (Postgr
 
 ## Architecture
 
-**Routes:** `/` and `/invest` → `InvestorApp` (mobile); `/stage` and `/screen` → stage canvas (fixed 1920×1080, GPU-scaled); `/admin` → admin console.
+**Routes:** `/` and `/invest` → `InvestorApp` (mobile); `/stage` and `/screen` → stage canvas (`src/components/stage/stage-canvas.tsx`: 1080 px base, the other side adapts to the screen aspect to avoid letterboxing, GPU-scaled via `transform`; portrait screens <0.8 aspect get `data-stage-layout="tall"` → style with the Tailwind `tall:` variant); `/admin` → admin console.
 
 **Write path — all mutations go through Server Actions → Postgres RPCs.**
 - The browser Supabase client (`src/lib/supabase/client.ts`, anon key) is **read-only**; RLS blocks all anon writes and `investors` is fully closed to anon.
@@ -49,23 +51,33 @@ Next.js 16 App Router + Server Actions (React 19, strict TS) · Supabase (Postgr
 - The stage investment feed is cursor-based polling (`use-stage-feed.ts`), rate-limited and collapsed into summaries when backlogged.
 - Any admin change that should be visible to clients must bump `data_version` (DB triggers / RPCs do this) — otherwise phones won't refetch.
 - Do not add Realtime subscriptions for phones or per-investment Realtime messages.
+- Resume sync: `useEventSync` and `useInvestorSession` refetch config, startups and the investor's balance on `visibilitychange`, `pageshow` (iOS bfcache), `focus` and `online`, debounced to one request (~800 ms) — keep this when touching those hooks. `event-store.realtime` tracks the display-mode channel (`connected`/`reconnecting`/`off`) for the admin telemetry.
 
 **Client state:** Zustand stores in `src/stores/`. `event-store` holds config + startups with optimistic updates (`patchConfigOptimistic`, `reorderOptimistic` return rollback fns; a short hold window ignores stale server data). `investor-store` keeps an optimistic ledger where each pending investment is a separate entry rolled back individually on error. Client balance is only an estimate — the DB is authoritative.
 
 **Stage modes** (`StageMode` in `src/types/database.ts`, metadata/hotkeys in `src/lib/stage-modes.ts`): `LOBBY_QR → PITCHING → VOTING_LOCKED → LEADERBOARD_SUSPENSE → LEADERBOARD_REVEAL`. Investing is allowed only in `INVESTABLE_MODES`; the DB enforces this and the "only the startup on stage" scope. Each mode has a scene component in `src/components/stage/`.
 
-**Design system** (`src/app/globals.css`): obsidian `#060609` background, tokens `brand` (#7C3AED), `coin` (#10B981), `gold` (#F59E0B), `live` (#F97316); `font-display` = Space Grotesk for headings/numbers (always `tabular` for amounts); helpers `.mesh-bg`, `.glass`, `.neon-live|brand|gold`, `.bg-allin`, `.aura`. On the stage avoid CSS `blur()`/`backdrop-filter` (LED FPS) — use radial gradients. Investor avatars are an emoji prefix on the nickname (`src/lib/avatar.ts`, `splitAvatar()` to render) — no schema field.
+**Design system** (`src/app/globals.css`): obsidian `#060609` background, tokens `brand` (#7C3AED), `coin` (#10B981), `gold` (#F59E0B), `live` (#F97316); body font Plus Jakarta Sans, `font-display` = Space Grotesk for headings/numbers (always `tabular` for amounts); helpers `.mesh-bg`, `.glass`, `.neon-live|brand|gold`, `.bg-allin`, `.aura`. On the stage avoid CSS `blur()`/`backdrop-filter` (LED FPS) — use radial gradients. Investor avatars are an emoji prefix on the nickname (`src/lib/avatar.ts`, `splitAvatar()` to render) — no schema field.
+
+**V2 show features** (where things live):
+- **Stage sounds** — `src/lib/sound.ts`, Web Audio only (no audio files): one master gain + compressor; `playInvest` / `playMajor` (≥250K or a folded summary) / `playRevealIntro` / `playFanfare` / `playThump`. Two switches must both allow sound: admin `event_config.sound_enabled` (global) and the stage's local mute (`localStorage` `ic_stage_muted`); the engine unlocks on the first click (autoplay rules).
+- **Momentum meter** — `src/components/stage/momentum.tsx`: samples the active startup's `total_raised` and shows the raise over the last 10 s (no per-investment data); recomputes on each new sample, not only on its 1 s timer.
+- **Announcement ticker** — `event_config.ticker_message` (≤200 chars, migration 004), set by `setTickerMessage` (admin `TickerControl`). It deliberately does **not** bump `data_version`. On the stage (`ticker-band.tsx`) the scene is scaled down by `transform` while the band is visible, so fixed-height layouts (podium) never overlap it.
+- **Investor card** — `src/components/investor/investor-card.tsx` + `src/lib/investor-card-canvas.ts` (1080×1920 PNG drawn with Canvas 2D, Web Share or download). It auto-opens only after the stage reveal reaches the awards, using the **shared** `src/lib/reveal-timeline.ts`; change reveal timing only there, or phones will spoil the champion. The champion is computed from freshly fetched startup totals (phones don't poll them).
+- **Admin ops** — CSV export `src/server/actions/admin-report.ts` (UTF-8 BOM, `;` separator, Istanbul time, formula-injection guard); `telemetry-strip.tsx` (Realtime state, TPM from an anon count query, "active investors" = distinct investors in the last 5 min — phones send no heartbeat by design, so connected devices are not measurable).
 
 **Nicknames** appear on the big screen: sanitization/profanity filtering is in `src/server/nickname.ts`; banned investors are shown as `masked_nickname()` ("Gizli Melek") in all public RPC output.
 
 ## Database & schema changes
 
-- Migrations in `supabase/migrations/` are applied **in order** to the single (production) Supabase project `onerbrksmucgiywyxcna`, via the Supabase SQL Editor or the Supabase MCP `apply_migration` (all three — `001_init`, `002_realtime_config_only`, `003_investor_moderation` — are applied). There is no local Supabase stack or migration runner, and no separate staging database. Write migrations to be idempotent and add a new numbered file rather than editing applied ones. `supabase/seed.sql` is dev-only.
+- Migrations in `supabase/migrations/` are applied **in order** to the single (production) Supabase project `onerbrksmucgiywyxcna`, via the Supabase SQL Editor or the Supabase MCP `apply_migration` (all four — `001_init`, `002_realtime_config_only`, `003_investor_moderation`, `004_stage_ticker` — are applied). There is no local Supabase stack or migration runner, and no separate staging database. Write migrations to be idempotent and add a new numbered file rather than editing applied ones. `supabase/seed.sql` is dev-only.
 - `src/types/database.ts` mirrors the schema in `supabase gen types` format plus hand-written helpers at the bottom (`INVESTABLE_MODES`, `RPC_ERROR_CODES`, public types). Update it by hand (or regenerate and preserve the helper section) whenever SQL changes.
 
 ## Environment
 
 `.env.local` (see `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server only), `ADMIN_SECRET_KEY` (≥16 chars; in production the `.env.example` placeholder `change-me…` is rejected), `NEXT_PUBLIC_SITE_URL` (QR/OG/canonical; defaults to the production URL via `src/lib/site-url.ts`). There is no `ADMIN_PASSWORD` — it was removed.
+
+**Local testing tips:** the dev server talks to the **live** database — never invest or publish from a local test unless you clean up afterwards. To open `/admin` locally, put a throwaway `ADMIN_SECRET_KEY` in `.env.development.local` (gitignored; overrides `.env.local` only in `next dev`) and delete it when done. If a new Tailwind variant/class doesn't show up in dev, Turbopack's CSS cache is stale: stop the server and `rm -rf .next/dev`.
 
 `NEXT_PUBLIC_*` values are inlined at **build time**: changing one on Vercel needs a redeploy. Leave `NEXT_PUBLIC_SITE_URL` empty locally (QR then points to production); set it to your LAN address only to test the QR flow from a phone.
 
