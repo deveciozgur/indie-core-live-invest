@@ -66,6 +66,11 @@ const getSnapshot = () => {
 };
 const getServerSnapshot = () => `${STAGE_W}|${STAGE_H}|1|wide`;
 
+/** Tuvalin mantıksal yüksekliği (duyuru bandı ölçeği vb. için). */
+export function useStageHeight(): number {
+  return Number(useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot).split("|")[1]);
+}
+
 /**
  * Sahne tuvali: mantıksal boyutu ekran oranına uyarlar ve ekrana orantılı ölçekler.
  * Ölçekleme `transform` ile GPU'da yapılır → yeniden yerleşim (reflow) yalnızca pencere

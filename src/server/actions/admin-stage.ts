@@ -8,6 +8,7 @@ import {
   investmentScopeSchema,
   RESET_CONFIRMATION,
   stageModeSchema,
+  tickerSchema,
   uuidSchema,
 } from "@/server/validation";
 import { ActionError, runAdmin, unwrap } from "./_runner";
@@ -49,6 +50,14 @@ export async function setInvestmentScope(scope: InvestmentScope): Promise<Action
 /** Yalnızca bundan sonra katılanları etkiler; mevcutlar için resetEventData kullanılır. */
 export async function setInitialBudget(amount: number): Promise<ActionResult<EventConfig>> {
   return runAdmin(async () => patchConfig({ initial_budget: initialBudgetSchema.parse(amount) }));
+}
+
+/** Sahne altındaki duyuru bandı. Boş metin bandı kaldırır. data_version artmaz (telefonlar etkilenmez). */
+export async function setTickerMessage(message: string): Promise<ActionResult<EventConfig>> {
+  return runAdmin(async () => {
+    const text = tickerSchema.parse(message);
+    return patchConfig({ ticker_message: text || null });
+  });
 }
 
 export async function setSoundEnabled(enabled: boolean): Promise<ActionResult<EventConfig>> {

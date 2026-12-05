@@ -8,6 +8,7 @@ import { StartupLogo } from "@/components/StartupLogo";
 import type { FeedItem } from "@/hooks/use-stage-feed";
 import { formatIC } from "@/lib/format";
 import { useEventStore } from "@/stores/event-store";
+import { MomentumMeter, momentumGlow, useMomentum } from "./momentum";
 import { Eyebrow, LiveFeed, MiniQr } from "./shared";
 
 /**
@@ -22,6 +23,7 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
 
   const total = startups.reduce((sum, s) => sum + s.total_raised, 0);
   const share = active && total > 0 ? active.total_raised / total : 0;
+  const momentum = useMomentum(active?.id ?? null, active?.total_raised ?? 0);
 
   return (
     <div className="absolute inset-0 grid grid-cols-[minmax(0,58fr)_minmax(560px,36fr)] gap-[56px] px-[80px] py-[64px] tall:grid-cols-1 tall:grid-rows-[auto_minmax(0,1fr)] tall:gap-[48px] tall:px-[56px] tall:pt-[96px]">
@@ -60,10 +62,16 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
             )}
 
             {/* Canlı fon sayacı */}
-            <div className="rounded-[36px] border border-emerald-400/20 bg-[linear-gradient(150deg,rgba(16,185,129,0.14),rgba(17,17,24,0.85)_55%)] p-[40px] shadow-[0_0_80px_-30px_rgba(16,185,129,0.6)]">
-              <p className="flex items-center gap-[12px] text-[22px] font-bold uppercase tracking-[0.25em] text-zinc-400">
-                <TrendingUp className="size-[28px] text-emerald-400" /> Toplanan fon
-              </p>
+            <div
+              className="rounded-[36px] border border-emerald-400/20 bg-[linear-gradient(150deg,rgba(16,185,129,0.14),rgba(17,17,24,0.85)_55%)] p-[40px] transition-shadow duration-700"
+              style={{ boxShadow: momentumGlow(momentum.level) }}
+            >
+              <div className="flex items-start justify-between gap-[24px] tall:flex-col">
+                <p className="flex items-center gap-[12px] text-[22px] font-bold uppercase tracking-[0.25em] text-zinc-400">
+                  <TrendingUp className="size-[28px] text-emerald-400" /> Toplanan fon
+                </p>
+                <MomentumMeter momentum={momentum} />
+              </div>
               <FundCounter value={active.total_raised} />
               <div className="mt-[28px] h-[18px] overflow-hidden rounded-full bg-white/10">
                 <motion.div

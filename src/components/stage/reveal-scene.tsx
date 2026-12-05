@@ -7,7 +7,7 @@ import { Crown, Fish, Gift, HeartHandshake, Zap } from "lucide-react";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { StartupLogo } from "@/components/StartupLogo";
 import { formatIC, formatShort } from "@/lib/format";
-import { playFanfare, playThump } from "@/lib/sound";
+import { playFanfare, playRevealIntro, playThump } from "@/lib/sound";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { splitAvatar } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
@@ -73,6 +73,7 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
   const awardsStep = podiumStart + podiumCount + 1;
 
   useEffect(() => {
+    if (soundEnabled) playRevealIntro();
     const timers: ReturnType<typeof setTimeout>[] = [];
     let t = ROW_START;
     for (let i = 1; i <= rest.length; i++) {

@@ -149,6 +149,13 @@ body {
   animation: sheen 3.5s linear infinite;
 }
 
+/* Sahne duyuru bandı: iki kopya yan yana, yarı yol kayınca başa döner (kesintisiz) */
+@keyframes ticker {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.animate-ticker { animation: ticker 22s linear infinite; will-change: transform; }
+
 @media (prefers-reduced-motion: reduce) {
   .animate-aura, .animate-aura-slow, .bg-allin, .animate-shimmer { animation: none; }
 }

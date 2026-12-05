@@ -12,6 +12,12 @@ import { emojiCount, isOffensive, NICKNAME_RULES, sanitizeNickname } from "@/ser
 /** Postgres BIGINT güvenli sınırı (JS Number.MAX_SAFE_INTEGER altında). */
 const MAX_AMOUNT = 1_000_000_000_000;
 
+/** Sahne duyuru bandı: boş → kaldır. Satır sonları tek boşluğa indirgenir. */
+export const tickerSchema = z
+  .string()
+  .transform((s) => s.replace(/\s+/g, " ").trim())
+  .pipe(z.string().max(200, "Duyuru en fazla 200 karakter olabilir."));
+
 export const uuidSchema = z.uuid({ error: "Geçersiz kimlik." });
 
 /** localStorage'daki cihaz anahtarı — istemcide crypto.randomUUID() ile üretilir. */

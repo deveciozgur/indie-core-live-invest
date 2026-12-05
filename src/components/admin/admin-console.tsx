@@ -16,6 +16,7 @@ import { InvestorModeration } from "./investor-moderation";
 import { StartupList } from "./startup-list";
 import { SystemPanel } from "./system-panel";
 import { TelemetryStrip } from "./telemetry-strip";
+import { TickerControl } from "./ticker-control";
 
 export function AdminConsole() {
   useEventSync({ mode: "display", startupsPollMs: 1500 });
@@ -100,6 +101,7 @@ export function AdminConsole() {
       {config ? (
         <>
           <StageDirector />
+          <TickerControl />
           <StartupList />
           <InvestorModeration />
           <SystemPanel />

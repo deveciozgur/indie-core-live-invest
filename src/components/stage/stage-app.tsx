@@ -2,19 +2,20 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Maximize, Volume2, WifiOff } from "lucide-react";
+import { Maximize, Volume2, VolumeX, WifiOff } from "lucide-react";
 import { useEventSync } from "@/hooks/use-event-sync";
 import { useEventStats } from "@/hooks/use-event-stats";
 import { useStageFeed, type FeedItem } from "@/hooks/use-stage-feed";
 import { SITE_URL } from "@/lib/site-url";
-import { audioReady, playCoin, unlockAudio } from "@/lib/sound";
+import { audioReady, loadMuted, playInvest, playMajor, setMuted, unlockAudio } from "@/lib/sound";
 import { useEventStore } from "@/stores/event-store";
 import { LobbyScene } from "./lobby-scene";
 import { LockedScene } from "./locked-scene";
 import { PitchScene } from "./pitch-scene";
 import { RevealScene } from "./reveal-scene";
-import { StageCanvas } from "./stage-canvas";
+import { StageCanvas, useStageHeight } from "./stage-canvas";
 import { SuspenseScene } from "./suspense-scene";
+import { TICKER_H, TickerBand } from "./ticker-band";
 
 export function StageApp() {
   useEventSync({ mode: "display", startupsPollMs: 1000 });
@@ -33,17 +34,39 @@ export function StageApp() {
   const onRelease = useCallback(
     (item: FeedItem) => {
       if (!soundEnabled) return;
-      playCoin(item.kind === "summary" || item.investment.amount >= 250_000);
+      // Büyük yatırım (≥250K, ALL-IN çoğunlukla bu eşiği aşar) veya toplu özet → "Major Investment"
+      if (item.kind === "summary" || item.investment.amount >= 250_000) playMajor();
+      else playInvest();
     },
     [soundEnabled],
   );
   const feed = useStageFeed({ onRelease, revalidateKey: config?.data_version });
 
+  // Ses: motor ilk dokunuşta açılır (autoplay kuralı). Sessiz tercihi bu ekrana özeldir;
+  // admin'deki genel "Sahne ses efektleri" anahtarı kapalıysa hiçbir ses çalmaz.
   const [audioOn, setAudioOn] = useState(false);
+  const [muted, setMutedState] = useState(false);
+  useEffect(() => {
+    const m = loadMuted();
+    queueMicrotask(() => setMutedState(m));
+  }, []);
   const enableAudio = () => {
     unlockAudio();
     setTimeout(() => setAudioOn(audioReady()), 120);
   };
+  const toggleSound = () => {
+    if (!audioOn) {
+      enableAudio();
+      setMuted(false);
+      setMutedState(false);
+      return;
+    }
+    setMuted(!muted);
+    setMutedState(!muted);
+  };
+  const ticker = config?.ticker_message ?? null;
+  const stageH = useStageHeight();
+  const tickerScale = (stageH - TICKER_H) / stageH;
 
   // Operatör kontrolleri: fare 3 sn hareketsizse gizle
   const [controls, setControls] = useState(true);
@@ -83,14 +106,25 @@ export function StageApp() {
               exit={{ opacity: 0, scale: 1.015 }}
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             >
+              {/*
+                Duyuru bandı açıkken sahne bandın üstüne orantılı küçültülür (yalnızca transform):
+                kürsü gibi sabit yükseklikli düzenler kesilmeden sığar, hiçbir şey banda binmez.
+              */}
+              <div
+                className="absolute inset-0 origin-top transition-transform duration-500"
+                style={{ transform: ticker ? `scale(${tickerScale})` : undefined }}
+              >
               {mode === "LOBBY_QR" && <LobbyScene joinUrl={joinUrl} stats={stats} budget={config.initial_budget} />}
               {mode === "PITCHING" && <PitchScene joinUrl={joinUrl} feed={feed} investorCount={stats?.investorCount ?? 0} />}
               {mode === "VOTING_LOCKED" && <LockedScene stats={stats} />}
               {mode === "LEADERBOARD_SUSPENSE" && <SuspenseScene />}
               {mode === "LEADERBOARD_REVEAL" && <RevealScene soundEnabled={soundEnabled} />}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
+
+        <TickerBand message={ticker} />
 
         {error && !config && (
           <div className="absolute inset-0 grid place-items-center text-[32px] text-rose-300">Bağlantı hatası: {error}</div>
@@ -106,14 +140,34 @@ export function StageApp() {
             <WifiOff className="size-4" /> Bağlantı yok
           </span>
         )}
-        {soundEnabled && !audioOn && (
-          <button
-            onClick={enableAudio}
-            className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-sm text-white backdrop-blur hover:bg-white/20"
-          >
-            <Volume2 className="size-4" /> Sesi etkinleştir
-          </button>
-        )}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleSound();
+          }}
+          disabled={!soundEnabled}
+          title={!soundEnabled ? "Sahne sesleri admin panelinden kapatılmış" : undefined}
+          aria-pressed={audioOn && !muted}
+          className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-sm text-white backdrop-blur hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {!soundEnabled ? (
+            <>
+              <VolumeX className="size-4" /> Ses kapalı (admin)
+            </>
+          ) : !audioOn ? (
+            <>
+              <Volume2 className="size-4" /> Sesi etkinleştir
+            </>
+          ) : muted ? (
+            <>
+              <VolumeX className="size-4 text-rose-300" /> Sessiz
+            </>
+          ) : (
+            <>
+              <Volume2 className="size-4 text-emerald-300" /> Ses açık
+            </>
+          )}
+        </button>
         <button
           onClick={(e) => {
             e.stopPropagation();
