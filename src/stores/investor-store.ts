@@ -33,6 +33,8 @@ interface InvestorState {
   confirmedInvested: number;
   /** startupId → onaylı toplam */
   portfolio: Record<string, number>;
+  /** Onaylı yatırım işlemi adedi (etkinlik sonu yatırımcı kartı) */
+  investmentCount: number;
   pending: PendingInvestment[];
 
   applySession: (session: InvestorSession | null) => void;
@@ -49,12 +51,13 @@ export const useInvestorStore = create<InvestorState>()((set) => ({
   confirmedBalance: 0,
   confirmedInvested: 0,
   portfolio: {},
+  investmentCount: 0,
   pending: [],
 
   applySession: (session) =>
     set((s) => {
       if (!session) {
-        return { status: "anonymous", nickname: null, isBanned: false, confirmedBalance: 0, confirmedInvested: 0, portfolio: {}, pending: [] };
+        return { status: "anonymous", nickname: null, isBanned: false, confirmedBalance: 0, confirmedInvested: 0, portfolio: {}, investmentCount: 0, pending: [] };
       }
       // Yanıtı beklenen işlem varken sunucu görüntüsü onu içeriyor da olabilir, içermiyor
       // da — bakiye/portföy uygulanırsa çift sayım riski var. Bu durumda yalnızca kimlik
@@ -67,6 +70,7 @@ export const useInvestorStore = create<InvestorState>()((set) => ({
         confirmedBalance: session.investor.remaining_budget,
         confirmedInvested: session.investor.total_invested,
         portfolio: Object.fromEntries(session.portfolio.map((p) => [p.startup_id, p.amount])),
+        investmentCount: session.investmentCount,
         pending: s.pending,
       };
     }),
@@ -84,6 +88,7 @@ export const useInvestorStore = create<InvestorState>()((set) => ({
         confirmedBalance: result.remaining_budget,
         confirmedInvested: result.total_invested,
         portfolio: { ...s.portfolio, [p.startupId]: (s.portfolio[p.startupId] ?? 0) + p.amount },
+        investmentCount: s.investmentCount + 1,
       };
     }),
 

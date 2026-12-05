@@ -25,11 +25,8 @@ import { Eyebrow } from "./shared";
  *   + AWARDS_DELAY  → yan istatistikler
  * Sahne mod değişince yeniden mount edilir; zamanlayıcılar unmount'ta temizlenir.
  */
-const ROW_START = 1400;
-const ROW_GAP = 1100;
-const DRUMROLL = 1800;
-const PODIUM_GAPS = [0, 2800, 3600] as const; // 3., 2., 1. arası
-const AWARDS_DELAY = 3200;
+// Süreler telefondaki yatırımcı kartıyla ortak (kart şampiyonu sahneden önce vermesin)
+import { AWARDS_DELAY, DRUMROLL, PODIUM_GAPS, ROW_GAP, ROW_START } from "@/lib/reveal-timeline";
 
 const PODIUM = {
   1: { h: 400, grad: "from-yellow-300 via-amber-400 to-amber-600", ring: "ring-yellow-300", text: "text-yellow-300", label: "ŞAMPİYON" },

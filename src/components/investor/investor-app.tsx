@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Ban, Loader2, Lock, Trophy, WifiOff } from "lucide-react";
+import { Ban, IdCard, Loader2, Lock, Trophy, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { useEventSync } from "@/hooks/use-event-sync";
@@ -11,6 +11,7 @@ import { useInvestorSession } from "@/hooks/use-investor-session";
 import { cn } from "@/lib/utils";
 import { useEventStore } from "@/stores/event-store";
 import { useInvestorStore } from "@/stores/investor-store";
+import { InvestorCardDialog, useInvestorCardAutoOpen } from "./investor-card";
 import { InvestView } from "./invest-view";
 import { Onboarding } from "./onboarding";
 import { PortfolioDrawer } from "./portfolio-drawer";
@@ -63,6 +64,9 @@ export function InvestorApp() {
 function Dashboard({ onInvest }: { onInvest: ReturnType<typeof useInvest> }) {
   const mode = useEventStore((s) => s.config!.stage_mode);
   const [portfolioOpen, setPortfolioOpen] = useState(false);
+  // Etkinlik sonu yatırımcı kartı: sahnedeki açıklama ödüllere gelince otomatik açılır
+  const [cardOpen, setCardOpen] = useInvestorCardAutoOpen();
+  const reveal = mode === "LEADERBOARD_REVEAL";
 
   const locked = mode === "VOTING_LOCKED";
   const results = mode === "LEADERBOARD_SUSPENSE" || mode === "LEADERBOARD_REVEAL";
@@ -82,6 +86,15 @@ function Dashboard({ onInvest }: { onInvest: ReturnType<typeof useInvest> }) {
         {results && (
           <Banner icon={<Trophy className="size-5" />} tone="amber" title="Sonuçlar sahnede açıklanıyor">
             Portföyünüzü aşağıda görüntüleyebilirsiniz.
+            {reveal && (
+              <button
+                type="button"
+                onClick={() => setCardOpen(true)}
+                className="mt-3 flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2 font-display text-sm font-bold text-black"
+              >
+                <IdCard className="size-4" /> Melek Yatırımcı Kartımı göster
+              </button>
+            )}
           </Banner>
         )}
 
@@ -100,6 +113,7 @@ function Dashboard({ onInvest }: { onInvest: ReturnType<typeof useInvest> }) {
       </div>
 
       <PortfolioDrawer open={portfolioOpen && !closed} onClose={() => setPortfolioOpen(false)} />
+      <InvestorCardDialog open={cardOpen && reveal} onClose={() => setCardOpen(false)} />
     </main>
   );
 }

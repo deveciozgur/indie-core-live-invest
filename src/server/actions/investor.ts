@@ -32,15 +32,17 @@ export interface InvestorSession {
   investor: InvestorPublic;
   /** Girişim bazında bu yatırımcının toplam yatırımı */
   portfolio: { startup_id: string; amount: number }[];
+  /** Toplam yatırım işlemi adedi (etkinlik sonu yatırımcı kartı) */
+  investmentCount: number;
 }
 
-async function loadPortfolio(investorId: string): Promise<InvestorSession["portfolio"]> {
+async function loadPortfolio(investorId: string): Promise<Pick<InvestorSession, "portfolio" | "investmentCount">> {
   const rows = unwrap(
     await getServiceClient().from("investments").select("startup_id, amount").eq("investor_id", investorId),
   );
   const totals = new Map<string, number>();
   for (const r of rows) totals.set(r.startup_id, (totals.get(r.startup_id) ?? 0) + r.amount);
-  return [...totals].map(([startup_id, amount]) => ({ startup_id, amount }));
+  return { portfolio: [...totals].map(([startup_id, amount]) => ({ startup_id, amount })), investmentCount: rows.length };
 }
 
 /** Uygulama açılışında: bu cihaz daha önce katıldı mı? Katılmadıysa `null`. */
@@ -59,7 +61,7 @@ export async function getInvestorSession(token: string): Promise<ActionResult<In
         total_invested: row.total_invested,
         is_banned: row.is_banned,
       },
-      portfolio: await loadPortfolio(row.investor_id),
+      ...(await loadPortfolio(row.investor_id)),
     };
   });
 }
@@ -84,7 +86,7 @@ export async function joinEvent(token: string, nickname: string): Promise<Action
         total_invested: row.total_invested,
         is_banned: row.is_banned,
       },
-      portfolio: row.is_new ? [] : await loadPortfolio(row.investor_id),
+      ...(row.is_new ? { portfolio: [], investmentCount: 0 } : await loadPortfolio(row.investor_id)),
     };
   });
 }
