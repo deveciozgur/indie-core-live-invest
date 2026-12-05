@@ -7,7 +7,7 @@ import { useEventSync } from "@/hooks/use-event-sync";
 import { useEventStats } from "@/hooks/use-event-stats";
 import { useStageFeed, type FeedItem } from "@/hooks/use-stage-feed";
 import { SITE_URL } from "@/lib/site-url";
-import { audioReady, loadMuted, playInvest, playMajor, setMuted, unlockAudio } from "@/lib/sound";
+import { audioReady, loadMuted, onAudioStateChange, playInvest, playMajor, setMuted, unlockAudio } from "@/lib/sound";
 import { useEventStore } from "@/stores/event-store";
 import { LobbyScene } from "./lobby-scene";
 import { LockedScene } from "./locked-scene";
@@ -49,6 +49,9 @@ export function StageApp() {
   useEffect(() => {
     const m = loadMuted();
     queueMicrotask(() => setMutedState(m));
+    // Motor askıya alınırsa (arka plan, iOS kesintisi) gösterge "Sesi etkinleştir"e döner
+    // ve bir sonraki dokunuş onu yeniden başlatır.
+    return onAudioStateChange(() => setAudioOn(audioReady()));
   }, []);
   const enableAudio = () => {
     unlockAudio();

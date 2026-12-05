@@ -66,11 +66,13 @@ Next.js 16 App Router + Server Actions (React 19, strict TS) · Supabase (Postgr
 - **Investor card** — `src/components/investor/investor-card.tsx` + `src/lib/investor-card-canvas.ts` (1080×1920 PNG drawn with Canvas 2D, Web Share or download). It auto-opens only after the stage reveal reaches the awards, using the **shared** `src/lib/reveal-timeline.ts`; change reveal timing only there, or phones will spoil the champion. The champion is computed from freshly fetched startup totals (phones don't poll them).
 - **Admin ops** — CSV export `src/server/actions/admin-report.ts` (UTF-8 BOM, `;` separator, Istanbul time, formula-injection guard); `telemetry-strip.tsx` (Realtime state, TPM from an anon count query, "active investors" = distinct investors in the last 5 min — phones send no heartbeat by design, so connected devices are not measurable).
 
+**Robustness rules (from the bug hunt):** generate ids with `uuid()` from `src/lib/uuid.ts` (never `crypto.randomUUID()` directly — missing on iOS < 15.4 and on plain-http LAN testing); rank startups only via `rankStartups`/`compareRank` in `src/lib/ranking.ts` (total ↓, pitch order ↑, id) so stage, phone card and CSV agree on ties; SQL award queries need a full tie-break.
+
 **Nicknames** appear on the big screen: sanitization/profanity filtering is in `src/server/nickname.ts`; banned investors are shown as `masked_nickname()` ("Gizli Melek") in all public RPC output.
 
 ## Database & schema changes
 
-- Migrations in `supabase/migrations/` are applied **in order** to the single (production) Supabase project `onerbrksmucgiywyxcna`, via the Supabase SQL Editor or the Supabase MCP `apply_migration` (all four — `001_init`, `002_realtime_config_only`, `003_investor_moderation`, `004_stage_ticker` — are applied). There is no local Supabase stack or migration runner, and no separate staging database. Write migrations to be idempotent and add a new numbered file rather than editing applied ones. `supabase/seed.sql` is dev-only.
+- Migrations in `supabase/migrations/` are applied **in order** to the single (production) Supabase project `onerbrksmucgiywyxcna`, via the Supabase SQL Editor or the Supabase MCP `apply_migration` (all five — `001_init` … `005_awards_tiebreak` — are applied). There is no local Supabase stack or migration runner, and no separate staging database. Write migrations to be idempotent and add a new numbered file rather than editing applied ones. `supabase/seed.sql` is dev-only.
 - `src/types/database.ts` mirrors the schema in `supabase gen types` format plus hand-written helpers at the bottom (`INVESTABLE_MODES`, `RPC_ERROR_CODES`, public types). Update it by hand (or regenerate and preserve the helper section) whenever SQL changes.
 
 ## Environment

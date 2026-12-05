@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { getBrowserClient } from "@/lib/supabase/client";
+import { uuid } from "@/lib/uuid";
 import { useEventStore } from "@/stores/event-store";
 import type { EventConfig } from "@/types/database";
 
@@ -120,7 +121,7 @@ export function useEventSync(
       loop(loadConfig, 2500, 1000);
     } else {
       channel = sb
-        .channel(`event-config-${crypto.randomUUID()}`)
+        .channel(`event-config-${uuid()}`)
         .on("postgres_changes", { event: "UPDATE", schema: "public", table: "event_config" }, (payload) => {
           applyConfig(payload.new as EventConfig);
           markOk();

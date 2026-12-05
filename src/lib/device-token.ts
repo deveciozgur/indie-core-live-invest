@@ -1,9 +1,10 @@
 "use client";
 
 import { DEVICE_TOKEN_STORAGE_KEY } from "@/lib/constants";
+import { uuid } from "@/lib/uuid";
 
 /**
- * Cihaz anahtarı — yatırımcının "parolası". crypto.randomUUID() ile üretilir;
+ * Cihaz anahtarı — yatırımcının "parolası". `uuid()` ile üretilir (randomUUID yoksa getRandomValues);
  * sunucuda yalnızca SHA-256 özeti tutulur.
  *
  * Saklama: localStorage + aynı değerin 30 günlük cookie yedeği. Kullanıcı yalnızca
@@ -47,7 +48,7 @@ export function getDeviceToken(): { token: string; persistent: boolean } {
     }
   })();
 
-  const token = stored ?? cookie ?? memoryToken ?? crypto.randomUUID();
+  const token = stored ?? cookie ?? memoryToken ?? uuid();
   let persistent = false;
   try {
     window.localStorage.setItem(DEVICE_TOKEN_STORAGE_KEY, token);

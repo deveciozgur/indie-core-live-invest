@@ -66,6 +66,9 @@
 html,
 body {
   background: #060609;
+  /* Uçan "+100.000 $IC" partikülleri / taşan öğeler yatay kaydırma çıkarmasın.
+     clip (hidden değil): position: sticky'yi bozmaz. */
+  overflow-x: clip;
   color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Download, Loader2, Share2, X } from "lucide-react";
 import { AVATARS, splitAvatar } from "@/lib/avatar";
 import { canvasToFile, drawInvestorCard, type InvestorCardData } from "@/lib/investor-card-canvas";
+import { rankStartups } from "@/lib/ranking";
 import { revealTimeline } from "@/lib/reveal-timeline";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { useEventStore } from "@/stores/event-store";
@@ -39,7 +40,7 @@ async function buildCardData(): Promise<InvestorCardData> {
     /* ağ hatası → store'daki (olası eski) toplamlarla devam */
   }
 
-  const ranked = [...startups].sort((a, b) => b.total_raised - a.total_raised || a.pitch_order - b.pitch_order);
+  const ranked = rankStartups(startups);
   const champion = ranked[0] && ranked[0].total_raised > 0 ? ranked[0] : null;
 
   const favEntry = Object.entries(holdings)
@@ -68,7 +69,12 @@ export function useInvestorCardAutoOpen(): [boolean, (open: boolean) => void] {
 
   // Yalnızca moda girişte planlanır (deps: mode) — çıkışta zamanlayıcı temizlenir
   useEffect(() => {
-    if (mode !== "LEADERBOARD_REVEAL") return;
+    if (mode !== "LEADERBOARD_REVEAL") {
+      // Moddan çıkınca kapat: aksi halde açıklama yeniden başlatıldığında açık kalan kart
+      // sahne şampiyonu göstermeden önce görünürdü.
+      queueMicrotask(() => setOpen(false));
+      return;
+    }
     const { awardsMs } = revealTimeline(startupCount);
     const sinceStart = updatedAt ? Math.max(0, Date.now() - Date.parse(updatedAt)) : 0;
     // Saat farkına karşı alt/üst sınır: en az 1,5 sn, en fazla tam süre + tampon
@@ -170,7 +176,9 @@ export function InvestorCardDialog({ open, onClose }: { open: boolean; onClose: 
           </motion.div>
 
           <p className="mt-4 text-center font-display text-lg font-bold text-white">Melek Yatırımcı Kartınız hazır</p>
-          <p className="mt-1 max-w-xs text-center text-sm text-zinc-400">Hikâyenizde paylaşabilir veya galerinize kaydedebilirsiniz.</p>
+          <p className="mt-1 max-w-xs text-center text-sm text-zinc-400">
+            Hikâyenizde paylaşabilir veya galerinize kaydedebilirsiniz. İndirme çalışmazsa görsele basılı tutarak kaydedin.
+          </p>
 
           <div className="mt-4 flex w-full max-w-xs gap-2">
             {canShare && (

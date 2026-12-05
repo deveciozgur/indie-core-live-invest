@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { errorMessage, type ActionErrorCode } from "@/lib/action-result";
 import { INVEST_THROTTLE_MS } from "@/lib/constants";
 import { formatIC } from "@/lib/format";
+import { uuid } from "@/lib/uuid";
 import { HAPTIC, vibrate } from "@/lib/haptics";
 import { isInvestable } from "@/lib/stage-modes";
 import { invest as investAction } from "@/server/actions/investor";
@@ -74,7 +75,7 @@ export function useInvest({ getToken, refresh }: { getToken: () => string | null
         return false;
       }
 
-      const id = crypto.randomUUID();
+      const id = uuid();
       investor.addPending({ id, startupId, amount });
       useFloaterStore.getState().spawn(startupId, `+${formatIC(amount)} $IC 💸`);
       vibrate(HAPTIC.tap);

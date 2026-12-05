@@ -76,8 +76,10 @@ export function useStageFeed({
 
     // Açılış: son birkaç yatırımı kısma olmadan göster
     const init = async () => {
-      const { data } = await client.from("investments").select("*").order("created_at", { ascending: false }).limit(VISIBLE_LIMIT);
+      const { data, error } = await client.from("investments").select("*").order("created_at", { ascending: false }).limit(VISIBLE_LIMIT);
       if (disposed) return;
+      // Hata → yeniden dene (aksi halde imleç "tüm zamanlar"a düşüp yüzlerce eski yatırımı akıtırdı)
+      if (error) throw error;
       const rows = data ?? [];
       rows.forEach((r) => markSeen(r.id));
       cursor = rows[0]?.created_at ?? new Date(0).toISOString();
@@ -107,9 +109,19 @@ export function useStageFeed({
       if (!disposed) timer = setTimeout(() => void tick(), POLL_MS);
     };
 
-    void init().then(() => {
-      if (!disposed) timer = setTimeout(() => void tick(), POLL_MS);
-    });
+    // Açılış sorgusu (ağ kesintisi vb.) başarısız olursa artan aralıkla yeniden dene;
+    // eskiden reddedilen söz zinciri kırıyor ve sahne akışı sayfa yenilenene kadar ölü kalıyordu.
+    const start = (attempt: number) => {
+      init().then(
+        () => {
+          if (!disposed) timer = setTimeout(() => void tick(), POLL_MS);
+        },
+        () => {
+          if (!disposed) timer = setTimeout(() => start(attempt + 1), Math.min(10_000, 1000 * 2 ** attempt));
+        },
+      );
+    };
+    start(0);
 
     return () => {
       disposed = true;

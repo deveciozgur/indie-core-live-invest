@@ -10,6 +10,7 @@ import { formatIC, formatShort } from "@/lib/format";
 import { playFanfare, playRevealIntro, playThump } from "@/lib/sound";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { splitAvatar } from "@/lib/avatar";
+import { rankStartups } from "@/lib/ranking";
 import { cn } from "@/lib/utils";
 import { useEventStore } from "@/stores/event-store";
 import type { Awards, Startup } from "@/types/database";
@@ -58,7 +59,7 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
 
   // Açıklama başladığı andaki sıralama sabitlenir (yatırımlar zaten kapalı)
   const [ranked] = useState<Startup[]>(() =>
-    [...startups].sort((a, b) => b.total_raised - a.total_raised || a.pitch_order - b.pitch_order),
+    rankStartups(startups),
   );
   const rest = ranked.slice(3); // 4. ve sonrası (sıra: 4,5,6…)
   const max = Math.max(1, ranked[0]?.total_raised ?? 1);

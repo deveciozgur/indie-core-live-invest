@@ -16,6 +16,7 @@
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+const stateListeners = new Set<() => void>();
 let muted = false;
 let lastCoin = 0;
 
@@ -34,6 +35,8 @@ function ensureContext(): boolean {
     comp.threshold.value = -14;
     comp.ratio.value = 4;
     master.connect(comp).connect(ctx.destination);
+    // Durum değişince (running ↔ suspended/interrupted) arayüze haber ver
+    ctx.onstatechange = () => stateListeners.forEach((fn) => fn());
     return true;
   } catch {
     return false;
@@ -48,6 +51,12 @@ export function unlockAudio(): boolean {
 
 export function audioReady() {
   return !!ctx && ctx.state === "running";
+}
+
+/** AudioContext durumu değişince çağrılır (sahne "Ses açık" göstergesini doğru tutmak için). */
+export function onAudioStateChange(fn: () => void): () => void {
+  stateListeners.add(fn);
+  return () => stateListeners.delete(fn);
 }
 
 /** Yerel (bu ekrana özel) sessiz tercihi; localStorage'da saklanır. */
@@ -71,7 +80,14 @@ export function setMuted(value: boolean) {
 }
 
 function canPlay() {
-  return !!ctx && !!master && ctx.state === "running" && !muted;
+  if (!ctx || !master || muted) return false;
+  if (ctx.state !== "running") {
+    // Askıya alınmış (arka plan / iOS "interrupted") → kullanıcı daha önce etkileşimde
+    // bulunduğu için resume genellikle izinlidir; bu ses atlanır, sonrakiler çalar.
+    if (ctx.state !== "closed") void ctx.resume().catch(() => {});
+    return false;
+  }
+  return true;
 }
 
 /** Zarf (attack/decay) uygulanmış tek osilatör notası. */

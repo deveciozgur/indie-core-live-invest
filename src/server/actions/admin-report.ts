@@ -2,6 +2,7 @@
 
 import { getServiceClient } from "@/lib/supabase/admin";
 import type { ActionResult } from "@/lib/action-result";
+import { rankStartups } from "@/lib/ranking";
 import { runAdmin, unwrap } from "./_runner";
 
 /**
@@ -34,7 +35,7 @@ function cell(v: string | number | boolean | null | undefined): string {
   if (typeof v === "boolean") return v ? "Evet" : "Hayır";
   let s = v;
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[";\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  return /[";,\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 const row = (...cols: Parameters<typeof cell>[0][]) => cols.map(cell).join(";");
 
@@ -80,7 +81,7 @@ export async function exportEventReport(): Promise<ActionResult<EventReport>> {
       txCount.set(inv.startup_id, (txCount.get(inv.startup_id) ?? 0) + 1);
     }
 
-    const ranked = [...startups].sort((a, b) => b.total_raised - a.total_raised || a.pitch_order - b.pitch_order);
+    const ranked = rankStartups(startups);
     const totalRaised = startups.reduce((sum, s) => sum + s.total_raised, 0);
     const now = new Date();
 
