@@ -87,7 +87,7 @@ function StartupForm({ startup, onDone }: { startup: Startup | null; onDone: () 
     });
   };
 
-  const logoPreview = /^https?:\/\/\S+$/i.test(form.logo_url) ? form.logo_url : null;
+  const logoPreview = /^https:\/\/\S+$/i.test(form.logo_url) ? form.logo_url : null;
 
   return (
     <form onSubmit={submit} noValidate>

@@ -62,7 +62,7 @@ export const startupInputSchema = z.object({
     .max(500)
     .optional()
     .transform((s) => (s ? s : null))
-    .refine((s) => s === null || /^https?:\/\/\S+$/i.test(s), "Logo adresi http(s):// ile başlamalı."),
+    .refine((s) => s === null || /^https:\/\/\S+$/i.test(s), "Logo adresi https:// ile başlamalı."),
   pitch_order: z.number().int().min(0).max(10_000).optional(),
 });
 export type StartupInput = z.input<typeof startupInputSchema>;
