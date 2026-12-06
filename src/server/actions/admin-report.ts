@@ -3,6 +3,7 @@
 import { getServiceClient } from "@/lib/supabase/admin";
 import type { ActionResult } from "@/lib/action-result";
 import { rankStartups } from "@/lib/ranking";
+import { row } from "@/server/csv";
 import { runAdmin, unwrap } from "./_runner";
 
 /**
@@ -27,17 +28,6 @@ const TZ_FMT = new Intl.DateTimeFormat("sv-SE", {
   hour12: false,
 });
 const fmtDate = (iso: string) => TZ_FMT.format(new Date(iso));
-
-/** RFC 4180 + Excel formül enjeksiyonuna karşı (=,+,-,@ ile başlayan metinler) koruma */
-function cell(v: string | number | boolean | null | undefined): string {
-  if (v === null || v === undefined) return "";
-  if (typeof v === "number") return String(v);
-  if (typeof v === "boolean") return v ? "Evet" : "Hayır";
-  let s = v;
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return /[";,\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-const row = (...cols: Parameters<typeof cell>[0][]) => cols.map(cell).join(";");
 
 export interface EventReport {
   filename: string;

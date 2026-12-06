@@ -7,6 +7,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 - chore(deps): `npm audit fix` (low-severity `minimatch` advisory, lockfile only); next / eslint-config-next 16.5.0, react / react-dom 19.3.1, tailwindcss / @tailwindcss/turbopack 4.3.5, lucide-react, radix-ui, shadcn minor updates. Majors (typescript 7, eslint 10, framer-motion 15, @types/node 26) deliberately postponed until after Demo Day.
 - chore: dev server runs on port 3100 (`next dev -p 3100`) — 3000 clashed with other local projects.
+- test: add Vitest (`npm test`) with unit tests for ranking, reveal timeline, nickname sanitizing/filtering, zod schemas, CSV escaping and admin session tokens; CSV cell helpers moved to `src/server/csv.ts`.
 - fix: startup logo URLs must be `https://` (http logos are blocked as mixed content on the HTTPS site).
 - copy: nickname emoji-limit error uses the formal "siz" tone.
 - docs: document the per-environment admin cookie name in `CLAUDE.md`.

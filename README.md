@@ -43,6 +43,7 @@ The domain `invest.gamedev.ist` is a CNAME to Vercel; SSL is issued by Vercel.
 
 ```
 npm run dev / build / lint / typecheck
+npm test                             # unit tests (Vitest, pure functions only, no database)
 npm run seed -- --investors 150      # demo startups + 150 fake investors and investments
 npm run simulate -- --rate 40        # live investment stream, ~40 per second (Ctrl+C)
 npm run stress                       # concurrency stress test (see below)

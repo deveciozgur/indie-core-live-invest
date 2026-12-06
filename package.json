@@ -11,6 +11,8 @@
     "simulate": "tsx scripts/seed.ts simulate",
     "reset": "tsx scripts/seed.ts reset",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "stress": "tsx scripts/stress-test.ts"
   },
   "dependencies": {
@@ -47,6 +49,7 @@
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.5",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }

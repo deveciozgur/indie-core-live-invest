@@ -15,13 +15,14 @@ npm run dev          # next dev (port 3100 — 3000 is used by other local proje
 npm run build
 npm run lint         # eslint
 npm run typecheck    # tsc --noEmit
+npm test             # vitest run (unit tests, no database); npm run test:watch
 npm run seed -- --investors 150       # demo startups + fake investors (needs .env.local service key)
 npm run simulate -- --rate 40         # live investment stream against Supabase (Ctrl+C)
 npm run reset [-- --delete-investors | --wipe-startups]
 npm run stress                        # concurrency stress test against the LIVE Supabase project
 ```
 
-There is no unit-test framework; verification is `typecheck` + `lint` + the `seed`/`simulate`/`stress` scripts (all in `scripts/`, run with `tsx`, they read `.env.local` and hit the real database — fake investors use the `sim:` fingerprint prefix).
+Verification is `npm test` + `typecheck` + `lint`, plus the `seed`/`simulate`/`stress` scripts for the database. Unit tests (Vitest, `src/**/*.test.ts`, config `vitest.config.mts`) cover pure functions only — ranking, reveal timeline, nickname filter, zod schemas, CSV escaping (`src/server/csv.ts`), admin session tokens; `server-only` is aliased to a stub and `next/headers` is mocked. They never touch Supabase. The DB scripts live in `scripts/`, run with `tsx`, read `.env.local` and hit the real database (fake investors use the `sim:` fingerprint prefix).
 
 ## Workflow rules
 
