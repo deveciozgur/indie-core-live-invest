@@ -1,0 +1,45 @@
+# Changelog
+
+All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
+Every push to `main` deploys to production (https://invest.gamedev.ist).
+
+## 2026-12-06 — Process & docs
+
+- docs: add this changelog, refresh the README (Community Choice naming, migrations 001–005, V2 features, adaptive stage canvas), add workflow rules to `CLAUDE.md` and the project `/guncelle` command.
+
+## 2026-12-05 — V2.0 bug hunt
+
+- fix: `uuid()` fallback via `crypto.getRandomValues` — phones without `crypto.randomUUID` (iOS < 15.4, plain-http LAN testing) could not create a device token and stayed on the loading screen.
+- fix: stage feed retries its initial query with backoff; before, one failed request left the live feed dead until a page reload.
+- fix: stage sound recovers when the browser suspends the `AudioContext` (tab in background, iOS interruption); the sound button reflects the real state.
+- fix: investor card closes when the reveal mode ends, so restarting the reveal can no longer show the champion early.
+- fix: one shared ranking rule (`src/lib/ranking.ts`: total ↓, pitch order ↑, id) for stage, phone card and CSV.
+- fix: migration `005_awards_tiebreak` — `get_awards` is fully deterministic on ties.
+- fix: CSV quotes fields that contain commas; portfolio drawer drags only by its handle (list scrolls again); no horizontal scrolling on phones.
+
+## 2026-12-05 — V2.0 show features
+
+- feat: stage sounds synthesized with the Web Audio API (normal / major investment, reveal intro), with a per-screen mute button.
+- feat: investment momentum meter on the pitch scene (raise over the last 10 s).
+- feat: announcement ticker — admin sends a message to the bottom of the stage screen (migration `004_stage_ticker`).
+- feat: shareable "Angel Investor Card" on phones at the end of the reveal (1080×1920 PNG, Web Share or download), timed with the stage so it never spoils the champion.
+
+## 2026-12-03 — V2.0 operations
+
+- feat: instant resync when a phone is unlocked or the page is restored (`visibilitychange`, `pageshow`, `focus`, `online`).
+- feat: one-click Excel-compatible CSV report (ranking + all investments).
+- feat: admin telemetry strip (Realtime state, transactions per minute, active investors).
+
+## 2026-12-01 — Production, redesign and copy
+
+- feat: production setup for `invest.gamedev.ist` (canonical URL, QR target, OpenGraph image, manifest, security headers).
+- feat: responsive layouts — desktop investor view, adaptive stage canvas (16:10…21:9, 4:3, portrait), phone/tablet admin.
+- feat: Indie Core design system and visual redesign of all three screens; investor avatars.
+- copy: formal, consistent Turkish copy; the vote is now called **Community Choice**.
+- fix: admin stage box shows the state name instead of the action name.
+
+## 2026-11-30 — Initial release
+
+- feat: virtual investment & audience vote platform — mobile investor app, LED stage screen with five modes, admin Live Director, Supabase schema with atomic investment RPCs.
+- feat: admin investor moderation (rename, ban, optionally void investments).
+- fix: pre-event audit fixes (Realtime quotas, reveal reload, pitch overflow).

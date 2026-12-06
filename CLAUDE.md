@@ -23,6 +23,15 @@ npm run stress                        # concurrency stress test against the LIVE
 
 There is no unit-test framework; verification is `typecheck` + `lint` + the `seed`/`simulate`/`stress` scripts (all in `scripts/`, run with `tsx`, they read `.env.local` and hit the real database — fake investors use the `sim:` fingerprint prefix).
 
+## Workflow rules
+
+- Use the project command `/guncelle <request>` (`.claude/commands/guncelle.md`) for changes: plan → approval → small steps → verify → commit. Talk to the user in Turkish.
+- **Commits:** English Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `copy:`). Older history is in Turkish; don't rewrite it.
+- **Every change** gets a dated entry in `CHANGELOG.md` (newest first). Update this file when architecture, data shape or workflow changes. `README.md` is **English only**.
+- **Never push or deploy without the user's explicit approval** (push to `main` = production).
+- **Schema changes:** add a new numbered, idempotent file in `supabase/migrations/` (`006_…sql`, keep the existing numbering — not date-named files) with a commented rollback block, and ask the user before applying it to the live database.
+- Ask before deleting or overwriting files; note out-of-scope problems in the report instead of fixing them.
+
 **Deploy:** every push to `main` deploys to production (https://invest.gamedev.ist) via Vercel. Don't push to `main` casually. The GitHub repo (`deveciozgur/indie-core-live-invest`) is **public** — never commit secrets, keys or `.env*` files (only `.env.example`).
 
 ## Stack
