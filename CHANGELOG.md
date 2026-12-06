@@ -3,6 +3,10 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2026-12-07 — Maintenance
+
+- chore: approve the `esbuild@0.28.2` install script in `allowScripts` (npm 11 warned on every install; used by `tsx` and Vitest). Pinned to the version, so a future esbuild bump asks again.
+
 ## 2026-12-06 — Maintenance: deps, dev port, tests
 
 - chore(deps): `npm audit fix` (low-severity `minimatch` advisory, lockfile only); next / eslint-config-next 16.5.0, react / react-dom 19.3.1, tailwindcss / @tailwindcss/turbopack 4.3.5, lucide-react, radix-ui, shadcn minor updates. Majors (typescript 7, eslint 10, framer-motion 15, @types/node 26) deliberately postponed until after Demo Day.
