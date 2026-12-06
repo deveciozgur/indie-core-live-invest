@@ -29,7 +29,7 @@ Live: **https://invest.gamedev.ist** · The app's interface is in Turkish. Chang
    ADMIN_SECRET_KEY=...                # /admin key, at least 16 characters
    NEXT_PUBLIC_SITE_URL=https://invest.gamedev.ist   # QR, OpenGraph and canonical URL (default if unset)
    ```
-3. `npm install && npm run dev`
+3. `npm install && npm run dev` (http://localhost:3100)
 
 > The local dev server talks to the **live** database. Don't invest or publish from a local test unless you clean up afterwards.
 

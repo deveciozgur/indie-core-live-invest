@@ -1,7 +1,7 @@
 /**
  * Uygulamanın kanonik (herkese açık) adresi — QR kodlar, OpenGraph ve metadataBase bunu kullanır.
  * NEXT_PUBLIC_SITE_URL build anında gömülür; tanımlı değilse production alan adına düşer.
- * Yerelde telefondan test için .env.local'e kendi adresinizi (ör. http://192.168.1.20:3000) yazın.
+ * Yerelde telefondan test için .env.local'e kendi adresinizi (ör. http://192.168.1.20:3100) yazın.
  */
 export const DEFAULT_SITE_URL = "https://invest.gamedev.ist";
 

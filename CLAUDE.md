@@ -11,7 +11,7 @@ Live audience-voting app for a Demo Day: phones invest virtual "Indie Coin" in s
 ## Commands
 
 ```
-npm run dev          # next dev (port 3000)
+npm run dev          # next dev (port 3100 — 3000 is used by other local projects)
 npm run build
 npm run lint         # eslint
 npm run typecheck    # tsc --noEmit
