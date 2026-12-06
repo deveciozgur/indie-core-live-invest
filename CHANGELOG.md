@@ -5,6 +5,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2026-12-06 — Maintenance: deps, dev port, tests
 
+- chore(deps): `npm audit fix` (low-severity `minimatch` advisory, lockfile only); next / eslint-config-next 16.5.0, react / react-dom 19.3.1, tailwindcss / @tailwindcss/turbopack 4.3.5, lucide-react, radix-ui, shadcn minor updates. Majors (typescript 7, eslint 10, framer-motion 15, @types/node 26) deliberately postponed until after Demo Day.
 - docs: document the per-environment admin cookie name in `CLAUDE.md`.
 
 ## 2026-12-06 — Process & docs
