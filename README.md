@@ -1,6 +1,6 @@
 # Indie Core Live Invest: Virtual Investment & Community Choice
 
-Demo Day audience members scan the QR code on stage, join without signing up or a password, and invest **Indie Coin ($IC)** in the startups. The big screen shows a live investment feed, and the finale reveals the **Community Choice** ranking from last place to first. At the end, every investor gets a shareable "Angel Investor Card" on their phone.
+Demo Day audience members scan the QR code on stage, join without an account or password, and invest **Indie Coin ($IC)** in the startups. The big screen shows a live investment feed, and the finale reveals the **Community Choice** ranking from last place to first. At the end, every investor gets a shareable "Angel Investor Card" on their phone.
 
 Live: **https://invest.gamedev.ist** · The app's interface is in Turkish. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
@@ -35,7 +35,7 @@ Live: **https://invest.gamedev.ist** · The app's interface is in Turkish. Chang
 
 ## Deploy
 
-The Vercel project is connected to this repository: **every push to `main` goes to production automatically** (https://invest.gamedev.ist); other branches produce preview deployments that require a Vercel login. Environment variables live in Vercel → Project Settings → Environment Variables (`SUPABASE_SERVICE_ROLE_KEY` and `ADMIN_SECRET_KEY` are Production only and secret). `NEXT_PUBLIC_*` values are inlined at build time, so changing one needs a redeploy.
+The Vercel project is connected to this repository: **every push to `main` goes to production automatically** (https://invest.gamedev.ist); other branches produce preview deployments that require a Vercel login. Environment variables live in Vercel → Project Settings → Environment Variables (`SUPABASE_SERVICE_ROLE_KEY` and `ADMIN_SECRET_KEY` are Production-only secrets). `NEXT_PUBLIC_*` values are inlined at build time, so changing one needs a redeploy.
 
 The domain `invest.gamedev.ist` is a CNAME to Vercel; SSL is issued by Vercel.
 
@@ -50,7 +50,7 @@ npm run reset                        # deletes investments, refills budgets
 npm run reset -- --delete-investors  # also deletes investors: RUN THIS BEFORE THE EVENT
 ```
 
-> ⚠️ Before the event: Admin → **Etkinlik verilerini sıfırla** (reset event data) with "Yatırımcıları da sil" (also delete investors) turned on, or `npm run reset -- --delete-investors`.
+> ⚠️ Before the event: in Admin, run **Reset event data** (UI label `Etkinlik verilerini sıfırla`) with **Also delete investors** (UI label `Yatırımcıları da sil`) turned on, or run `npm run reset -- --delete-investors`.
 
 ## Architecture
 
@@ -61,15 +61,15 @@ The `execute_investment` RPC runs in a single transaction: mode/scope check → 
 - The browser (anon) **cannot write** to any table; `startups`, `event_config` and `investments` are read-only. `investors` is fully closed.
 - Write RPCs are open to `service_role` only; every Server Action validates its input with `zod`.
 - Device identity: a random UUID in the browser (`localStorage: ic_investor_token`, with a cookie backup); the database stores only its **SHA-256 hash**. The investor identity is never accepted from the client.
-- Admin: a signed, httpOnly `__Host-` cookie valid for 16 hours; login throttling per IP; every admin action verifies the session itself. Reset also requires the "SIFIRLA" (RESET) confirmation on the server.
+- Admin: a signed, httpOnly `__Host-` cookie valid for 16 hours; login throttling per IP; every admin action verifies the session itself. Reset also requires typing the confirmation word `SIFIRLA` ("RESET"), which the server verifies.
 - Server-side abuse brake: a second transaction from the same investor within 100 ms is rejected.
 - Security headers (HSTS, frame protection for `/`, `/invest`, `/admin`; `/stage` may be framed for OBS) are set in `next.config.ts`.
 
 ### Real-time load strategy (300–500 people)
-On the Supabase **Free** plan, Realtime is limited to **200 concurrent connections / 100 messages per second**. So Realtime is used only for the few screens, and only for `event_config` (mode changes):
+On the Supabase **Free** plan, Realtime is limited to **200 concurrent connections / 100 messages per second**. Realtime is therefore used only by the few display screens, and only for `event_config` (mode changes):
 - **Phones don't use Realtime.** They read the single-row `event_config` by primary key about every 2.5 s (with random jitter). A mode change reaches the phone in ≲3 s. The startup list is fetched only when `data_version` changes. When a phone is unlocked or the page is restored, config, startups and balance are refetched at once.
 - **Stage / admin**: Realtime only for `event_config`; funding totals are read in bulk every 1–1.5 s (no message per investment), and the investment feed arrives by cursor-based polling every 0.8 s.
-- **Mobile**: optimistic ledger (each pending investment is a separate entry; on error only that entry is rolled back), 300 ms button throttling, haptics, a flying "+100.000 $IC" label.
+- **Mobile**: optimistic ledger (each pending investment is a separate entry; on error only that entry is rolled back), 300 ms button throttling, haptics, a flying "+100.000 $IC" label (Turkish number format, as shown in the app).
 - **Stage feed**: at most ~3.5 bubbles per second; a backlog collapses into a summary bubble; duplicates are filtered by ID; at most 9 bubbles in the DOM.
 
 > Recommendation for the event day: upgrade Supabase to **Pro** (a stronger CPU, 500 Realtime connections). The architecture is designed to work on the Free plan as well.
@@ -82,7 +82,7 @@ The stage canvas has a 1080 px base and adapts its other side to the screen's as
 - **Announcement ticker**: a message sent from the admin appears at the bottom of the stage; the scene scales down so nothing overlaps.
 
 ### Nickname moderation
-Names appear on the big screen: Unicode normalization, removal of direction-changing and zero-width characters, a limit on "zalgo" combining marks, at most 4 emoji, at least one letter or digit, and a basic Turkish/English profanity filter (`src/server/nickname.ts`). Admins can rename or ban investors; banned investors appear as "Gizli Melek" (hidden angel) everywhere.
+Names appear on the big screen: Unicode normalization, removal of direction-changing and zero-width characters, a limit on "zalgo" combining marks, at most 4 emoji, at least one letter or digit, and a basic Turkish/English profanity filter (`src/server/nickname.ts`). Admins can rename or ban investors; banned investors are shown as `Gizli Melek` ("Hidden Angel") everywhere.
 
 ### Stress test results (`npm run stress`, live Supabase, eu-central-1)
 | Scenario | Result |
@@ -92,7 +92,7 @@ Names appear on the big screen: Unicode normalization, removal of direction-chan
 | Consistency (525 investors) | 0 negative balances · 0 `remaining + invested = budget` violations · 0 ledger/startup total violations |
 
 ## Stage flow
-1. **QR Waiting**: while the hall fills up, a giant QR code, the names of people who just joined and a live counter.
+1. **QR Waiting**: while the hall fills up, the screen shows a giant QR code, the names of people who just joined, and a live counter.
 2. **Put on stage** (or "Next") in Admin → automatically **Live Pitch** (fund counter, momentum meter, live feed with gold "lead investment" cards for ≥250K).
 3. When the pitches are over, **Lock voting** (3) → **Suspense** (4): ranking hidden, amounts scrambled.
 4. **Reveal results** (5, asks for confirmation) → 4th place and below are revealed from the bottom up → 3rd, 2nd and 1st rise to the podium with confetti and a fanfare → awards: highest single investment, most active investor, highest total investment, widest backer base.

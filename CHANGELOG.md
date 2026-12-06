@@ -5,12 +5,13 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2026-12-06 — Process & docs
 
+- docs: README and CHANGELOG language review — Turkish UI labels are now described in English (exact labels kept as code-formatted UI strings), minor grammar fixes.
 - docs: add this changelog, refresh the README (Community Choice naming, migrations 001–005, V2 features, adaptive stage canvas), add workflow rules to `CLAUDE.md` and the project `/guncelle` command.
 
 ## 2026-12-05 — V2.0 bug hunt
 
 - fix: `uuid()` fallback via `crypto.getRandomValues` — phones without `crypto.randomUUID` (iOS < 15.4, plain-http LAN testing) could not create a device token and stayed on the loading screen.
-- fix: stage feed retries its initial query with backoff; before, one failed request left the live feed dead until a page reload.
+- fix: stage feed retries its initial query with backoff; previously, a single failed request left the live feed dead until the page was reloaded.
 - fix: stage sound recovers when the browser suspends the `AudioContext` (tab in background, iOS interruption); the sound button reflects the real state.
 - fix: investor card closes when the reveal mode ends, so restarting the reveal can no longer show the champion early.
 - fix: one shared ranking rule (`src/lib/ranking.ts`: total ↓, pitch order ↑, id) for stage, phone card and CSV.
