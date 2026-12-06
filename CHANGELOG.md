@@ -3,6 +3,10 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2026-12-06 — Maintenance: deps, dev port, tests
+
+- docs: document the per-environment admin cookie name in `CLAUDE.md`.
+
 ## 2026-12-06 — Process & docs
 
 - docs: README and CHANGELOG language review — Turkish UI labels are now described in English (exact labels kept as code-formatted UI strings), minor grammar fixes.

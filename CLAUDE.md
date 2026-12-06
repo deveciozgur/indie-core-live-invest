@@ -53,7 +53,7 @@ Next.js 16 App Router + Server Actions (React 19, strict TS) · Supabase (Postgr
 - Validate inputs with zod schemas from `src/server/validation.ts`; use `unwrap(res)` on Supabase responses and throw `ActionError(code)` for expected failures. Raw errors never reach the client.
 - On the client, call actions via `runAction()` (`src/lib/run-action.ts`), which shows Turkish toasts and reloads on `UNAUTHORIZED`.
 
-**Identity:** investors have no accounts. The client keeps a random device token in `localStorage` (`ic_investor_token`); the server stores only `v1:` + SHA-256 of it as `device_fingerprint`. Actions never accept `investor_id` from the client. Admin auth (`src/server/auth/admin-session.ts`) is a signed httpOnly `__Host-` cookie derived from `ADMIN_SECRET_KEY`, with per-IP login throttling.
+**Identity:** investors have no accounts. The client keeps a random device token in `localStorage` (`ic_investor_token`); the server stores only `v1:` + SHA-256 of it as `device_fingerprint`. Actions never accept `investor_id` from the client. Admin auth (`src/server/auth/admin-session.ts`) is a signed httpOnly cookie (`__Host-ic_admin` in production, plain `ic_admin` in dev) derived from `ADMIN_SECRET_KEY`, with per-IP login throttling.
 
 **Read/sync path — designed around Supabase Free limits (200 Realtime conns, 100 msg/s) for 300–500 phones:**
 - `useEventSync` (`src/hooks/use-event-sync.ts`) has two modes: `"mobile"` polls the single-row `event_config` every ~2.5 s with jitter and **never uses Realtime**; the startup list is refetched only when `data_version` changes. `"display"` (stage/admin) subscribes via Realtime to `event_config` only and bulk-polls `startups` every 1–1.5 s.
