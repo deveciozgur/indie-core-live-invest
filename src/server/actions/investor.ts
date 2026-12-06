@@ -11,7 +11,7 @@ import { ActionError, run, unwrap } from "./_runner";
  * Yatırımcı (mobil) aksiyonları.
  *
  * KİMLİK MODELİ
- *   İstemci ilk açılışta crypto.randomUUID() ile bir cihaz anahtarı üretir ve
+ *   İstemci ilk açılışta uuid() (src/lib/uuid.ts) ile bir cihaz anahtarı üretir ve
  *   localStorage'da saklar. Bu anahtar bir PAROLA gibidir: veritabanına HAM hali
  *   değil, SHA-256 özeti (device_fingerprint) yazılır. Böylece veritabanı sızsa
  *   bile kimse başkası adına yatırım yapamaz.

@@ -33,7 +33,7 @@ export const nicknameSchema = z
       .min(1, "Takma ad boş olamaz.")
       .max(32, "Takma ad en fazla 32 karakter olabilir.")
       .refine((s) => /[\p{L}\p{N}]/u.test(s), "Takma ad en az bir harf veya rakam içermelidir.")
-      .refine((s) => emojiCount(s) <= NICKNAME_RULES.MAX_EMOJI, `En fazla ${NICKNAME_RULES.MAX_EMOJI} emoji kullanabilirsin.`)
+      .refine((s) => emojiCount(s) <= NICKNAME_RULES.MAX_EMOJI, `En fazla ${NICKNAME_RULES.MAX_EMOJI} emoji kullanabilirsiniz.`)
       .refine((s) => !isOffensive(s), "Bu takma ad sahnede gösterilemez; lütfen farklı bir ad girin."),
   );
 
