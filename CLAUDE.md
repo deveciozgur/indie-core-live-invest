@@ -88,7 +88,7 @@ Next.js 16 App Router + Server Actions (React 19, strict TS) · Supabase (Postgr
 
 ## Database & schema changes
 
-- Migrations in `supabase/migrations/` are applied **in order** to the single (production) Supabase project `onerbrksmucgiywyxcna`, via the Supabase SQL Editor or the Supabase MCP `apply_migration` (`001_init` … `005_awards_tiebreak` are applied; **`006_registration_guard` must be applied before deploying the code that uses it** — new code reads its columns and RPC). There is no local Supabase stack or migration runner, and no separate staging database. Write migrations to be idempotent and add a new numbered file rather than editing applied ones. `supabase/seed.sql` is dev-only.
+- Migrations in `supabase/migrations/` are applied **in order** to the single (production) Supabase project `onerbrksmucgiywyxcna`, via the Supabase SQL Editor or the Supabase MCP `apply_migration` (`001_init` … `006_registration_guard` are applied — 006 was applied on 2026-12-08, before the code that reads its columns and RPC was deployed). There is no local Supabase stack or migration runner, and no separate staging database. Write migrations to be idempotent and add a new numbered file rather than editing applied ones. `supabase/seed.sql` is dev-only.
 - `src/types/database.ts` mirrors the schema in `supabase gen types` format plus hand-written helpers at the bottom (`INVESTABLE_MODES`, `RPC_ERROR_CODES`, public types). Update it by hand (or regenerate and preserve the helper section) whenever SQL changes.
 
 ## Environment
