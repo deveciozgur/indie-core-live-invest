@@ -5,6 +5,7 @@ import { getServiceClient } from "@/lib/supabase/admin";
 import type { EventConfig, InvestmentScope, StageMode, TablesUpdate } from "@/types/database";
 import {
   initialBudgetSchema,
+  joinAlertSchema,
   investmentScopeSchema,
   RESET_CONFIRMATION,
   stageModeSchema,
@@ -58,6 +59,22 @@ export async function setTickerMessage(message: string): Promise<ActionResult<Ev
     const text = tickerSchema.parse(message);
     return patchConfig({ ticker_message: text || null });
   });
+}
+
+/**
+ * Yeni katılımı elle açar/kapatır. Oylama kilitlenince DB tetikleyicisi otomatik kapatır,
+ * reset_event_data yeniden açar. Zaten katılmış yatırımcılar etkilenmez.
+ */
+export async function setRegistrationOpen(open: boolean): Promise<ActionResult<EventConfig>> {
+  return runAdmin(async () => {
+    if (typeof open !== "boolean") throw new ActionError("VALIDATION_FAILED");
+    return patchConfig({ registration_open: open });
+  });
+}
+
+/** Admin telemetrisindeki "olağandışı katılım" alarm eşiği (yeni katılım / dakika). */
+export async function setJoinAlertThreshold(perMinute: number): Promise<ActionResult<EventConfig>> {
+  return runAdmin(async () => patchConfig({ join_alert_per_min: joinAlertSchema.parse(perMinute) }));
 }
 
 export async function setSoundEnabled(enabled: boolean): Promise<ActionResult<EventConfig>> {

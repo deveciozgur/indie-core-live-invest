@@ -71,6 +71,13 @@ export const stageModeSchema = z.enum(STAGE_MODES);
 export const investmentScopeSchema = z.enum(INVESTMENT_SCOPES);
 export const initialBudgetSchema = amountSchema;
 
+/** Admin telemetrisi: dakikada bu kadar yeni katılım "olağandışı" sayılır (DB check ile aynı aralık). */
+export const joinAlertSchema = z
+  .number({ error: "Geçersiz eşik." })
+  .int("Eşik tam sayı olmalı.")
+  .min(1, "Eşik en az 1 olmalı.")
+  .max(10_000, "Eşik en fazla 10.000 olabilir.");
+
 export const reorderSchema = z.array(uuidSchema).min(1).max(500);
 
 export { RESET_CONFIRMATION } from "@/lib/constants";

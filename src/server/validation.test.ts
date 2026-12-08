@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountSchema, deviceTokenSchema, nicknameSchema, startupInputSchema, tickerSchema } from "./validation";
+import { amountSchema, deviceTokenSchema, joinAlertSchema, nicknameSchema, startupInputSchema, tickerSchema } from "./validation";
 
 describe("amountSchema", () => {
   it("pozitif tam sayıyı kabul eder", () => {
@@ -58,5 +58,15 @@ describe("tickerSchema", () => {
 
   it("200 karakteri aşanı reddeder", () => {
     expect(tickerSchema.safeParse("x".repeat(201)).success).toBe(false);
+  });
+});
+
+describe("joinAlertSchema", () => {
+  it.each([1, 60, 10_000])("sınır içindeki tam sayıyı kabul eder: %s", (v) => {
+    expect(joinAlertSchema.parse(v)).toBe(v);
+  });
+
+  it.each([0, -1, 10_001, 1.5, Number.NaN, "60", null])("reddeder: %s", (v) => {
+    expect(joinAlertSchema.safeParse(v).success).toBe(false);
   });
 });

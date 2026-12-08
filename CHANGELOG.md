@@ -3,6 +3,12 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2026-12-08 — Vote integrity, stage 1: database + server
+
+- feat: migration `006_registration_guard` (not yet applied to the live database): `event_config.registration_open` (default `true`) and `join_alert_per_min` (default 60, 1–10000); a trigger closes registration when the stage switches to `VOTING_LOCKED`, `LEADERBOARD_SUSPENSE` or `LEADERBOARD_REVEAL`; `register_or_get_investor` rejects only *new* sign-ups with `REGISTRATION_CLOSED` (existing investors are never affected); `reset_event_data` reopens registration; new public `get_join_rate()` returns only counts (joins in the last 60 s + alert threshold).
+- feat: admin actions `setRegistrationOpen` and `setJoinAlertThreshold` (no `data_version` bump), `joinAlertSchema`, `REGISTRATION_CLOSED` error message, database types.
+- test: `joinAlertSchema` boundary tests.
+
 ## 2026-12-07 — Maintenance
 
 - chore: approve the `esbuild@0.28.2` install script in `allowScripts` (npm 11 warned on every install; used by `tsx` and Vitest). Pinned to the version, so a future esbuild bump asks again.

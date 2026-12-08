@@ -61,6 +61,8 @@ export type Database = {
           sound_enabled: boolean;
           data_version: number;
           ticker_message: string | null;
+          registration_open: boolean;
+          join_alert_per_min: number;
           updated_at: string;
         };
         Insert: {
@@ -72,6 +74,8 @@ export type Database = {
           sound_enabled?: boolean;
           data_version?: number;
           ticker_message?: string | null;
+          registration_open?: boolean;
+          join_alert_per_min?: number;
           updated_at?: string;
         };
         Update: {
@@ -83,6 +87,8 @@ export type Database = {
           sound_enabled?: boolean;
           data_version?: number;
           ticker_message?: string | null;
+          registration_open?: boolean;
+          join_alert_per_min?: number;
           updated_at?: string;
         };
         Relationships: [
@@ -238,6 +244,13 @@ export type Database = {
           crowd_favorite: Json;
         }[];
       };
+      get_join_rate: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          joins_last_minute: number;
+          alert_threshold: number;
+        }[];
+      };
     };
     Enums: {
       stage_mode: "LOBBY_QR" | "PITCHING" | "VOTING_LOCKED" | "LEADERBOARD_SUSPENSE" | "LEADERBOARD_REVEAL";
@@ -304,6 +317,7 @@ export const RPC_ERROR_CODES = [
   "INVALID_ORDER",
   "INVESTOR_BANNED",
   "INVALID_NICKNAME",
+  "REGISTRATION_CLOSED",
 ] as const;
 export type RpcErrorCode = (typeof RPC_ERROR_CODES)[number];
 
