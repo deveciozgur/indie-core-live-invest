@@ -3,6 +3,13 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2026-12-08 — Vote integrity, stage 2: admin switch + phone screen
+
+- feat: admin System panel "Katılım" card — open/close new sign-ups (optimistic) and edit the join alert threshold (/min); note that registration closes automatically when voting locks.
+- feat: "Katılım kapalı" badge in the admin stage control while sign-ups are closed.
+- feat: phones without a session show a formal "registration closed" screen instead of the join form; it returns within ~3 s when registration reopens. A `REGISTRATION_CLOSED` reply from the server shows a toast and the same screen.
+- fix: `event-store` config comparison now includes `ticker_message`, `registration_open` and `join_alert_per_min`.
+
 ## 2026-12-08 — Vote integrity, stage 1: database + server
 
 - feat: migration `006_registration_guard` (not yet applied to the live database): `event_config.registration_open` (default `true`) and `join_alert_per_min` (default 60, 1–10000); a trigger closes registration when the stage switches to `VOTING_LOCKED`, `LEADERBOARD_SUSPENSE` or `LEADERBOARD_REVEAL`; `register_or_get_investor` rejects only *new* sign-ups with `REGISTRATION_CLOSED` (existing investors are never affected); `reset_event_data` reopens registration; new public `get_join_rate()` returns only counts (joins in the last 60 s + alert threshold).

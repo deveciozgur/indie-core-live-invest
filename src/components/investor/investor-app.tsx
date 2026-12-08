@@ -46,7 +46,15 @@ export function InvestorApp() {
       </main>
     );
   } else if (status === "anonymous") {
-    content = <Onboarding budget={config.initial_budget} onJoin={session.join} persistent={session.isPersistent()} />;
+    content = (
+      <Onboarding
+        budget={config.initial_budget}
+        // 006 uygulanmadan önce kolon yok (undefined) → açık say
+        registrationOpen={config.registration_open !== false}
+        onJoin={session.join}
+        persistent={session.isPersistent()}
+      />
+    );
   } else if (isBanned) {
     content = <BannedScreen />;
   } else {

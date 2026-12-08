@@ -98,7 +98,12 @@ export function StageDirector() {
         <CardTitle className="flex items-center gap-2">
           <Radio className="size-5 text-orange-400" /> Sahne Kontrolü
         </CardTitle>
-        <CardAction>
+        <CardAction className="flex flex-wrap justify-end gap-1.5">
+        {config.registration_open === false && (
+          <Badge variant="outline" className="border-amber-500/40 text-amber-300">
+            Katılım kapalı
+          </Badge>
+        )}
         <Badge
           variant="outline"
           className={cn(

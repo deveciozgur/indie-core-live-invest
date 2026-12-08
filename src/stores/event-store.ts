@@ -78,6 +78,9 @@ const sameConfig = (a: EventConfig, b: EventConfig) =>
   a.investment_scope === b.investment_scope &&
   a.initial_budget === b.initial_budget &&
   a.sound_enabled === b.sound_enabled &&
+  a.ticker_message === b.ticker_message &&
+  a.registration_open === b.registration_open &&
+  a.join_alert_per_min === b.join_alert_per_min &&
   a.data_version === b.data_version;
 
 export const useEventStore = create<EventState>()((set, get) => ({
