@@ -299,20 +299,23 @@ function BanDialog({
   onClose: () => void;
   onDone: () => void;
 }) {
-  const [voidInvestments, setVoidInvestments] = useState(false);
+  // Hileli oyu kolay geri almak için varsayılan: işaretli (admin kaldırabilir)
+  const [voidInvestments, setVoidInvestments] = useState(true);
   const [pending, startTransition] = useTransition();
   const unban = !!investor?.is_banned;
+  // Yatırımı olmayan yatırımcıda iptal edilecek bir şey yok
+  const willVoid = !unban && voidInvestments && !!investor && investor.total_invested > 0;
 
   const close = (o: boolean) => {
     if (o || pending) return;
-    setVoidInvestments(false);
+    setVoidInvestments(true);
     onClose();
   };
 
   const confirm = () =>
     startTransition(async () => {
       if (!investor) return;
-      const res = await runAction(() => setInvestorBanned(investor.id, !unban, voidInvestments));
+      const res = await runAction(() => setInvestorBanned(investor.id, !unban, willVoid));
       if (res === undefined) return;
       toast.success(
         unban
@@ -321,7 +324,7 @@ function BanDialog({
             ? `${investor.nickname} engellendi · ${res.voidedCount} yatırım (${formatIC(res.voidedAmount)} $IC) geri alındı`
             : `${investor.nickname} engellendi`,
       );
-      setVoidInvestments(false);
+      setVoidInvestments(true);
       onDone();
     });
 
@@ -342,20 +345,27 @@ function BanDialog({
         {!unban && investor && investor.total_invested > 0 && (
           <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
             <div>
-              <Label htmlFor="void-investments">Yatırımlarını da geri al</Label>
+              <Label htmlFor="void-investments">Yatırımlarını da iptal et</Label>
               <p className="text-xs text-muted-foreground">
-                {formatIC(investor.total_invested)} $IC girişim toplamlarından düşülür (ör. çoklu hesapla hile). Geri alınamaz.
+                {formatIC(investor.total_invested)} $IC girişim toplamlarından düşülür (ör. çoklu hesapla hile).
               </p>
             </div>
             <Switch id="void-investments" checked={voidInvestments} onCheckedChange={setVoidInvestments} />
           </div>
         )}
 
+        {willVoid && (
+          <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs font-semibold text-destructive">
+            Bu yatırımcının tüm yatırımları kalıcı olarak iptal edilecek. Bu işlem geri alınamaz; engeli kaldırmak
+            yatırımları geri getirmez.
+          </p>
+        )}
+
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Vazgeç</AlertDialogCancel>
           <Button variant={unban ? "default" : "destructive"} disabled={pending} onClick={confirm}>
             {pending && <Loader2 className="animate-spin" />}
-            {unban ? "Engeli kaldır" : voidInvestments ? "Engelle ve geri al" : "Engelle"}
+            {unban ? "Engeli kaldır" : willVoid ? "Engelle ve iptal et" : "Engelle"}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

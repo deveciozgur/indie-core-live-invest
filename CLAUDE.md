@@ -78,11 +78,17 @@ Next.js 16 App Router + Server Actions (React 19, strict TS) · Supabase (Postgr
 
 **Robustness rules (from the bug hunt):** generate ids with `uuid()` from `src/lib/uuid.ts` (never `crypto.randomUUID()` directly — missing on iOS < 15.4 and on plain-http LAN testing); rank startups only via `rankStartups`/`compareRank` in `src/lib/ranking.ts` (total ↓, pitch order ↑, id) so stage, phone card and CSV agree on ties; SQL award queries need a full tie-break.
 
+**Vote integrity / registration guard** (migration 006):
+- `event_config.registration_open` (default `true`): a BEFORE UPDATE trigger (`auto_close_registration`, fires only when `stage_mode` changes) closes it on `VOTING_LOCKED`, `LEADERBOARD_SUSPENSE` or `LEADERBOARD_REVEAL`; switching back to `PITCHING` does **not** reopen it. Admins toggle it with `setRegistrationOpen`; `reset_event_data` reopens it. No `data_version` bump — phones already poll `event_config`.
+- `register_or_get_investor` raises `REGISTRATION_CLOSED` only for a **new** fingerprint with a nickname while closed; existing investors always get their row back (session, investing). There is deliberately no max-investor cap and no event code.
+- `event_config.join_alert_per_min` (default 60, 1–10000, `setJoinAlertThreshold`) + public RPC `get_join_rate()` (count-only: joins in the last 60 s incl. banned, plus the threshold). Only the admin polls it (`src/hooks/use-join-rate.ts`, 5 s, paused when hidden) — never phones. Telemetry highlights the cell and shows a warning when `joins ≥ threshold`.
+- Phones without a session show a "registration closed" screen in `onboarding.tsx` (treat a missing column as open). The admin ban dialog has "void investments" checked by default.
+
 **Nicknames** appear on the big screen: sanitization/profanity filtering is in `src/server/nickname.ts`; banned investors are shown as `masked_nickname()` ("Gizli Melek") in all public RPC output.
 
 ## Database & schema changes
 
-- Migrations in `supabase/migrations/` are applied **in order** to the single (production) Supabase project `onerbrksmucgiywyxcna`, via the Supabase SQL Editor or the Supabase MCP `apply_migration` (all five — `001_init` … `005_awards_tiebreak` — are applied). There is no local Supabase stack or migration runner, and no separate staging database. Write migrations to be idempotent and add a new numbered file rather than editing applied ones. `supabase/seed.sql` is dev-only.
+- Migrations in `supabase/migrations/` are applied **in order** to the single (production) Supabase project `onerbrksmucgiywyxcna`, via the Supabase SQL Editor or the Supabase MCP `apply_migration` (`001_init` … `005_awards_tiebreak` are applied; **`006_registration_guard` must be applied before deploying the code that uses it** — new code reads its columns and RPC). There is no local Supabase stack or migration runner, and no separate staging database. Write migrations to be idempotent and add a new numbered file rather than editing applied ones. `supabase/seed.sql` is dev-only.
 - `src/types/database.ts` mirrors the schema in `supabase gen types` format plus hand-written helpers at the bottom (`INVESTABLE_MODES`, `RPC_ERROR_CODES`, public types). Update it by hand (or regenerate and preserve the helper section) whenever SQL changes.
 
 ## Environment

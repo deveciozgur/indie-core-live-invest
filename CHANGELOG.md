@@ -3,6 +3,12 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2026-12-08 — Vote integrity, stage 3: detection + cleanup
+
+- feat: admin-only `useJoinRate` hook polls `get_join_rate()` every 5 s (paused while hidden, refreshed on resume); telemetry strip shows new sign-ups per minute and highlights the cell with a warning ("Olağandışı katılım: moderasyonu kontrol edin.") when the threshold is reached.
+- feat: the ban dialog now has "void investments" checked by default, with an explicit irreversible-action warning; nothing is voided for investors without investments.
+- docs: `CLAUDE.md` and `README.md` document migration 006, the auto-close trigger, `get_join_rate` and `REGISTRATION_CLOSED`.
+
 ## 2026-12-08 — Vote integrity, stage 2: admin switch + phone screen
 
 - feat: admin System panel "Katılım" card — open/close new sign-ups (optimistic) and edit the join alert threshold (/min); note that registration closes automatically when voting locks.

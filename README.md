@@ -20,6 +20,7 @@ Live: **https://invest.gamedev.ist** · The app's interface is in Turkish. Chang
    - [`003_investor_moderation.sql`](supabase/migrations/003_investor_moderation.sql): rename / ban investors, masked names
    - [`004_stage_ticker.sql`](supabase/migrations/004_stage_ticker.sql): stage announcement ticker
    - [`005_awards_tiebreak.sql`](supabase/migrations/005_awards_tiebreak.sql): deterministic award ties
+   - [`006_registration_guard.sql`](supabase/migrations/006_registration_guard.sql): registration switch (auto-closes when voting locks), join-rate alarm
    - [`supabase/seed.sql`](supabase/seed.sql): *development only*, demo startups + fake investors
 2. Copy `.env.example` to `.env.local` and fill it in:
    ```
@@ -103,4 +104,5 @@ Moving the mouse on the stage screen shows the fullscreen and sound buttons at t
 
 ## Admin operations
 - **CSV report**: Community Choice ranking, funding per startup and every investment in one Excel-compatible file (UTF-8 BOM, `;` separator, Istanbul time).
-- **Telemetry strip**: Realtime state, transactions per minute and active investors (distinct investors in the last 5 minutes; phones send no heartbeat, so connected devices are not counted).
+- **Telemetry strip**: Realtime state, transactions per minute, active investors (distinct investors in the last 5 minutes; phones send no heartbeat, so connected devices are not counted) and new sign-ups per minute, highlighted with a warning when they reach the alert threshold.
+- **Registration control**: new sign-ups can be closed or reopened at any time and close automatically when voting is locked; investors who already joined are never affected. The join alert threshold (default 60/min) is stored in the database. Banning an investor voids their investments by default (can be unticked).
