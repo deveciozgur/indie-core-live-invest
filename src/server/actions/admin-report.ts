@@ -39,10 +39,23 @@ export async function exportEventReport(): Promise<ActionResult<EventReport>> {
   return runAdmin(async () => {
     const sb = getServiceClient();
 
-    const [startups, investors] = await Promise.all([
-      sb.from("startups").select("id, name, founders, pitch_order, total_raised").order("pitch_order").then(unwrap),
-      sb.from("investors").select("id, nickname, is_banned, total_invested, remaining_budget").then(unwrap),
-    ]);
+    const startups = unwrap(
+      await sb.from("startups").select("id, name, founders, pitch_order, total_raised").order("pitch_order"),
+    );
+
+    // Tüm yatırımcılar, sayfalı (1000+ katılımcıda sayı ve takma adlar eksik kalmasın)
+    const investors: { id: string; nickname: string; is_banned: boolean; total_invested: number; remaining_budget: number }[] = [];
+    for (let from = 0; from < MAX_ROWS; from += PAGE) {
+      const page = unwrap(
+        await sb
+          .from("investors")
+          .select("id, nickname, is_banned, total_invested, remaining_budget")
+          .order("id", { ascending: true })
+          .range(from, from + PAGE - 1),
+      );
+      investors.push(...page);
+      if (page.length < PAGE) break;
+    }
 
     // Tüm yatırımlar, sayfalı (PostgREST tek istekte en fazla ~1000 satır döner)
     const investments: { id: string; investor_id: string; startup_id: string; investor_nickname: string; amount: number; created_at: string }[] = [];
