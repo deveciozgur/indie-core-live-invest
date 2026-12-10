@@ -48,9 +48,12 @@ npm test                             # unit tests (Vitest, pure functions only, 
 npm run seed -- --investors 150      # demo startups + 150 fake investors and investments
 npm run simulate -- --rate 40        # live investment stream, ~40 per second (Ctrl+C)
 npm run stress                       # concurrency stress test (see below)
-npm run reset                        # deletes investments, refills budgets
+npm run reset                        # deletes investments, refills budgets (asks you to type SIFIRLA)
 npm run reset -- --delete-investors  # also deletes investors: RUN THIS BEFORE THE EVENT
+npm run reset -- --delete-investors --yes  # same, without the prompt (required in non-interactive shells)
 ```
+
+> `reset` always asks for confirmation: type `SIFIRLA` at the prompt, or pass `--yes`. Without a terminal and without `--yes` it stops and deletes nothing.
 
 > ⚠️ Before the event: in Admin, run **Reset event data** (UI label `Etkinlik verilerini sıfırla`) with **Also delete investors** (UI label `Yatırımcıları da sil`) turned on, or run `npm run reset -- --delete-investors`.
 

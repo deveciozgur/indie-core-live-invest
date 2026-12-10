@@ -8,6 +8,8 @@
  *   npm run reset                       → yatırımlar silinir, yatırımcı bütçeleri yenilenir
  *   npm run reset -- --delete-investors → yatırımcılar da silinir (etkinlik öncesi)
  *   npm run reset -- --wipe-startups    → girişimler de silinir (tam temizlik)
+ *   reset her zaman onay ister: terminalde SIFIRLA yazın ya da --yes ekleyin
+ *   (ör. npm run reset -- --delete-investors --yes). Etkileşimsiz ortamda --yes şarttır.
  *
  * .env.local içindeki NEXT_PUBLIC_SUPABASE_URL ve SUPABASE_SERVICE_ROLE_KEY kullanılır.
  * Sahte yatırımcıların parmak izi "sim:" önekiyle başlar (gerçeklerle karışmaz).
@@ -132,8 +134,35 @@ async function simulate() {
   }
 }
 
+/**
+ * Yıkıcı komutlar için onay: --yes verilmişse geçer; yoksa terminalde SIFIRLA
+ * yazılması istenir. Etkileşimsiz ortamda (CI, boru) --yes olmadan durur.
+ */
+async function confirmDestructive(what: string): Promise<boolean> {
+  if (flag("yes")) return true;
+  const host = new URL(url!).host;
+  if (!process.stdin.isTTY) {
+    console.error(`✖ ${host} üzerinde ${what}. Onay için --yes ekleyin.`);
+    return false;
+  }
+  const { createInterface } = await import("node:readline/promises");
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    const answer = await rl.question(`⚠ ${host} üzerinde ${what}.\n  Devam etmek için SIFIRLA yazın: `);
+    return answer.trim() === "SIFIRLA";
+  } finally {
+    rl.close();
+  }
+}
+
 async function reset() {
   const del = flag("delete-investors");
+  const parts = ["yatırımlar silinecek", del && "yatırımcılar silinecek", flag("wipe-startups") && "girişimler silinecek"].filter(Boolean);
+  if (!(await confirmDestructive(parts.join(", ")))) {
+    console.log("• Vazgeçildi, hiçbir şey silinmedi.");
+    process.exitCode = 1;
+    return;
+  }
   const { error } = await sb.rpc("reset_event_data", { p_delete_investors: del });
   if (error) throw error;
   console.log(del ? "✔ Yatırımlar ve yatırımcılar silindi." : "✔ Yatırımlar silindi, bütçeler yenilendi.");
