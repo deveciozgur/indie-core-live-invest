@@ -11,14 +11,14 @@ Live audience-voting app for a Demo Day: phones invest virtual "Indie Coin" in s
 ## Commands
 
 ```
-npm run dev          # next dev (port 3100 — 3000 is used by other local projects)
+npm run dev          # next dev (port 3100 — 3000 is used by other local projects; also the "dev" entry in .claude/launch.json)
 npm run build
 npm run lint         # eslint
 npm run typecheck    # tsc --noEmit
 npm test             # vitest run (unit tests, no database); npm run test:watch
 npm run seed -- --investors 150       # demo startups + fake investors (needs .env.local service key)
 npm run simulate -- --rate 40         # live investment stream against Supabase (Ctrl+C)
-npm run reset [-- --delete-investors | --wipe-startups]
+npm run reset [-- --delete-investors | --wipe-startups] [--yes]   # asks to type SIFIRLA unless --yes
 npm run stress                        # concurrency stress test against the LIVE Supabase project
 ```
 
@@ -37,7 +37,7 @@ Verification is `npm test` + `typecheck` + `lint`, plus the `seed`/`simulate`/`s
 
 ## Stack
 
-Next.js 16 App Router + Server Actions (React 19, strict TS) · Supabase (Postgres, RLS, RPCs, Realtime) · Zustand · Tailwind 4 + shadcn/ui (`src/components/ui`) · Framer Motion · dnd-kit · zod 4. Path alias `@/` → `src/`.
+Next.js 16 App Router + Server Actions (React 19, strict TS) · Supabase (Postgres, RLS, RPCs, Realtime) · Zustand · Tailwind 4 + shadcn/ui (`src/components/ui`) · Framer Motion · dnd-kit · zod 4. Path alias `@/` → `src/`. `next.config.ts` enables `cacheComponents` (+ `partialPrefetching`): request-time server work must sit under `<Suspense>` / after `await connection()` (see `src/app/admin/page.tsx`).
 
 ## Architecture
 
@@ -82,7 +82,7 @@ Next.js 16 App Router + Server Actions (React 19, strict TS) · Supabase (Postgr
 - `event_config.registration_open` (default `true`): a BEFORE UPDATE trigger (`auto_close_registration`, fires only when `stage_mode` changes) closes it on `VOTING_LOCKED`, `LEADERBOARD_SUSPENSE` or `LEADERBOARD_REVEAL`; switching back to `PITCHING` does **not** reopen it. Admins toggle it with `setRegistrationOpen`; `reset_event_data` reopens it. No `data_version` bump — phones already poll `event_config`.
 - `register_or_get_investor` raises `REGISTRATION_CLOSED` only for a **new** fingerprint with a nickname while closed; existing investors always get their row back (session, investing). There is deliberately no max-investor cap and no event code.
 - `event_config.join_alert_per_min` (default 60, 1–10000, `setJoinAlertThreshold`) + public RPC `get_join_rate()` (count-only: joins in the last 60 s incl. banned, plus the threshold). Only the admin polls it (`src/hooks/use-join-rate.ts`, 5 s, paused when hidden) — never phones. Telemetry highlights the cell and shows a warning when `joins ≥ threshold`.
-- Phones without a session show a "registration closed" screen in `onboarding.tsx` (treat a missing column as open). The admin ban dialog has "void investments" checked by default.
+- Phones without a session show a "registration closed" screen in `onboarding.tsx`. 006 is applied, so the code reads `registration_open`, `join_alert_per_min` and `get_join_rate()` directly — the pre-006 missing-column/RPC fallbacks were removed. The admin ban dialog has "void investments" checked by default.
 
 **Nicknames** appear on the big screen: sanitization/profanity filtering is in `src/server/nickname.ts`; banned investors are shown as `masked_nickname()` ("Gizli Melek") in all public RPC output.
 

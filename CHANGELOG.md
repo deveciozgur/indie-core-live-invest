@@ -3,6 +3,15 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2026-12-08 — Fixes after review
+
+- fix: admin logout now works in production — `destroyAdminSession` writes the `__Host-ic_admin` cookie with the same options as login (`Secure`, `path=/`, `httpOnly`, `sameSite=strict`) and `maxAge: 0`; `cookies().delete()` omitted `Secure`, so browsers ignored it.
+- fix: CSV report pages through `investors` (1000 rows per request) like `investments`, so counts and nicknames stay complete above 1000 investors.
+- fix: `npm run reset` asks you to type `SIFIRLA` (or pass `--yes`) before deleting anything; without a terminal and without `--yes` it stops. README and `CLAUDE.md` commands updated.
+- refactor: migration 006 is applied, so the pre-006 fallbacks for missing `registration_open` / `join_alert_per_min` columns and the `get_join_rate` RPC were removed (system panel, investor app, stage director, `useJoinRate` comment); `CLAUDE.md` note updated.
+- test: logout clears the production cookie with `Secure` + `path=/` + `maxAge: 0`.
+- docs: `deviceTokenSchema` comment says the token is generated with `uuid()`, not `crypto.randomUUID()`.
+
 ## 2026-12-08 — Vote integrity, stage 3: detection + cleanup
 
 - feat: admin-only `useJoinRate` hook polls `get_join_rate()` every 5 s (paused while hidden, refreshed on resume); telemetry strip shows new sign-ups per minute and highlights the cell with a warning ("Olağandışı katılım: moderasyonu kontrol edin.") when the threshold is reached.

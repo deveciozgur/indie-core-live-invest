@@ -20,7 +20,7 @@ export const tickerSchema = z
 
 export const uuidSchema = z.uuid({ error: "Geçersiz kimlik." });
 
-/** localStorage'daki cihaz anahtarı — istemcide crypto.randomUUID() ile üretilir. */
+/** localStorage'daki cihaz anahtarı — istemcide `uuid()` (src/lib/uuid.ts) ile üretilir. */
 export const deviceTokenSchema = z.uuid({ error: "Geçersiz cihaz anahtarı." });
 
 export const nicknameSchema = z
