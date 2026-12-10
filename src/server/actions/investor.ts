@@ -36,13 +36,28 @@ export interface InvestorSession {
   investmentCount: number;
 }
 
+/** PostgREST varsayılan satır sınırı (max-rows) 1000; daha büyük sayfa istenmez. */
+const PORTFOLIO_PAGE = 1000;
+
 async function loadPortfolio(investorId: string): Promise<Pick<InvestorSession, "portfolio" | "investmentCount">> {
-  const rows = unwrap(
-    await getServiceClient().from("investments").select("startup_id, amount").eq("investor_id", investorId),
-  );
+  const db = getServiceClient();
   const totals = new Map<string, number>();
-  for (const r of rows) totals.set(r.startup_id, (totals.get(r.startup_id) ?? 0) + r.amount);
-  return { portfolio: [...totals].map(([startup_id, amount]) => ({ startup_id, amount })), investmentCount: rows.length };
+  let count = 0;
+  // Çok sayıda küçük yatırım 1000 satır sınırını aşabilir → kararlı sırayla sayfala
+  for (let from = 0; ; from += PORTFOLIO_PAGE) {
+    const page = unwrap(
+      await db
+        .from("investments")
+        .select("startup_id, amount")
+        .eq("investor_id", investorId)
+        .order("id", { ascending: true })
+        .range(from, from + PORTFOLIO_PAGE - 1),
+    );
+    for (const r of page) totals.set(r.startup_id, (totals.get(r.startup_id) ?? 0) + r.amount);
+    count += page.length;
+    if (page.length < PORTFOLIO_PAGE) break;
+  }
+  return { portfolio: [...totals].map(([startup_id, amount]) => ({ startup_id, amount })), investmentCount: count };
 }
 
 /** Uygulama açılışında: bu cihaz daha önce katıldı mı? Katılmadıysa `null`. */
