@@ -85,22 +85,27 @@ function decode(token: string): SessionPayload | null {
   }
 }
 
+const COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: IS_PROD,
+  sameSite: "strict",
+  path: "/",
+} as const;
+
 export async function createAdminSession(): Promise<void> {
   const now = Math.floor(Date.now() / 1000);
   const token = encode({ v: 1, sid: randomBytes(12).toString("base64url"), iat: now, exp: now + SESSION_TTL_SECONDS });
   const jar = await cookies();
-  jar.set(COOKIE_NAME, token, {
-    httpOnly: true,
-    secure: IS_PROD,
-    sameSite: "strict",
-    path: "/",
-    maxAge: SESSION_TTL_SECONDS,
-  });
+  jar.set(COOKIE_NAME, token, { ...COOKIE_OPTIONS, maxAge: SESSION_TTL_SECONDS });
 }
 
+/**
+ * Çıkış: jar.delete() Secure eklemez; tarayıcılar __Host- çerezini Secure
+ * olmadan set eden yanıtı yok sayar. Bu yüzden aynı seçeneklerle maxAge:0 yazılır.
+ */
 export async function destroyAdminSession(): Promise<void> {
   const jar = await cookies();
-  jar.delete(COOKIE_NAME);
+  jar.set(COOKIE_NAME, "", { ...COOKIE_OPTIONS, maxAge: 0 });
 }
 
 /**

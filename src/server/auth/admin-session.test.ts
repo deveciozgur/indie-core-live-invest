@@ -2,11 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /* next/headers'ı bellekteki bir cookie kavanozuyla taklit et */
 const jar = new Map<string, string>();
+/** Son set çağrılarının seçenekleri (Secure/path doğrulaması için) */
+const setCalls: { name: string; value: string; options?: Record<string, unknown> }[] = [];
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (name: string) => (jar.has(name) ? { name, value: jar.get(name)! } : undefined),
-    set: (name: string, value: string) => void jar.set(name, value),
-    delete: (name: string) => void jar.delete(name),
+    set: (name: string, value: string, options?: Record<string, unknown>) => {
+      setCalls.push({ name, value, options });
+      // maxAge:0 → tarayıcı çerezi siler
+      if (options?.maxAge === 0) jar.delete(name);
+      else jar.set(name, value);
+    },
+    // delete bilerek taklit edilmiyor: çıkış yalnızca set(maxAge:0) ile yapılmalı
   }),
   headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7" }),
 }));
@@ -21,6 +28,7 @@ async function load() {
 
 beforeEach(() => {
   jar.clear();
+  setCalls.length = 0;
   vi.stubEnv("ADMIN_SECRET_KEY", SECRET);
 });
 
@@ -80,6 +88,23 @@ describe("admin oturumu", () => {
     await m.createAdminSession();
     vi.setSystemTime(new Date("2026-01-02T03:00:00Z")); // +17 saat (TTL 16 saat)
     expect(await (await load()).verifyAdminSession()).toBe(false);
+  });
+
+  it("canlıda çıkış __Host- çerezini Secure + path=/ ve maxAge:0 ile siler", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const m = await load();
+    await m.createAdminSession();
+    const created = setCalls.at(-1)!;
+    expect(created.name).toBe("__Host-ic_admin");
+
+    const before = setCalls.length;
+    await m.destroyAdminSession();
+    expect(setCalls.length).toBe(before + 1); // çıkış tek bir set çağrısıyla
+    const cleared = setCalls.at(-1)!;
+    expect(cleared.name).toBe("__Host-ic_admin");
+    expect(cleared.value).toBe("");
+    expect(cleared.options).toMatchObject({ secure: true, path: "/", httpOnly: true, sameSite: "strict", maxAge: 0 });
+    expect(jar.has("__Host-ic_admin")).toBe(false);
   });
 
   it("ADMIN_SECRET_KEY değişirse eski oturumlar düşer", async () => {
