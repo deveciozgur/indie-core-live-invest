@@ -3,6 +3,10 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2026-12-10
+
+- fix: an investor's portfolio pages through `investments` (1000 rows per request, ordered by `id`), so investors with more than 1000 investments see all of them.
+
 ## 2026-12-08 — Fixes after review
 
 - fix: admin logout now works in production — `destroyAdminSession` writes the `__Host-ic_admin` cookie with the same options as login (`Secure`, `path=/`, `httpOnly`, `sameSite=strict`) and `maxAge: 0`; `cookies().delete()` omitted `Secure`, so browsers ignored it.
