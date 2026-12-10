@@ -49,8 +49,7 @@ export function InvestorApp() {
     content = (
       <Onboarding
         budget={config.initial_budget}
-        // 006 uygulanmadan önce kolon yok (undefined) → açık say
-        registrationOpen={config.registration_open !== false}
+        registrationOpen={config.registration_open}
         onJoin={session.join}
         persistent={session.isPersistent()}
       />

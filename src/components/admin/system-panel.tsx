@@ -37,12 +37,13 @@ export function SystemPanel() {
 
 /**
  * Yeni katılım anahtarı + "olağandışı katılım" alarm eşiği. İkisi de event_config'te
- * saklanır (tüm admin cihazları aynı değeri görür). Kolonlar henüz yoksa (006 uygulanmadan
- * önce) varsayılanlar gösterilir: açık / 60.
+ * saklanır (tüm admin cihazları aynı değeri görür; migration 006).
+ * SystemPanel yalnızca config yüklendikten sonra çizilir; `?.` yalnızca store tipinin
+ * null olabilmesi içindir.
  */
 function RegistrationCard() {
-  const open = useEventStore((s) => s.config?.registration_open ?? true);
-  const threshold = useEventStore((s) => s.config?.join_alert_per_min ?? 60);
+  const open = useEventStore((s) => s.config?.registration_open === true);
+  const threshold = useEventStore((s) => s.config?.join_alert_per_min ?? 0);
   const [value, setValue] = useState("");
   const [pending, startTransition] = useTransition();
   const parsed = Number(value.replace(/\D/g, ""));

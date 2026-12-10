@@ -18,7 +18,7 @@ const RESUME_DEBOUNCE_MS = 800;
  * Yeni katılım hızı — YALNIZCA admin telemetrisi kullanır (telefonlar asla: 500 cihazın
  * yoklaması gereksiz yük olurdu). `get_join_rate()` anon RPC'si yalnızca sayı döner.
  * Sekme gizliyken yoklama durur; görünür olunca / odakta / ağ dönünce hemen tazelenir.
- * RPC henüz yoksa (migration 006 uygulanmadıysa) sessizce `null` kalır.
+ * İlk başarılı yanıta kadar `null` döner; hata olursa son değer korunur, sonraki turda yeniden denenir.
  */
 export function useJoinRate(): JoinRate | null {
   const [rate, setRate] = useState<JoinRate | null>(null);

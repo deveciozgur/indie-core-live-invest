@@ -99,7 +99,7 @@ export function StageDirector() {
           <Radio className="size-5 text-orange-400" /> Sahne Kontrolü
         </CardTitle>
         <CardAction className="flex flex-wrap justify-end gap-1.5">
-        {config.registration_open === false && (
+        {!config.registration_open && (
           <Badge variant="outline" className="border-amber-500/40 text-amber-300">
             Katılım kapalı
           </Badge>
