@@ -3,6 +3,10 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2026-12-11
+
+- fix: error boundaries. `src/app/error.tsx` shows a "Yeniden dene" card on phones and admin instead of a blank page; `src/app/stage/error.tsx` shows a dark "Yeniden bağlanıyor…" screen on the LED stage and retries by itself every 3 s; `src/app/global-error.tsx` covers a crash in the root layout (inline styles, since global CSS is not loaded there).
+
 ## 2026-12-10
 
 - fix: an investor's portfolio pages through `investments` (1000 rows per request, ordered by `id`), so investors with more than 1000 investments see all of them.
