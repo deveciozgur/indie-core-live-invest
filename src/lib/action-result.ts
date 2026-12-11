@@ -15,6 +15,7 @@ export type ActionErrorCode =
   | "VALIDATION_FAILED"
   | "CONFIRMATION_MISMATCH"
   | "NOT_FOUND"
+  | "JOIN_RATE_LIMITED"
   | "UNKNOWN";
 
 export type ActionResult<T = null> =
@@ -41,6 +42,7 @@ export const ERROR_MESSAGES: Record<ActionErrorCode, string> = {
   VALIDATION_FAILED: "Lütfen girilen bilgileri kontrol edin.",
   CONFIRMATION_MISMATCH: "Onay metni eşleşmedi.",
   NOT_FOUND: "Kayıt bulunamadı.",
+  JOIN_RATE_LIMITED: "Şu anda yoğun katılım isteği alıyoruz. Lütfen bir dakika sonra tekrar deneyin.",
   UNKNOWN: "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
 };
 

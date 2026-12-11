@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import type { ActionResult } from "@/lib/action-result";
 import { getServiceClient } from "@/lib/supabase/admin";
 import type { InvestorPublic } from "@/types/database";
+import { isJoinRateLimited } from "@/server/join-rate-limit";
 import { amountSchema, deviceTokenSchema, nicknameSchema, uuidSchema } from "@/server/validation";
 import { ActionError, run, unwrap } from "./_runner";
 
@@ -86,6 +87,8 @@ export async function joinEvent(token: string, nickname: string): Promise<Action
   return run(async () => {
     const fp = fingerprintOf(deviceTokenSchema.parse(token));
     const nick = nicknameSchema.parse(nickname);
+    // Toplu sahte katılıma karşı IP başına sınır (yalnızca katılım; yatırım etkilenmez)
+    if (await isJoinRateLimited()) throw new ActionError("JOIN_RATE_LIMITED");
 
     const rows = unwrap(
       await getServiceClient().rpc("register_or_get_investor", { p_fingerprint: fp, p_nickname: nick }),
