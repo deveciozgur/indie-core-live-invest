@@ -9,13 +9,10 @@ import { useEventStore, type RealtimeStatus } from "@/stores/event-store";
 
 const POLL_MS = 5000;
 const TPM_WINDOW_MS = 60_000;
-const ACTIVE_WINDOW_MS = 5 * 60_000;
-const ACTIVE_SAMPLE_LIMIT = 5000;
 
 interface Telemetry {
   tpm: number;
   activeInvestors: number;
-  activeCapped: boolean;
 }
 
 /**
@@ -47,19 +44,11 @@ export function TelemetryStrip() {
               .from("investments")
               .select("id", { count: "exact", head: true })
               .gte("created_at", new Date(now - TPM_WINDOW_MS).toISOString()),
-            sb
-              .from("investments")
-              .select("investor_id")
-              .gte("created_at", new Date(now - ACTIVE_WINDOW_MS).toISOString())
-              .limit(ACTIVE_SAMPLE_LIMIT),
+            // Yalnızca sayı döner (migration 008); satır indirip saymak 1000 satırda kırpılıyordu
+            sb.rpc("get_active_investors"),
           ]);
           if (alive && !tpmRes.error && !activeRes.error) {
-            const rows = activeRes.data ?? [];
-            setT({
-              tpm: tpmRes.count ?? 0,
-              activeInvestors: new Set(rows.map((r) => r.investor_id)).size,
-              activeCapped: rows.length >= ACTIVE_SAMPLE_LIMIT,
-            });
+            setT({ tpm: tpmRes.count ?? 0, activeInvestors: Number(activeRes.data ?? 0) });
           }
         } catch {
           /* geçici ağ hatası — sonraki turda */
@@ -94,7 +83,7 @@ export function TelemetryStrip() {
           <span className="ml-1 font-normal text-muted-foreground">/ dk</span>
         </Cell>
         <Cell icon={<Users />} label="Aktif yatırımcı · son 5 dk" tone="neutral">
-          <span className="tabular">{t ? `${t.activeInvestors}${t.activeCapped ? "+" : ""}` : "—"}</span>
+          <span className="tabular">{t ? t.activeInvestors : "—"}</span>
         </Cell>
         <Cell icon={<UserPlus />} label="Yeni katılım / dk" tone={join?.alert ? "bad" : "neutral"} highlight={join?.alert}>
           <span className="tabular">{join ? join.joinsLastMinute : "—"}</span>

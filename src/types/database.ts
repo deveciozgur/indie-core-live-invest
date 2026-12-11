@@ -257,6 +257,10 @@ export type Database = {
           alert_threshold: number;
         }[];
       };
+      get_active_investors: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
     };
     Enums: {
       stage_mode: "LOBBY_QR" | "PITCHING" | "VOTING_LOCKED" | "LEADERBOARD_SUSPENSE" | "LEADERBOARD_REVEAL";
