@@ -109,13 +109,23 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
   useEffect(() => {
     if (!showAwards) return;
     let alive = true;
-    void getBrowserClient()
-      .rpc("get_awards")
-      .then(({ data }) => {
-        if (alive && data?.[0]) setAwards(data[0] as unknown as Awards);
-      });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Şovun doruk anı: tek bir başarısız istek ödülleri hiç göstermemeli → artan beklemeyle tekrar dene
+    const load = async (attempt: number) => {
+      try {
+        const { data, error } = await getBrowserClient().rpc("get_awards");
+        if (!alive) return;
+        if (!error && data?.[0]) return setAwards(data[0] as unknown as Awards);
+        if (!error) return; // henüz ödül yok (boş etkinlik) — tekrar denemeye gerek yok
+      } catch {
+        if (!alive) return;
+      }
+      timer = setTimeout(() => void load(attempt + 1), Math.min(1000 * 2 ** attempt, 8000));
+    };
+    void load(0);
     return () => {
       alive = false;
+      clearTimeout(timer);
     };
   }, [showAwards, dataVersion]);
 

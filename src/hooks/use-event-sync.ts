@@ -59,6 +59,9 @@ export function useEventSync(
     let disposed = false;
     let lastOk = 0;
     let lastVersion: number | null = null;
+    // Mobil: son startups yüklemesi başarısız olduysa (zayıf Wi-Fi) bir sonraki config
+    // yoklamasında yeniden dene — aksi halde telefon "hazırlanıyor" ekranında takılı kalırdı
+    let startupsStale = true;
     // Bekleyen zamanlayıcılar — tetiklenen kümeden çıkar (saatlerce açık sahnede birikmesin)
     const timers = new Set<ReturnType<typeof setTimeout>>();
     const schedule = (fn: () => void, ms: number) => {
@@ -77,7 +80,11 @@ export function useEventSync(
     const loadStartups = async () => {
       const { data, error } = await sb.from("startups").select("*").order("pitch_order");
       if (disposed) return;
-      if (error) return store().setError(error.message);
+      if (error) {
+        startupsStale = true;
+        return store().setError(error.message);
+      }
+      startupsStale = false;
       store().setStartups(data, { fromServer: true });
       markOk();
     };
@@ -87,7 +94,7 @@ export function useEventSync(
       lastVersion = cfg.data_version;
       store().setConfig(cfg, { fromServer: true });
       // Mobil startups'ı yoklamaz → sürüm değişince (liste düzenlendi / sıfırlandı) çek
-      if (versionChanged && mode === "mobile") void loadStartups();
+      if ((versionChanged || startupsStale) && mode === "mobile") void loadStartups();
     };
 
     const loadConfig = async () => {

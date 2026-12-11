@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Download, Loader2, Share2, X } from "lucide-react";
 import { AVATARS, splitAvatar } from "@/lib/avatar";
@@ -16,8 +16,10 @@ import { selectTotalInvested, useInvestorStore } from "@/stores/investor-store";
  *
  * Ne zaman açılır: LEADERBOARD_REVEAL'e geçilince, sahnedeki açıklama ödüllere gelene kadar
  * BEKLER (şampiyonu sahneden önce ele vermesin). Süre sahneyle aynı zaman çizelgesinden
- * (`revealTimeline`) hesaplanır; açıklama sırasında sayfayı yeniden açan telefon için
- * event_config.updated_at'ten geçen süre düşülür. Kapatılırsa sonuçlar bandındaki
+ * (`revealTimeline`) hesaplanır. Mod değişimini canlı gören telefon tam süreyi YEREL olarak bekler
+ * (telefon saatine güvenilmez); açıklama sırasında sayfayı açan telefon için geçen süre
+ * event_config.updated_at'ten, sunucu `Date` başlığıyla ölçülen saat farkı düzeltilerek düşülür.
+ * Açılış 0–1,5 sn rastgele kaydırılır (yüzlerce telefon aynı anda istek atmasın). Kapatılırsa sonuçlar bandındaki
  * düğmeyle yeniden açılır.
  *
  * Şampiyon: telefonlar girişim toplamlarını yoklamadığı için kart açılırken toplamlar bir kez
@@ -25,6 +27,27 @@ import { selectTotalInvested, useInvestorStore } from "@/stores/investor-store";
  */
 
 const OPEN_BUFFER_MS = 1500;
+/** Yüzlerce telefon kartı (ve taze startups isteğini) aynı anda açmasın */
+const OPEN_JITTER_MS = 1500;
+
+/**
+ * Telefon saati ile sunucu saati arasındaki fark (ms; pozitif = telefon ileride).
+ * Yalnızca açıklama sırasında sayfayı açan telefonlar için kullanılır: kendi sitemize
+ * küçük bir HEAD isteği atıp `Date` başlığını okur (1 sn çözünürlük). Ölçülemezse 0.
+ */
+async function measureClockOffset(): Promise<number> {
+  try {
+    const before = Date.now();
+    const res = await fetch(window.location.origin + "/robots.txt", { method: "HEAD", cache: "no-store" });
+    const after = Date.now();
+    const server = Date.parse(res.headers.get("date") ?? "");
+    if (!Number.isFinite(server)) return 0;
+    // Date başlığı saniyeye yuvarlanır (aşağı) → ortalama +500 ms ile düzelt
+    return (before + after) / 2 - (server + 500);
+  } catch {
+    return 0;
+  }
+}
 
 async function buildCardData(): Promise<InvestorCardData> {
   const inv = useInvestorStore.getState();
@@ -66,9 +89,13 @@ export function useInvestorCardAutoOpen(): [boolean, (open: boolean) => void] {
   const updatedAt = useEventStore((s) => s.config?.updated_at);
   const startupCount = useEventStore((s) => s.startups.length);
   const [open, setOpen] = useState(false);
+  // Bu telefonun gördüğü bir önceki mod: undefined → sayfa açıklama sırasında açıldı (geç gelen)
+  const prevMode = useRef<string | undefined>(undefined);
 
   // Yalnızca moda girişte planlanır (deps: mode) — çıkışta zamanlayıcı temizlenir
   useEffect(() => {
+    const seenBefore = prevMode.current;
+    prevMode.current = mode;
     if (mode !== "LEADERBOARD_REVEAL") {
       // Moddan çıkınca kapat: aksi halde açıklama yeniden başlatıldığında açık kalan kart
       // sahne şampiyonu göstermeden önce görünürdü.
@@ -76,11 +103,28 @@ export function useInvestorCardAutoOpen(): [boolean, (open: boolean) => void] {
       return;
     }
     const { awardsMs } = revealTimeline(startupCount);
-    const sinceStart = updatedAt ? Math.max(0, Date.now() - Date.parse(updatedAt)) : 0;
-    // Saat farkına karşı alt/üst sınır: en az 1,5 sn, en fazla tam süre + tampon
-    const delay = Math.min(awardsMs + OPEN_BUFFER_MS, Math.max(OPEN_BUFFER_MS, awardsMs + OPEN_BUFFER_MS - sinceStart));
-    const t = setTimeout(() => setOpen(true), delay);
-    return () => clearTimeout(t);
+    const full = awardsMs + OPEN_BUFFER_MS + Math.random() * OPEN_JITTER_MS;
+    let alive = true;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const schedule = (ms: number) => {
+      if (alive) t = setTimeout(() => setOpen(true), ms);
+    };
+
+    if (seenBefore !== undefined || !updatedAt) {
+      // Mod değişimini canlı gördü (yoklama sahneden ≤3 sn sonra) → yerel saatle tam süre bekle.
+      // Telefon saatine hiç güvenilmez: ileri saatli telefon şampiyonu erken gösteremez.
+      schedule(full);
+    } else {
+      // Açıklama sırasında açılan sayfa: geçen süre sunucu saatiyle (saat farkı düzeltilerek)
+      void measureClockOffset().then((offset) => {
+        const sinceStart = Math.max(0, Date.now() - offset - Date.parse(updatedAt));
+        schedule(Math.min(full, Math.max(OPEN_BUFFER_MS, full - sinceStart)));
+      });
+    }
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
     // Yalnızca moda girişte planlanır (updated_at sonradan duyuru vb. ile değişebilir)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);

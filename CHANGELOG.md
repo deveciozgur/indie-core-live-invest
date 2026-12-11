@@ -5,6 +5,9 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2026-12-11
 
+- fix: a phone whose first startups request failed (weak Wi-Fi) retries on the next config poll instead of staying on "Bir sonraki sunum hazırlanıyor…".
+- fix: the stage awards panel retries `get_awards` with backoff (1→8 s) instead of never appearing after one failed request.
+- fix: the investor card no longer trusts the phone clock. Phones that saw the switch to the reveal wait the full timeline locally; phones opened during the reveal correct for clock skew with the server `Date` header. Opening is spread over 0–1.5 s so hundreds of phones don't fetch at once.
 - fix: deploy-skew recovery. Vercel Hobby has no Skew Protection, so a phone (or admin) still running the previous build got `UnrecognizedActionError` on every action after a deploy. `reloadIfStaleDeploy()` now reloads the page once (at most once per 60 s per tab) in `useInvest`, `useInvestorSession` and `runAction`.
 - fix: an invest that fails with an unknown/network error no longer says "tutar bakiyenize iade edildi" (it may have gone through); the phone says the status is being checked and refetches the real balance at once.
 - feat: join-only rate limit via Vercel Firewall. `joinEvent` checks `@vercel/firewall` `checkRateLimit("join")` (per client IP) and returns `JOIN_RATE_LIMITED` ("Şu anda yoğun katılım isteği alıyoruz…") when the limit is hit. Investments are not checked. Fail-open when the rule is missing, in development, on timeout or on error. The rule is configured in Vercel → Firewall.
