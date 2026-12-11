@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "stress": "tsx scripts/stress-test.ts"
+    "stress": "tsx scripts/stress-test.ts",
+    "backup": "tsx scripts/backup.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

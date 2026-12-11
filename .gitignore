@@ -47,6 +47,7 @@ next-env.d.ts
 # Database dumps (README → Backups)
 *.dump
 backup-*
+/backups/
 
 # Yerel güvenlik denetimi raporu (repo herkese açık — commit edilmez)
 PROJECT_HEALTH_AUDIT.md
