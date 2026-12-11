@@ -11,7 +11,7 @@ Applied **in order**, by hand, to the single production Supabase project (`onerb
 | `005_awards_tiebreak.sql` | Full tie-break in `get_awards` | yes | **No** if a later file redefines `get_awards` |
 | `006_registration_guard.sql` | Registration switch + auto-close, join alert, `get_join_rate()` | yes (2026-12-08) | Yes (idempotent) |
 | `007_ops_hardening.sql` | `list_version`, admin session revocation, reset lock order, funded-startup delete guard | yes (2026-12-11) | Yes (idempotent) |
-| `008_telemetry_and_indexes.sql` | `get_active_investors()` count-only RPC, drop two unused indexes | see `CLAUDE.md` | Yes (idempotent) |
+| `008_telemetry_and_indexes.sql` | `get_active_investors()` count-only RPC, drop two unused indexes | yes (2026-12-11) | Yes (idempotent) |
 
 ## Rules
 
