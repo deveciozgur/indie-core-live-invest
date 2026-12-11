@@ -16,6 +16,7 @@ export type ActionErrorCode =
   | "CONFIRMATION_MISMATCH"
   | "NOT_FOUND"
   | "JOIN_RATE_LIMITED"
+  | "REVEAL_IN_PROGRESS"
   | "UNKNOWN";
 
 export type ActionResult<T = null> =
@@ -44,6 +45,7 @@ export const ERROR_MESSAGES: Record<ActionErrorCode, string> = {
   CONFIRMATION_MISMATCH: "Onay metni eşleşmedi.",
   NOT_FOUND: "Kayıt bulunamadı.",
   JOIN_RATE_LIMITED: "Şu anda yoğun katılım isteği alıyoruz. Lütfen bir dakika sonra tekrar deneyin.",
+  REVEAL_IN_PROGRESS: "Sonuçlar açıklanırken yatırımlar geçersiz kılınamaz (sahnedeki sıralama değişirdi). Yatırımcıyı yalnızca engelleyebilirsiniz.",
   UNKNOWN: "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
 };
 

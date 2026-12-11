@@ -28,6 +28,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatIC, formatShort } from "@/lib/format";
+import { reloadIfStaleDeploy } from "@/lib/deploy-skew";
 import { runAction } from "@/lib/run-action";
 import { cn } from "@/lib/utils";
 import { listInvestors, renameInvestor, setInvestorBanned } from "@/server/actions/admin-investors";
@@ -69,9 +70,16 @@ export function InvestorModeration() {
   const reqId = useRef(0);
   const load = useCallback(async () => {
     const id = ++reqId.current;
-    const pages = await Promise.all(
-      Array.from({ length: pageSize }, (_, p) => listInvestors({ query: debounced, filter, offset: p * 50 })),
-    );
+    let pages: Awaited<ReturnType<typeof listInvestors>>[];
+    try {
+      pages = await Promise.all(
+        Array.from({ length: pageSize }, (_, p) => listInvestors({ query: debounced, filter, offset: p * 50 })),
+      );
+    } catch (e) {
+      // Ağ kopması / yeni deploy: sayfa yenilenir ya da bir sonraki yoklamada tekrar denenir
+      if (!reloadIfStaleDeploy(e) && id === reqId.current) setLoading(false);
+      return;
+    }
     if (id !== reqId.current) return;
     setLoading(false);
     const first = pages[0];

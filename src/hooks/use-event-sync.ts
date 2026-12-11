@@ -77,9 +77,15 @@ export function useEventSync(
       store().setStatus("live");
     };
 
+    // Yarışan istekler (yoklama + tazeleme): eski yanıt yenisinin üstüne yazmasın
+    // (aksi halde sahnedeki fon sayacı bir an geriye sayabiliyordu)
+    let startupsSeq = 0;
+    let startupsApplied = 0;
     const loadStartups = async () => {
+      const seq = ++startupsSeq;
       const { data, error } = await sb.from("startups").select("*").order("pitch_order");
-      if (disposed) return;
+      if (disposed || seq < startupsApplied) return;
+      startupsApplied = seq;
       if (error) {
         startupsStale = true;
         return store().setError(error.message);

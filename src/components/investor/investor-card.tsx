@@ -116,6 +116,7 @@ export function useInvestorCardAutoOpen(): [boolean, (open: boolean) => void] {
       schedule(full);
     } else {
       // Açıklama sırasında açılan sayfa: geçen süre sunucu saatiyle (saat farkı düzeltilerek)
+      // measureClockOffset hata fırlatmaz (ölçemezse 0 döner)
       void measureClockOffset().then((offset) => {
         const sinceStart = Math.max(0, Date.now() - offset - Date.parse(updatedAt));
         schedule(Math.min(full, Math.max(OPEN_BUFFER_MS, full - sinceStart)));

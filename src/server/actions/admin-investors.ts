@@ -76,6 +76,12 @@ export async function setInvestorBanned(
   return runAdmin(async () => {
     const id = uuidSchema.parse(investorId);
     if (typeof banned !== "boolean" || typeof voidInvestments !== "boolean") throw new ActionError("VALIDATION_FAILED");
+    // Açıklama sırasında geçersiz kılma toplamları değiştirir: sahne sıralamayı sabitlemiş,
+    // telefonlar ise taze toplamla şampiyon hesaplar → ikisi ayrışırdı. Engelleme serbest.
+    if (banned && voidInvestments) {
+      const cfg = unwrap(await getServiceClient().from("event_config").select("stage_mode").eq("id", 1).single());
+      if (cfg.stage_mode === "LEADERBOARD_REVEAL") throw new ActionError("REVEAL_IN_PROGRESS");
+    }
 
     const rows = unwrap(
       await getServiceClient().rpc("admin_set_investor_banned", {

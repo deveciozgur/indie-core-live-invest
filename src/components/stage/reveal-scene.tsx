@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Crown, Fish, Gift, HeartHandshake, Zap } from "lucide-react";
@@ -57,15 +57,32 @@ function fire(rank: PodiumRank) {
 export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
   const startups = useEventStore((s) => s.startups);
 
-  // Açıklama başladığı andaki sıralama sabitlenir (yatırımlar zaten kapalı)
-  const [ranked] = useState<Startup[]>(() =>
-    rankStartups(startups),
-  );
+  // Açıklama başladığı andaki sıralama sabitlenir (yatırımlar zaten kapalı). Store'daki liste
+  // en fazla ~1 sn eski olabilir (admin PITCHING'den doğrudan açıklamaya geçerse son saniye
+  // yatırımları eksik kalırdı) → ilk adım açılmadan (ROW_START) önce toplamlar taze çekilir.
+  const [ranked, setRanked] = useState<Startup[]>(() => rankStartups(startups));
   const rest = ranked.slice(3); // 4. ve sonrası (sıra: 4,5,6…)
   const max = Math.max(1, ranked[0]?.total_raised ?? 1);
 
   // step: kaç adım açıldı. 0..rest.length → liste; sonra kürsü 3,2,1; sonra ödüller
   const [step, setStep] = useState(0);
+  const stepRef = useRef(0);
+  useEffect(() => {
+    stepRef.current = step;
+  }, [step]);
+  useEffect(() => {
+    let alive = true;
+    void getBrowserClient()
+      .from("startups")
+      .select("*")
+      .then(({ data, error }) => {
+        // Yalnızca hiçbir satır açılmadıysa değiştir (açılmış sırayı ekranda değiştirme)
+        if (alive && !error && data?.length && stepRef.current === 0) setRanked(rankStartups(data));
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const podiumStart = rest.length;
   const podiumCount = Math.min(3, ranked.length);
   const awardsStep = podiumStart + podiumCount + 1;

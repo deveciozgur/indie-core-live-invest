@@ -183,9 +183,3 @@ export function playThump() {
   osc.start(t);
   osc.stop(t + 0.35);
 }
-
-/** @deprecated Geriye dönük uyum — playInvest / playMajor kullanın. */
-export function playCoin(big = false) {
-  if (big) playMajor();
-  else playInvest();
-}
