@@ -1,0 +1,30 @@
+name: Uptime
+
+# Canlı siteyi ve veritabanını düzenli kontrol eder (/api/health).
+#  - Başarısız olursa GitHub depo sahibine e-posta gönderir (basit uptime alarmı).
+#  - Her çalışma veritabanına küçük bir okuma yapar → Supabase Free projesi
+#    "1 hafta hareketsiz" kuralıyla duraklatılmaz.
+# Not: GitHub, 60 gün commit almayan depolarda zamanlanmış işleri kapatır; o durumda
+# Actions sekmesinden yeniden etkinleştirin.
+on:
+  schedule:
+    - cron: "17 */6 * * *" # 6 saatte bir
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check /api/health
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o body.json -w '%{http_code}' --max-time 20 https://invest.gamedev.ist/api/health) || code=000
+            echo "attempt $i: HTTP $code $(cat body.json 2>/dev/null)"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "::error::invest.gamedev.ist/api/health yanıt vermiyor (HTTP $code)"
+          exit 1
