@@ -2,6 +2,7 @@
 
 import { toast } from "sonner";
 import { errorMessage, type ActionResult } from "@/lib/action-result";
+import { reloadIfStaleDeploy } from "@/lib/deploy-skew";
 
 /**
  * Bir Server Action'ı çağırır; hata olursa Türkçe toast gösterir.
@@ -14,7 +15,9 @@ export async function runAction<T>(
   let result: ActionResult<T>;
   try {
     result = await action();
-  } catch {
+  } catch (e) {
+    // Yeni deploy sonrası eski kod → sayfa yenilenir
+    if (reloadIfStaleDeploy(e)) return undefined;
     // Ağ kopması vb. — Server Action yanıtı hiç gelmedi
     toast.error("Sunucuya ulaşılamadı. Lütfen internet bağlantınızı kontrol edin.");
     return undefined;

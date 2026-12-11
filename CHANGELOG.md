@@ -5,6 +5,8 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2026-12-11
 
+- fix: deploy-skew recovery. Vercel Hobby has no Skew Protection, so a phone (or admin) still running the previous build got `UnrecognizedActionError` on every action after a deploy. `reloadIfStaleDeploy()` now reloads the page once (at most once per 60 s per tab) in `useInvest`, `useInvestorSession` and `runAction`.
+- fix: an invest that fails with an unknown/network error no longer says "tutar bakiyenize iade edildi" (it may have gone through); the phone says the status is being checked and refetches the real balance at once.
 - feat: join-only rate limit via Vercel Firewall. `joinEvent` checks `@vercel/firewall` `checkRateLimit("join")` (per client IP) and returns `JOIN_RATE_LIMITED` ("Şu anda yoğun katılım isteği alıyoruz…") when the limit is hit. Investments are not checked. Fail-open when the rule is missing, in development, on timeout or on error. The rule is configured in Vercel → Firewall.
 - docs: event-day rules in `CLAUDE.md` (deploy freeze, close registration after seating, watch the join-rate cell).
 - fix: error boundaries. `src/app/error.tsx` shows a "Yeniden dene" card on phones and admin instead of a blank page; `src/app/stage/error.tsx` shows a dark "Yeniden bağlanıyor…" screen on the LED stage and retries by itself every 3 s; `src/app/global-error.tsx` covers a crash in the root layout (inline styles, since global CSS is not loaded there).

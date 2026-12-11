@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import { reloadIfStaleDeploy } from "@/lib/deploy-skew";
 import { getDeviceToken } from "@/lib/device-token";
 import { getInvestorSession, joinEvent, type InvestorSession } from "@/server/actions/investor";
 import { useEventStore } from "@/stores/event-store";
@@ -26,7 +27,9 @@ export function useInvestorSession() {
     let res: ActionResult<InvestorSession | null>;
     try {
       res = await getInvestorSession(token);
-    } catch {
+    } catch (e) {
+      // Yeni deploy sonrası eski kod → yenile (kilit açılışı / odakta yakalanır, yatırımdan önce)
+      if (reloadIfStaleDeploy(e)) return;
       res = { ok: false, error: "UNKNOWN" };
     }
     const store = useInvestorStore.getState();
@@ -80,7 +83,8 @@ export function useInvestorSession() {
       const res = await joinEvent(token, nickname);
       if (res.ok) useInvestorStore.getState().applySession(res.data);
       return res;
-    } catch {
+    } catch (e) {
+      reloadIfStaleDeploy(e);
       return { ok: false as const, error: "UNKNOWN" as const };
     }
   }, []);
