@@ -5,6 +5,10 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2026-12-11
 
+- feat: `GET /api/health` (database read, 200/503) and an **Uptime** GitHub Action every 6 h — emails the owner on failure and keeps the Free Supabase project from pausing; `/api/` disallowed in robots.
+- feat: `npm run backup` — read-only JSON export of all tables to gitignored `backups/` (first backup taken).
+- docs: `docs/event-runbook.md` (event-day checklist and incident table). Rehearsed Vercel Instant Rollback and promote-back on production (identical app code, no downtime).
+- chore: Dependabot also ignores major GitHub Actions updates.
 - chore(deps): merged Dependabot updates — `next` 16.5.1, `radix-ui` 1.8.4, `lucide-react` 1.89.0, `eslint-config-next` 16.5.1; CI actions `checkout` and `setup-node` v7.
 - chore: ignore the local `PROJECT_HEALTH_AUDIT.md` (security roadmap; the repo is public).
 - feat: health-audit P2 items.

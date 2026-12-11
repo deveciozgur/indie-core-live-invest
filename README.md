@@ -117,6 +117,8 @@ Moving the mouse on the stage screen shows the fullscreen and sound buttons at t
 
 The database is on the Supabase **Free** plan: there is no point-in-time recovery and no downloadable daily backup. Before and after each event:
 
+0. **Data backup without the database password** — `npm run backup` exports every table as JSON to `backups/<timestamp>/` (read-only, uses the service key from `.env.local`; the folder is gitignored).
+
 1. **Before doors open** — take a full dump (the connection string is in Supabase → Project Settings → Database → Connection string, "Session pooler"; it contains the database password, so never commit or paste it anywhere):
 
    ```sh
@@ -127,3 +129,8 @@ The database is on the Supabase **Free** plan: there is no point-in-time recover
 2. **After the reveal** — download the CSV report (Admin → Sistem → Etkinlik raporu). It is the human-readable record of the ranking and every investment.
 
 Keep dumps out of the repository (they contain nicknames and device fingerprints).
+
+## Monitoring and event-day runbook
+
+- `GET /api/health` returns `{"ok":true}` when the app can read the database (503 otherwise). The **Uptime** GitHub Action (`.github/workflows/uptime.yml`) calls it every 6 hours: a failure emails the repository owner, and each run keeps the Free-plan Supabase project from being paused for inactivity.
+- Step-by-step checklist for the show (in Turkish), including rollback: [`docs/event-runbook.md`](docs/event-runbook.md). Vercel Instant Rollback was rehearsed on 2026-12-11 (took effect in seconds; promote back ~20 s).
