@@ -111,3 +111,19 @@ Moving the mouse on the stage screen shows the fullscreen and sound buttons at t
 - **CSV report**: Community Choice ranking, funding per startup and every investment in one Excel-compatible file (UTF-8 BOM, `;` separator, Istanbul time).
 - **Telemetry strip**: Realtime state, transactions per minute, active investors (distinct investors in the last 5 minutes; phones send no heartbeat, so connected devices are not counted) and new sign-ups per minute, highlighted with a warning when they reach the alert threshold.
 - **Registration control**: new sign-ups can be closed or reopened at any time and close automatically when voting is locked; investors who already joined are never affected. The join alert threshold (default 60/min) is stored in the database. Banning an investor voids their investments by default (can be unticked). New sign-ups are also rate-limited per IP through a Vercel Firewall rule (`@vercel/firewall`, ID `join`); investments are never affected by it.
+- **Admin sessions**: Admin → Sistem → "Diğer oturumları kapat" invalidates every other admin session. Admin logins are rate-limited per IP through a second Vercel Firewall rule (ID `admin-login`) on top of the per-instance throttle.
+
+## Backups and data export
+
+The database is on the Supabase **Free** plan: there is no point-in-time recovery and no downloadable daily backup. Before and after each event:
+
+1. **Before doors open** — take a full dump (the connection string is in Supabase → Project Settings → Database → Connection string, "Session pooler"; it contains the database password, so never commit or paste it anywhere):
+
+   ```sh
+   pg_dump "$SUPABASE_DB_URL" --format=custom --no-owner --file=backup-$(date +%Y%m%d-%H%M).dump
+   ```
+
+   Restore into a fresh project with `pg_restore --no-owner --dbname "$TARGET_DB_URL" backup-….dump`.
+2. **After the reveal** — download the CSV report (Admin → Sistem → Etkinlik raporu). It is the human-readable record of the ranking and every investment.
+
+Keep dumps out of the repository (they contain nicknames and device fingerprints).

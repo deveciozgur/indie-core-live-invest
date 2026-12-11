@@ -1,0 +1,28 @@
+# Haftalık bağımlılık güncellemeleri — yalnızca PR açar; CI (ci.yml) her PR'ı doğrular.
+# Büyük sürümler (TypeScript 7, Vitest 5, ESLint 10, framer-motion 15 …) bilinçli olarak
+# hariç: kırıcı değişiklikleri elle, planlı olarak yükseltin. Etkinlik haftasında PR'ları
+# birleştirmeyin (main'e push = canlıya deploy).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci

@@ -1,0 +1,22 @@
+# Migrations
+
+Applied **in order**, by hand, to the single production Supabase project (`onerbrksmucgiywyxcna`) via the SQL Editor or the Supabase MCP `apply_migration`. There is no migration runner and no staging database.
+
+| File | What it does | Applied | Safe to re-run? |
+|---|---|---|---|
+| `001_init.sql` | Tables, RLS, grants, core RPCs (`execute_investment`, `reset_event_data`, …), `data_version` trigger | yes | **No** — redefines functions that later files replaced |
+| `002_realtime_config_only.sql` | Realtime publishes only `event_config` | yes | Yes (but recreates an index 008 drops) |
+| `003_investor_moderation.sql` | Ban / rename / void, `masked_nickname()` | yes | **No** — reverts `execute_investment`, `register_or_get_investor`, `get_awards` |
+| `004_stage_ticker.sql` | `event_config.ticker_message` | yes | Yes |
+| `005_awards_tiebreak.sql` | Full tie-break in `get_awards` | yes | **No** if a later file redefines `get_awards` |
+| `006_registration_guard.sql` | Registration switch + auto-close, join alert, `get_join_rate()` | yes (2026-12-08) | Yes (idempotent) |
+| `007_ops_hardening.sql` | `list_version`, admin session revocation, reset lock order, funded-startup delete guard | yes (2026-12-11) | Yes (idempotent) |
+| `008_telemetry_and_indexes.sql` | `get_active_investors()` count-only RPC, drop two unused indexes | see `CLAUDE.md` | Yes (idempotent) |
+
+## Rules
+
+- **Never re-run 001–005** on the live database: they `create or replace` functions with their original bodies and would silently undo later fixes. To change one of those functions, add a new numbered file that redefines it.
+- New files are numbered (`009_…sql`), idempotent (`if not exists`, `create or replace`, `drop … if exists`), and end with a commented **rollback** block.
+- Apply a migration **before** deploying code that depends on it. Prefer additive changes that the previous code also tolerates.
+- After applying, update `src/types/database.ts` by hand and the "Applied" column above.
+- Ask before applying anything to the live database (`CLAUDE.md`).
