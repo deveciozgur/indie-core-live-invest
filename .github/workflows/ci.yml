@@ -29,6 +29,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # LayoutProps / PageProps gibi global tipler .next/types altında üretilir (derleme öncesi yok)
+      - run: npx next typegen
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
