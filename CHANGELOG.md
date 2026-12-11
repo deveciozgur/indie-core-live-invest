@@ -5,6 +5,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2026-12-11
 
+- chore(deps): merged Dependabot updates — `next` 16.5.1, `radix-ui` 1.8.4, `lucide-react` 1.89.0, `eslint-config-next` 16.5.1; CI actions `checkout` and `setup-node` v7.
 - chore: ignore the local `PROJECT_HEALTH_AUDIT.md` (security roadmap; the repo is public).
 - feat: health-audit P2 items.
   - Security: base Content-Security-Policy on every path (`connect-src` limited to the site and the Supabase project, `object-src 'none'`, `base-uri`/`form-action 'self'`); admin login also checks a Vercel Firewall limit (`admin-login`) — dormant until a rule exists (Hobby allows one rate-limit rule, already used by `join`).
