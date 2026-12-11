@@ -6,7 +6,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 ## 2026-12-11
 
 - feat: health-audit P2 items.
-  - Security: base Content-Security-Policy on every path (`connect-src` limited to the site and the Supabase project, `object-src 'none'`, `base-uri`/`form-action 'self'`); admin login also checks a shared Vercel Firewall limit (`admin-login`) on top of the per-instance throttle.
+  - Security: base Content-Security-Policy on every path (`connect-src` limited to the site and the Supabase project, `object-src 'none'`, `base-uri`/`form-action 'self'`); admin login also checks a Vercel Firewall limit (`admin-login`) — dormant until a rule exists (Hobby allows one rate-limit rule, already used by `join`).
   - Reliability: display screens ignore out-of-order startup responses (fund counters no longer tick backwards); the reveal re-fetches totals before the first row opens (no missed last-second votes when jumping straight from PITCHING); the investor list catches failed loads; voiding investments is refused during the reveal (`REVEAL_IN_PROGRESS`), banning still works.
   - Database: migration `008_telemetry_and_indexes` — count-only `get_active_investors()` (the admin telemetry no longer downloads up to 1000 rows every 5 s and was silently capped) and two unused indexes dropped.
   - Process: Dependabot (weekly minor/patch, majors ignored), `supabase/migrations/README.md` (status + "never re-run 001–005"), README backup/export procedure, `*.dump` gitignored; removed the dead `playCoin`.
