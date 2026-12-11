@@ -60,5 +60,12 @@ describe("isJoinRateLimited", () => {
       const { isJoinRateLimited } = await load();
       expect(await isJoinRateLimited()).toBe(false);
     });
+
+    it("admin girişi ayrı kimlikle (admin-login) kontrol edilir", async () => {
+      checkRateLimit.mockResolvedValue({ rateLimited: true });
+      const { isAdminLoginRateLimited } = await load();
+      expect(await isAdminLoginRateLimited()).toBe(true);
+      expect(checkRateLimit.mock.calls.at(-1)?.[0]).toBe("admin-login");
+    });
   });
 });

@@ -18,20 +18,29 @@ import { headers } from "next/headers";
  * yanlışlıkla dışarıda bırakmamalı.
  */
 export const JOIN_RATE_LIMIT_ID = "join";
+/**
+ * Admin girişi (loginAdmin) için aynı desen: süreç belleğindeki deneme freni her serverless
+ * örneğinde ayrı sayar; bu kural tüm örnekler için ortak sayaçtır. Panelde düşük tutulur
+ * (ör. IP başına 10 / 60 sn). Yalnızca loginAdmin çağırır — diğer admin aksiyonları etkilenmez.
+ */
+export const ADMIN_LOGIN_RATE_LIMIT_ID = "admin-login";
 const CHECK_TIMEOUT_MS = 1500;
 
-export async function isJoinRateLimited(): Promise<boolean> {
+async function isRateLimited(id: string): Promise<boolean> {
   // Yerelde (next dev) paket kontrolü zaten atlar; uyarı basmasın diye burada kısa devre
   if (process.env.NODE_ENV !== "production") return false;
   try {
-    const { rateLimited, error } = await checkRateLimit(JOIN_RATE_LIMIT_ID, {
+    const { rateLimited, error } = await checkRateLimit(id, {
       headers: await headers(),
       timeout: CHECK_TIMEOUT_MS,
     });
     if (error === "not-found") return false;
     return rateLimited;
   } catch (e) {
-    console.error("[join-rate-limit] kontrol başarısız, katılıma izin verildi:", e);
+    console.error(`[rate-limit:${id}] kontrol başarısız, isteğe izin verildi:`, e);
     return false;
   }
 }
+
+export const isJoinRateLimited = () => isRateLimited(JOIN_RATE_LIMIT_ID);
+export const isAdminLoginRateLimited = () => isRateLimited(ADMIN_LOGIN_RATE_LIMIT_ID);

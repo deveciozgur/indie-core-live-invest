@@ -10,6 +10,7 @@ import {
   recordFailedLogin,
 } from "@/server/auth/admin-session";
 import { revokeSessionsBefore } from "@/server/auth/admin-epoch";
+import { isAdminLoginRateLimited } from "@/server/join-rate-limit";
 import { ActionError, run, runAdmin } from "./_runner";
 
 const FAILED_LOGIN_DELAY_MS = 600;
@@ -20,7 +21,8 @@ const FAILED_LOGIN_DELAY_MS = 600;
  */
 export async function loginAdmin(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   return run(async () => {
-    if (await isLoginLocked()) throw new ActionError("LOGIN_LOCKED");
+    // Ortak (tüm sunucu örnekleri) Vercel Firewall sayacı + örnek başına bellek freni
+    if ((await isAdminLoginRateLimited()) || (await isLoginLocked())) throw new ActionError("LOGIN_LOCKED");
 
     const secret = formData.get("secret");
     if (typeof secret !== "string" || secret.length === 0 || secret.length > 512 || !isValidAdminSecret(secret)) {
