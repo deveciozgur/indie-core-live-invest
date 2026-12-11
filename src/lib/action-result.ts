@@ -35,6 +35,7 @@ export const ERROR_MESSAGES: Record<ActionErrorCode, string> = {
   INVESTOR_BANNED: "Hesabınız etkinlik yönetimi tarafından askıya alındı.",
   INVALID_NICKNAME: "Geçersiz takma ad.",
   REGISTRATION_CLOSED: "Yeni katılım şu anda kapalıdır. Etkinlik ekibiyle iletişime geçebilirsiniz.",
+  STARTUP_HAS_INVESTMENTS: "Yatırım almış bir girişim silinemez. Silmek için önce etkinlik verilerini sıfırlayın.",
   UNAUTHORIZED: "Bu işlem için yönetici girişi gerekli.",
   LOGIN_LOCKED: "Çok fazla hatalı deneme yapıldı. Lütfen 10 dakika sonra tekrar deneyin.",
   INVALID_CREDENTIALS: "Yönetici anahtarı hatalı.",

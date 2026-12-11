@@ -18,6 +18,10 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7" }),
 }));
 
+/* Oturum iptal eşiği (event_config) — veritabanı yerine değişken */
+let validAfterMs: number | null = null;
+vi.mock("./admin-epoch", () => ({ readSessionsValidAfter: async () => validAfterMs }));
+
 const SECRET = "test-secret-key-0123456789abcdef";
 const COOKIE = "ic_admin"; // test ortamı production değil
 
@@ -29,6 +33,7 @@ async function load() {
 beforeEach(() => {
   jar.clear();
   setCalls.length = 0;
+  validAfterMs = null;
   vi.stubEnv("ADMIN_SECRET_KEY", SECRET);
 });
 
@@ -123,5 +128,27 @@ describe("giriş denemesi freni", () => {
     expect(await m.isLoginLocked()).toBe(true);
     await m.clearFailedLogins();
     expect(await m.isLoginLocked()).toBe(false);
+  });
+});
+
+describe("oturum iptali (admin_sessions_valid_after)", () => {
+  it("eşikten önce açılmış oturumu reddeder, sonra açılanı kabul eder", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-11T10:00:00Z"));
+    await (await load()).createAdminSession();
+    expect(await (await load()).verifyAdminSession()).toBe(true);
+
+    validAfterMs = Date.parse("2026-12-11T10:05:00Z");
+    vi.setSystemTime(new Date("2026-12-11T10:06:00Z"));
+    expect(await (await load()).verifyAdminSession()).toBe(false);
+
+    await (await load()).createAdminSession(); // yeni giriş (iat eşikten sonra)
+    expect(await (await load()).verifyAdminSession()).toBe(true);
+  });
+
+  it("eşik okunamazsa (null) kontrolü atlar", async () => {
+    await (await load()).createAdminSession();
+    validAfterMs = null;
+    expect(await (await load()).verifyAdminSession()).toBe(true);
   });
 });

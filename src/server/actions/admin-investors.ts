@@ -11,7 +11,7 @@ import { ActionError, runAdmin, unwrap } from "./_runner";
  * Yatırımcı moderasyonu (yalnızca admin). investors tablosu herkese kapalıdır;
  * bu aksiyonlar service_role ile okur/yazar ve parmak izini ASLA döndürmez.
  * Her moderasyon RPC'si data_version'ı artırır → sahne akışı ve lobi eski adı
- * hemen bırakır.
+ * hemen bırakır. list_version artmaz (007) → telefonlar bu yüzden yeniden istek atmaz.
  */
 
 const PAGE_SIZE = 50;

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { uuid } from "@/lib/uuid";
-import { useEventStore } from "@/stores/event-store";
+import { phoneDataVersion, useEventStore } from "@/stores/event-store";
 import type { EventConfig } from "@/types/database";
 
 /**
@@ -13,7 +13,7 @@ import type { EventConfig } from "@/types/database";
  *
  *  "mobile"  → Realtime YOK. Tek satırlık event_config birincil anahtarla
  *              ~2,5 sn'de bir okunur (rastgele kaydırmalı, 500 telefon aynı anda vurmasın).
- *              Girişim listesi yalnızca data_version değişince çekilir.
+ *              Girişim listesi yalnızca list_version (liste/sıfırlama) değişince çekilir.
  *  "display" → (sahne, admin — 2–3 istemci) Realtime yalnızca event_config için:
  *              mod değişikliği anında gelir. Realtime koparsa yoklama devam eder.
  *              Fon toplamları için startups `startupsPollMs` aralıkla toplu okunur:
@@ -90,8 +90,9 @@ export function useEventSync(
     };
 
     const applyConfig = (cfg: EventConfig) => {
-      const versionChanged = lastVersion !== null && cfg.data_version !== lastVersion;
-      lastVersion = cfg.data_version;
+      const v = phoneDataVersion(cfg);
+      const versionChanged = lastVersion !== null && v !== lastVersion;
+      lastVersion = v;
       store().setConfig(cfg, { fromServer: true });
       // Mobil startups'ı yoklamaz → sürüm değişince (liste düzenlendi / sıfırlandı) çek
       if ((versionChanged || startupsStale) && mode === "mobile") void loadStartups();

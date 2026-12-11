@@ -4,13 +4,13 @@ import { useCallback, useEffect, useRef } from "react";
 import { reloadIfStaleDeploy } from "@/lib/deploy-skew";
 import { getDeviceToken } from "@/lib/device-token";
 import { getInvestorSession, joinEvent, type InvestorSession } from "@/server/actions/investor";
-import { useEventStore } from "@/stores/event-store";
+import { phoneDataVersion, useEventStore } from "@/stores/event-store";
 import { useInvestorStore } from "@/stores/investor-store";
 import type { ActionResult } from "@/lib/action-result";
 
 /**
  * Yatırımcı oturumunu yükler ve şu durumlarda tazeler:
- *  - event_config.data_version değişince (admin sıfırlaması bakiyeleri değiştirir)
+ *  - event_config.list_version değişince (admin sıfırlaması bakiyeleri değiştirir)
  *  - sekme tekrar görünür olunca, sayfa önbellekten dönünce (pageshow), odak alınca,
  *    ağ geri gelince — telefon kilidi açıldığında beklemeden güncel bakiye
  *
@@ -45,8 +45,10 @@ export function useInvestorSession() {
     void refresh();
   }, [refresh]);
 
-  // data_version değişince (sıfırlama / liste değişikliği) jitter ile tazele
-  const version = useEventStore((s) => s.config?.data_version);
+  // list_version değişince (sıfırlama / liste değişikliği) jitter ile tazele.
+  // Moderasyon (engelleme / ad değiştirme) bunu artırmaz: engellenen telefon bunu bir sonraki
+  // yatırım denemesinde (INVESTOR_BANNED → refresh) veya uygulamaya dönüşte öğrenir.
+  const version = useEventStore((s) => (s.config ? phoneDataVersion(s.config) : undefined));
   const seenVersion = useRef<number | undefined>(undefined);
   useEffect(() => {
     if (version === undefined) return;

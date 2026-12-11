@@ -3,6 +3,7 @@ import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
+import { readSessionsValidAfter } from "./admin-epoch";
 
 /**
  * Admin oturumu — imzalı, süresi dolan, httpOnly cookie.
@@ -12,7 +13,9 @@ import { cache } from "react";
  *
  * - sessionKey, ADMIN_SECRET_KEY'den türetilir (giriş anahtarının kendisi imza
  *   anahtarı olarak kullanılmaz). ADMIN_SECRET_KEY değişirse tüm oturumlar düşer.
- * - Sunucu tarafında durum tutulmaz (serverless uyumlu); süre `exp` ile sınırlıdır.
+ * - Sunucu tarafında oturum listesi tutulmaz (serverless uyumlu); süre `exp` ile sınırlıdır.
+ * - İptal: event_config.admin_sessions_valid_after'dan önce açılmış (`iat`) oturumlar geçersizdir
+ *   ("diğer tüm oturumları kapat", migration 007). Karşılaştırma saniye çözünürlüğündedir.
  */
 
 const SESSION_TTL_SECONDS = 16 * 60 * 60; // 16 saat — prova + etkinlik aynı güne sığsın
@@ -116,7 +119,10 @@ export async function destroyAdminSession(): Promise<void> {
 export const verifyAdminSession = cache(async (): Promise<boolean> => {
   try {
     const token = (await cookies()).get(COOKIE_NAME)?.value;
-    return !!token && decode(token) !== null;
+    const payload = token ? decode(token) : null;
+    if (!payload) return false;
+    const validAfter = await readSessionsValidAfter();
+    return validAfter === null || payload.iat >= Math.floor(validAfter / 1000);
   } catch (e) {
     if (e instanceof AdminConfigError) console.error("[admin]", e.message);
     return false;

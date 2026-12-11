@@ -8,7 +8,8 @@ import { ActionError, runAdmin, unwrap } from "./_runner";
 
 /*
  * Girişim CRUD. Liste değişiklikleri startups tablosundaki tetikleyici ile
- * event_config.data_version'ı artırır → mobil istemciler listeyi yeniden çeker.
+ * event_config.data_version + list_version'ı artırır → mobil istemciler listeyi yeniden çeker.
+ * Yatırım almış girişim silinemez (STARTUP_HAS_INVESTMENTS, migration 007).
  * Admin/sahne ekranları startups tablosunu Realtime ile zaten dinler; bu yüzden
  * revalidatePath kullanılmaz (her yanıtın sayfa yeniden çizimi taşımaması için).
  */
@@ -56,9 +57,9 @@ export async function updateStartup(id: string, input: StartupInput): Promise<Ac
 }
 
 /**
- * Girişimi siler. Bu girişime yapılmış yatırımlar FK CASCADE ile silinir;
- * bilinçli olarak bakiye İADE EDİLMEZ (canlı etkinlikte silme nadirdir ve
- * iade, yatırımcı satırlarını toplu kilitlemeyi gerektirir).
+ * Girişimi siler. Yatırım almış (total_raised > 0) girişim silinemez: veritabanı
+ * STARTUP_HAS_INVESTMENTS fırlatır (migration 007) — aksi halde yatırımlar CASCADE ile
+ * silinir, bakiyeler iade edilmezdi. Önce sıfırlama yapılırsa silme serbesttir.
  * Sahnedeki girişim silinirse event_config.active_startup_id NULL olur.
  */
 export async function deleteStartup(id: string): Promise<ActionResult> {

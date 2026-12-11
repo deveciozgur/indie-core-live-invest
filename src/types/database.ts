@@ -63,6 +63,8 @@ export type Database = {
           ticker_message: string | null;
           registration_open: boolean;
           join_alert_per_min: number;
+          list_version: number;
+          admin_sessions_valid_after: string;
           updated_at: string;
         };
         Insert: {
@@ -76,6 +78,8 @@ export type Database = {
           ticker_message?: string | null;
           registration_open?: boolean;
           join_alert_per_min?: number;
+          list_version?: number;
+          admin_sessions_valid_after?: string;
           updated_at?: string;
         };
         Update: {
@@ -89,6 +93,8 @@ export type Database = {
           ticker_message?: string | null;
           registration_open?: boolean;
           join_alert_per_min?: number;
+          list_version?: number;
+          admin_sessions_valid_after?: string;
           updated_at?: string;
         };
         Relationships: [
@@ -318,6 +324,7 @@ export const RPC_ERROR_CODES = [
   "INVESTOR_BANNED",
   "INVALID_NICKNAME",
   "REGISTRATION_CLOSED",
+  "STARTUP_HAS_INVESTMENTS",
 ] as const;
 export type RpcErrorCode = (typeof RPC_ERROR_CODES)[number];
 

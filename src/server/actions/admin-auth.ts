@@ -9,7 +9,8 @@ import {
   isValidAdminSecret,
   recordFailedLogin,
 } from "@/server/auth/admin-session";
-import { ActionError, run } from "./_runner";
+import { revokeSessionsBefore } from "@/server/auth/admin-epoch";
+import { ActionError, run, runAdmin } from "./_runner";
 
 const FAILED_LOGIN_DELAY_MS = 600;
 
@@ -41,3 +42,18 @@ export async function logoutAdmin(): Promise<ActionResult> {
     return null;
   });
 }
+
+/**
+ * "Diğer tüm admin oturumlarını kapat": bu andan önce açılmış oturumlar geçersizleşir
+ * (ör. anahtar paylaşılan bir cihaz kayboldu). Bu cihaz için hemen yeni oturum açılır.
+ * Not: anahtar sızdıysa bu yetmez — ADMIN_SECRET_KEY'i Vercel'de değiştirip yeniden deploy edin.
+ */
+export async function revokeOtherAdminSessions(): Promise<ActionResult> {
+  return runAdmin(async () => {
+    const now = new Date();
+    await revokeSessionsBefore(now);
+    await createAdminSession();
+    return null;
+  });
+}
+

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Coins, FileSpreadsheet, Loader2, RotateCcw, TriangleAlert, UserPlus } from "lucide-react";
+import { Coins, FileSpreadsheet, Loader2, LogOut, RotateCcw, TriangleAlert, UserPlus } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -20,6 +20,7 @@ import { Switch } from "@/components/ui/switch";
 import { RESET_CONFIRMATION } from "@/lib/constants";
 import { formatIC } from "@/lib/format";
 import { runAction } from "@/lib/run-action";
+import { revokeOtherAdminSessions } from "@/server/actions/admin-auth";
 import { exportEventReport } from "@/server/actions/admin-report";
 import { resetEventData, setInitialBudget, setJoinAlertThreshold, setRegistrationOpen } from "@/server/actions/admin-stage";
 import { useEventStore } from "@/stores/event-store";
@@ -30,6 +31,7 @@ export function SystemPanel() {
       <RegistrationCard />
       <BudgetCard />
       <ReportCard />
+      <SessionsCard />
       <ResetCard />
     </div>
   );
@@ -195,6 +197,36 @@ function ReportCard() {
       <CardContent>
         <Button variant="outline" onClick={download} disabled={pending}>
           {pending ? <Loader2 className="animate-spin" /> : <FileSpreadsheet />} CSV olarak indir
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Diğer tüm admin oturumlarını kapatır (bu cihaz açık kalır). */
+function SessionsCard() {
+  const [pending, startTransition] = useTransition();
+  const revoke = () => {
+    if (!window.confirm("Bu cihaz dışındaki tüm admin oturumları kapatılacak. Devam edilsin mi?")) return;
+    startTransition(async () => {
+      await runAction(() => revokeOtherAdminSessions(), { success: "Diğer tüm admin oturumları kapatıldı" });
+    });
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <LogOut className="size-5 text-amber-400" /> Admin oturumları
+        </CardTitle>
+        <CardDescription>
+          Admin anahtarıyla giriş yapılmış bir cihaz kaybolduysa diğer tüm oturumları kapatın. Anahtar sızdıysa ayrıca
+          Vercel&apos;de ADMIN_SECRET_KEY&apos;i değiştirip yeniden deploy edin.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button variant="outline" onClick={revoke} disabled={pending}>
+          {pending ? <Loader2 className="animate-spin" /> : <LogOut />} Diğer oturumları kapat
         </Button>
       </CardContent>
     </Card>

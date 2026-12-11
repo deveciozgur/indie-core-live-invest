@@ -81,7 +81,17 @@ const sameConfig = (a: EventConfig, b: EventConfig) =>
   a.ticker_message === b.ticker_message &&
   a.registration_open === b.registration_open &&
   a.join_alert_per_min === b.join_alert_per_min &&
-  a.data_version === b.data_version;
+  a.data_version === b.data_version &&
+  a.list_version === b.list_version;
+
+/**
+ * Telefonların izlediği sürüm: girişim listesi / sıfırlama (migration 007 `list_version`).
+ * Moderasyon bunu artırmaz → 500 telefon her engellemede yeniden istek atmaz.
+ * 007 öncesi veritabanında kolon yoktur → data_version'a düşülür.
+ */
+export function phoneDataVersion(cfg: EventConfig): number {
+  return (cfg.list_version as number | undefined) ?? cfg.data_version;
+}
 
 export const useEventStore = create<EventState>()((set, get) => ({
   config: null,

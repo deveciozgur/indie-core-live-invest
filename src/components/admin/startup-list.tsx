@@ -146,8 +146,9 @@ export function StartupList() {
           <AlertDialogHeader>
             <AlertDialogTitle>&quot;{deleting?.name}&quot; silinsin mi?</AlertDialogTitle>
             <AlertDialogDescription>
-              Bu girişime yapılmış {deleting && deleting.total_raised > 0 ? `${formatIC(deleting.total_raised)} $IC tutarındaki ` : ""}
-              tüm yatırımlar da silinir ve yatırımcılara iade edilmez. Bu işlem geri alınamaz.
+              {deleting && deleting.total_raised > 0
+                ? `Bu girişim ${formatIC(deleting.total_raised)} $IC yatırım aldı; yatırım almış bir girişim silinemez. Silmek için önce Sistem sekmesinden etkinlik verilerini sıfırlayın.`
+                : "Girişim listeden kalıcı olarak kaldırılır. Bu işlem geri alınamaz."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
