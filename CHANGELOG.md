@@ -5,6 +5,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2026-12-11
 
+- ops: published the Vercel Firewall rule "Join rate limit (joinEvent)" (`@vercel/firewall` id `join`, 200 requests / 60 s per IP, 429). The sign-up limit is now active in production.
 - feat: migration `007_ops_hardening` (applied to the live database on 2026-12-11): `event_config.list_version` (bumped only by startup list changes and reset, phones follow it instead of `data_version` so moderation doesn't trigger a 500-phone refetch herd); `reset_event_data` locks `investors → startups` before writing (same order as investing, no deadlock with in-flight investments); a startup that has raised money can't be deleted (`STARTUP_HAS_INVESTMENTS`, the delete dialog says so); `admin_sessions_valid_after` for revoking admin sessions.
 - feat: Admin → Sistem → "Admin oturumları" card: "Diğer oturumları kapat" invalidates every other admin session.
 - chore: unit tests for the investor/event stores; GitHub Actions CI (typecheck, lint, test, build).
