@@ -47,7 +47,9 @@ npm run dev / build / lint / typecheck
 npm test                             # unit tests (Vitest, pure functions only, no database)
 npm run seed -- --investors 150      # demo startups + 150 fake investors and investments
 npm run simulate -- --rate 40        # live investment stream, ~40 per second (Ctrl+C)
-npm run stress                       # concurrency stress test (see below)
+npm run stress                       # concurrency stress test (see below); refuses if real investors exist
+npm run stress -- --force            # runs anyway and DELETES real investors (asks you to type SIFIRLA)
+npm run stress -- --force --yes      # same, without the prompt (required in non-interactive shells)
 npm run reset                        # deletes investments, refills budgets (asks you to type SIFIRLA)
 npm run reset -- --delete-investors  # also deletes investors: RUN THIS BEFORE THE EVENT
 npm run reset -- --delete-investors --yes  # same, without the prompt (required in non-interactive shells)

@@ -16,8 +16,10 @@
  *                      yatırılan = Σ yatırımlar; her girişim için  total_raised = Σ yatırımlar.
  *
  * GÜVENLİK: Yalnızca "stress:" önekli test yatırımcıları oluşturur. Veritabanında gerçek
- * yatırımcı varsa çalışmayı reddeder (--force ile geçilebilir). Bitince sahne ayarlarını geri
- * yükler ve tüm test verisini temizler (reset_event_data).
+ * yatırımcı varsa çalışmayı reddeder. --force ile geçilebilir, ama yine de onay ister:
+ * terminalde SIFIRLA yazın ya da --yes ekleyin (npm run stress -- --force --yes; etkileşimsiz
+ * ortamda --yes şarttır). Bitince sahne ayarlarını (kayıt açık/kapalı dahil) geri yükler ve
+ * tüm test verisini temizler (reset_event_data).
  */
 import { config } from "dotenv";
 import { performance } from "node:perf_hooks";
@@ -43,7 +45,29 @@ const N_INVESTORS = opt("investors", 500);
 const N_RACERS = opt("racers", 25);
 const BURST = opt("burst", 25);
 const FORCE = args.includes("--force");
+const YES = args.includes("--yes");
 const PREFIX = "stress:";
+
+/**
+ * Yıkıcı işlem onayı (seed.ts ile aynı kural): --yes verilmişse geçer; yoksa terminalde
+ * SIFIRLA yazılması istenir. Etkileşimsiz ortamda (CI, boru) --yes olmadan durur.
+ */
+async function confirmDestructive(what: string): Promise<boolean> {
+  if (YES) return true;
+  const host = new URL(url!).host;
+  if (!process.stdin.isTTY) {
+    console.error(`✖ ${host} üzerinde ${what}. Onay için --yes ekleyin.`);
+    return false;
+  }
+  const { createInterface } = await import("node:readline/promises");
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    const answer = await rl.question(`⚠ ${host} üzerinde ${what}.\n  Devam etmek için SIFIRLA yazın: `);
+    return answer.trim() === "SIFIRLA";
+  } finally {
+    rl.close();
+  }
+}
 
 let failures = 0;
 const check = (ok: boolean, msg: string) => {
@@ -95,10 +119,24 @@ async function main() {
   console.log(`\n⚡ Stres testi — ${N_INVESTORS} sıcak-satır yatırımcısı, ${N_RACERS} yarışçı × ${BURST} eşzamanlı istek\n`);
 
   // Ön kontroller
-  const { count: realCount } = await sb.from("investors").select("id", { count: "exact", head: true }).not("device_fingerprint", "like", `${PREFIX}%`);
-  if ((realCount ?? 0) > 0 && !FORCE) {
-    console.error(`✖ Veritabanında ${realCount} gerçek yatırımcı var. Test sonunda tüm veriler sıfırlanacağı için durduruldu (--force ile geç).`);
+  const { count: realCount, error: countError } = await sb
+    .from("investors")
+    .select("id", { count: "exact", head: true })
+    .not("device_fingerprint", "like", `${PREFIX}%`);
+  if (countError || realCount === null) {
+    // Sayım okunamadıysa gerçek yatırımcı olmadığını varsayma: test sonunda her şey silinir.
+    console.error(`✖ Gerçek yatırımcı sayısı okunamadı (${countError?.message ?? "sayım boş döndü"}). Veri silinmesin diye durduruldu.`);
     process.exit(1);
+  }
+  if (realCount > 0) {
+    if (!FORCE) {
+      console.error(`✖ Veritabanında ${realCount} gerçek yatırımcı var. Test sonunda tüm veriler sıfırlanacağı için durduruldu (--force ile geç).`);
+      process.exit(1);
+    }
+    if (!(await confirmDestructive(`${realCount} gerçek yatırımcı ve tüm yatırımlar silinecek`))) {
+      console.log("• Vazgeçildi, hiçbir şey silinmedi.");
+      process.exit(1);
+    }
   }
   const { data: startups } = await sb.from("startups").select("id, name").order("pitch_order");
   if (!startups || startups.length < 2) throw new Error("En az 2 girişim gerekli (npm run seed).");
@@ -108,9 +146,15 @@ async function main() {
 
   const restore = async (cfg: EventConfig) => {
     await sb.rpc("reset_event_data", { p_delete_investors: true });
+    // reset_event_data kaydı yeniden açar; önceki durumu sıfırlamadan SONRA geri yaz.
     await sb
       .from("event_config")
-      .update({ stage_mode: cfg.stage_mode, investment_scope: cfg.investment_scope, active_startup_id: cfg.active_startup_id })
+      .update({
+        stage_mode: cfg.stage_mode,
+        investment_scope: cfg.investment_scope,
+        active_startup_id: cfg.active_startup_id,
+        registration_open: cfg.registration_open,
+      })
       .eq("id", 1);
   };
 

@@ -6,6 +6,10 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 ## 2026-12-10
 
 - fix: an investor's portfolio pages through `investments` (1000 rows per request, ordered by `id`), so investors with more than 1000 investments see all of them.
+- fix: `npm run stress` stops when it cannot count real investors (a query error no longer counts as 0 and leads to deleting live data).
+- fix: `npm run stress -- --force` asks you to type `SIFIRLA` (or pass `--yes`) before deleting real investors; without a terminal and without `--yes` it stops. README commands updated.
+- fix: `npm run stress` restores `registration_open` after the test; `reset_event_data` used to leave registration open even if it had been closed.
+- chore: `shadcn` (CLI, used only at build time for `shadcn/tailwind.css`) moved to `devDependencies`; `engines.node` set to `>=22` (the `cn` package requires it); `@types/node` aligned to `^22`.
 
 ## 2026-12-08 — Fixes after review
 
