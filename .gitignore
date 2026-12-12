@@ -51,3 +51,6 @@ backup-*
 
 # Yerel güvenlik denetimi raporu (repo herkese açık — commit edilmez)
 PROJECT_HEALTH_AUDIT.md
+
+# graphify knowledge graph (generated)
+graphify-out/

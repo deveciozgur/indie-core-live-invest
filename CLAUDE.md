@@ -111,3 +111,13 @@ Next.js 16 App Router + Server Actions (React 19, strict TS) · Supabase (Postgr
 - Health/uptime: `src/app/api/health/route.ts` (one PK read, no details leaked) is polled every 6 h by `.github/workflows/uptime.yml` — it also keeps the Free Supabase project from pausing. The org is on the Free plan with 2 active projects already, so a staging project needs a paid plan. Event checklist + rollback steps: `docs/event-runbook.md`.
 - Before the event: run a reset with investors deleted (`npm run reset -- --delete-investors` or Admin → Sistem → Sıfırla).
 - **Event day:** no deploys from doors-open until the end of the show (a new build changes Server Action IDs; phones holding the old bundle fail their next action and reload once via `reloadIfStaleDeploy` — a recovery, not a licence to deploy). Close registration in Admin → Sistem once seating is done (it also closes itself on VOTING_LOCKED). Watch the "Yeni katılım / dk" telemetry cell; ban and void suspicious investors.
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+Rules:
+- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
