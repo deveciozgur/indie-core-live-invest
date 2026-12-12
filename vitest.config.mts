@@ -2,7 +2,8 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 /**
- * Birim testleri — yalnızca saf fonksiyonlar. Canlı Supabase'e DOKUNMAZ
+ * Birim testleri — saf fonksiyonlar, store'lar ve hook'lar (hook testleri dosya başında
+ * `// @vitest-environment jsdom` + @testing-library/react kullanır). Canlı Supabase'e DOKUNMAZ
  * (veritabanı uçtan uca testleri: npm run stress / simulate).
  */
 export default defineConfig({

@@ -23,7 +23,7 @@ npm run stress                        # concurrency stress test against the LIVE
 npm run backup                        # read-only JSON export of all tables to backups/ (gitignored)
 ```
 
-Verification is `npm test` + `typecheck` + `lint`, plus the `seed`/`simulate`/`stress` scripts for the database. Unit tests (Vitest, `src/**/*.test.ts`, config `vitest.config.mts`) cover pure functions only — ranking, reveal timeline, nickname filter, zod schemas, CSV escaping (`src/server/csv.ts`), admin session tokens, the Zustand stores (optimistic ledger / hold window), deploy-skew reload, join rate limit; `server-only` is aliased to a stub and `next/headers` is mocked. They never touch Supabase. GitHub Actions (`.github/workflows/ci.yml`) runs typecheck, lint, tests and build on every push/PR (placeholder Supabase env, no secrets). The DB scripts live in `scripts/`, run with `tsx`, read `.env.local` and hit the real database (fake investors use the `sim:` fingerprint prefix).
+Verification is `npm test` + `typecheck` + `lint`, plus the `seed`/`simulate`/`stress` scripts for the database. Unit tests (Vitest, `src/**/*.test.ts`, config `vitest.config.mts`) cover pure functions, the stores and the `useInvest` hook (jsdom + @testing-library/react via a per-file `// @vitest-environment jsdom` comment; server actions are mocked) — ranking, reveal timeline, nickname filter, zod schemas, CSV escaping (`src/server/csv.ts`), admin session tokens, the Zustand stores (optimistic ledger / hold window), deploy-skew reload, join rate limit; `server-only` is aliased to a stub and `next/headers` is mocked. They never touch Supabase. GitHub Actions (`.github/workflows/ci.yml`) runs typecheck, lint, tests and build on every push/PR (placeholder Supabase env, no secrets). The DB scripts live in `scripts/`, run with `tsx`, read `.env.local` and hit the real database (fake investors use the `sim:` fingerprint prefix).
 
 ## Workflow rules
 
@@ -47,6 +47,7 @@ Next.js 16 App Router + Server Actions (React 19, strict TS) · Supabase (Postgr
 **Write path — all mutations go through Server Actions → Postgres RPCs.**
 - The browser Supabase client (`src/lib/supabase/client.ts`, anon key) is **read-only**; RLS blocks all anon writes and `investors` is fully closed to anon.
 - Server Actions in `src/server/actions/` use the `service_role` client from `src/lib/supabase/admin.ts` (`server-only`). Write RPCs are granted to `service_role` only.
+- Investments are idempotent (migration 009): `useInvest` sends its optimistic entry id as `p_request_id`, which becomes `investments.id`; a repeat with the same id returns the current state without charging, so the hook retries once after a network error. The action falls back to the 3-argument call if 009 is missing (`PGRST202`).
 - Business logic that touches money lives in SQL (`execute_investment`, `reset_event_data`, `admin_set_investor_banned`, …): single transaction, `SELECT … FOR UPDATE` on the investor, lock order always `investors → startups`. Don't move balance logic into TypeScript.
 - RPCs signal rule violations with `raise exception 'CODE'`; `toRpcErrorCode` maps the message to a code from `RPC_ERROR_CODES` in `src/types/database.ts`. Adding a new error code means updating the SQL, `RPC_ERROR_CODES`, and `ERROR_MESSAGES` in `src/lib/action-result.ts`.
 
