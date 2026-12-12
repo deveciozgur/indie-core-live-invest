@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Live audience-voting app for a Demo Day: phones invest virtual "Indie Coin" in startups, an LED stage screen shows a live feed and a final reveal, and an admin "Live Director" drives the show. The UI, code comments and error messages are in **Turkish** — keep new user-facing text in Turkish. See `README.md` for the product overview, stage flow and stress-test results.
 
-**Copy rules:** the vote is called **"Community Choice"** (never "Halk Oylaması"; leaderboard = "Community Choice Sıralaması", winner = "Community Choice Şampiyonu", Turkish suffix with apostrophe: "Community Choice'a" — write `&apos;` in JSX). Public screens (phone, stage) use a formal, inviting **"siz"** tone — no slang or bare imperatives ("Katılın", "Bakiyeniz", "Yetersiz bakiye"); the currency is always `$IC` / "sanal yatırım bütçesi". Admin UI may use standard verbs (Kaydet, Sil, Vazgeç).
+**Copy rules:** the vote is called **"Community Choice"** (never "Halk Oylaması"; leaderboard = "Community Choice Sıralaması", winner = "Community Choice Şampiyonu", Turkish suffix with apostrophe: "Community Choice'a" — write `&apos;` in JSX). Inside `uppercase` text (e.g. stage `Eyebrow`) wrap English words in `<span lang="en">` — the page is `lang="tr"`, so CSS uppercases `i` to `İ`. Public screens (phone, stage) use a formal, inviting **"siz"** tone — no slang or bare imperatives ("Katılın", "Bakiyeniz", "Yetersiz bakiye"); the currency is always `$IC` / "sanal yatırım bütçesi". Admin UI may use standard verbs (Kaydet, Sil, Vazgeç).
 
 ## Commands
 

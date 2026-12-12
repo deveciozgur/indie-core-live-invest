@@ -5,6 +5,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2026-12-12
 
+- fix: stage eyebrow labels showed "COMMUNİTY CHOİCE" (Turkish uppercasing of `i` under `lang="tr"`); "Community Choice" is now wrapped in `<span lang="en">` like "Indie Core". Found in a full production rehearsal (fake `sim:` investors, all five stage modes, then reset).
 - feat: idempotent investments — migration `009_invest_idempotency` (applied 2026-12-12, verified in a rolled-back transaction) makes the phone's request id the investment id; a repeat returns the current state without charging. `useInvest` now retries once with the same id after a connection error (falls back to the old call until 009 is applied).
 - test: `useInvest` hook tests (jsdom + @testing-library/react): request id, same-id network retry, rate-limit retry, rule errors, stale deploy, insufficient balance.
 - refactor: split `invest-view` (→ `startup-cards`, `action-dock`), `investor-moderation` (→ `investor-dialogs`) and `system-panel` (→ `system-ops-cards`). `reveal-scene` and `stage-director` deliberately left whole (show-critical timing, no test coverage).

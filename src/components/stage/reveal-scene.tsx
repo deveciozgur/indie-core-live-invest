@@ -160,14 +160,16 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
         <AnimatePresence mode="wait">
           {champion ? (
             <motion.div key="champ" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 120, damping: 10 }}>
-              <Eyebrow className="text-yellow-300">Community Choice Şampiyonu</Eyebrow>
+              <Eyebrow className="text-yellow-300"><span lang="en">Community Choice</span> Şampiyonu</Eyebrow>
               <h1 className="mt-[12px] truncate font-display text-[112px] font-bold leading-none drop-shadow-[0_0_50px_rgba(250,204,21,0.4)] tall:whitespace-normal tall:text-[88px] tall:leading-[1.05] tall:text-balance">
                 🏆 <span className="text-gradient">{champion.name}</span>
               </h1>
             </motion.div>
           ) : (
             <motion.div key="title" exit={{ opacity: 0 }}>
-              <Eyebrow>Community Choice Sıralaması</Eyebrow>
+              <Eyebrow>
+                <span lang="en">Community Choice</span> Sıralaması
+              </Eyebrow>
               <h1 className="mt-[12px] font-display text-[96px] font-bold leading-none tracking-tight">Ve Community Choice sonuçları…</h1>
             </motion.div>
           )}
