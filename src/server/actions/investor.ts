@@ -120,20 +120,29 @@ export interface InvestResult {
  * Atomik yatırım. Bakiye kontrolü ve kilitleme tamamen veritabanında
  * (execute_investment → SELECT … FOR UPDATE). İstemcinin gösterdiği bakiye
  * yalnızca iyimser (optimistic) bir tahmindir; gerçek değer bu yanıttır.
+ *
+ * `requestId` (istemcinin iyimser kayıt kimliği) tekrar korumasıdır (migration 009):
+ * aynı kimlikle ikinci çağrı ücret kesmeden ilk sonucun güncel halini döner. Bu yüzden
+ * istemci, yanıtı kaybolan bir isteği aynı kimlikle güvenle tekrar deneyebilir.
  */
-export async function invest(token: string, startupId: string, amount: number): Promise<ActionResult<InvestResult>> {
+export async function invest(
+  token: string,
+  startupId: string,
+  amount: number,
+  requestId?: string,
+): Promise<ActionResult<InvestResult>> {
   return run(async () => {
     const fp = fingerprintOf(deviceTokenSchema.parse(token));
     const sid = uuidSchema.parse(startupId);
     const amt = amountSchema.parse(amount);
+    const rid = requestId === undefined ? undefined : uuidSchema.parse(requestId);
 
-    const rows = unwrap(
-      await getServiceClient().rpc("execute_investment_for_device", {
-        p_fingerprint: fp,
-        p_startup_id: sid,
-        p_amount: amt,
-      }),
-    );
+    const sb = getServiceClient();
+    const args = { p_fingerprint: fp, p_startup_id: sid, p_amount: amt };
+    let res = await sb.rpc("execute_investment_for_device", rid ? { ...args, p_request_id: rid } : args);
+    // 009 uygulanmadan önce: 4 argümanlı imza yok (PGRST202) → korumasız eski çağrı
+    if (rid && res.error?.code === "PGRST202") res = await sb.rpc("execute_investment_for_device", args);
+    const rows = unwrap(res);
     const row = rows[0];
     if (!row) throw new ActionError("UNKNOWN");
     return row;

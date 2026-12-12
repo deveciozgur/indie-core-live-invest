@@ -23,6 +23,8 @@ export function canInvestIn(config: EventConfig | null, startupId: string): bool
 }
 
 const RATE_LIMIT_RETRY_MS = 150;
+/** Bağlantı hatasından sonra AYNI kimlikle tek tekrar (sunucu tekrar ücret kesmez — migration 009). */
+const NETWORK_RETRY_MS = 1200;
 const CONFETTI_COOLDOWN_MS = 900;
 
 let lastConfetti = 0;
@@ -46,7 +48,8 @@ function celebrate(big: boolean) {
  *  1. 300 ms kısma (aynı butona yanlışlıkla çift dokunma)
  *  2. İstemci ön kontrolü (bakiye, mod, kapsam) — yalnızca UX içindir; asıl kontrol veritabanında
  *  3. İyimser kayıt + titreşim + uçan "+100K"
- *  4. Server Action; RATE_LIMITED ise bir kez otomatik tekrar
+ *  4. Server Action; RATE_LIMITED veya bağlantı hatasında bir kez otomatik tekrar —
+ *     aynı istek kimliğiyle, sunucu aynı yatırımı ikinci kez işlemez (idempotency)
  *  5. Başarı → onay + konfeti · Hata → geri alma + toast + hata titreşimi
  */
 export function useInvest({ getToken, refresh }: { getToken: () => string | null; refresh: () => Promise<void> }) {
@@ -83,9 +86,11 @@ export function useInvest({ getToken, refresh }: { getToken: () => string | null
 
       void (async () => {
         let error: ActionErrorCode | null = null;
-        for (let attempt = 0; attempt < 2; attempt++) {
+        let rateRetried = false;
+        let networkRetried = false;
+        for (;;) {
           try {
-            const res = await investAction(token, startupId, amount);
+            const res = await investAction(token, startupId, amount, id);
             if (res.ok) {
               useInvestorStore.getState().confirmPending(id, res.data);
               celebrate(requested === "ALL_IN" || amount >= 250_000);
@@ -101,8 +106,13 @@ export function useInvest({ getToken, refresh }: { getToken: () => string | null
             }
             error = "UNKNOWN"; // ağ kesintisi
           }
-          if (error !== "RATE_LIMITED") break;
-          await new Promise((r) => setTimeout(r, RATE_LIMIT_RETRY_MS));
+          if (error === "RATE_LIMITED" && !rateRetried) {
+            rateRetried = true;
+            await new Promise((r) => setTimeout(r, RATE_LIMIT_RETRY_MS));
+          } else if (error === "UNKNOWN" && !networkRetried) {
+            networkRetried = true;
+            await new Promise((r) => setTimeout(r, NETWORK_RETRY_MS));
+          } else break;
         }
 
         useInvestorStore.getState().rollbackPending(id);

@@ -199,7 +199,7 @@ export type Database = {
         }[];
       };
       execute_investment: {
-        Args: { p_investor_id: string; p_startup_id: string; p_amount: number };
+        Args: { p_investor_id: string; p_startup_id: string; p_amount: number; p_investment_id?: string | null };
         Returns: {
           remaining_budget: number;
           total_invested: number;
@@ -208,7 +208,7 @@ export type Database = {
         }[];
       };
       execute_investment_for_device: {
-        Args: { p_fingerprint: string; p_startup_id: string; p_amount: number };
+        Args: { p_fingerprint: string; p_startup_id: string; p_amount: number; p_request_id?: string | null };
         Returns: {
           remaining_budget: number;
           total_invested: number;
@@ -329,6 +329,7 @@ export const RPC_ERROR_CODES = [
   "INVALID_NICKNAME",
   "REGISTRATION_CLOSED",
   "STARTUP_HAS_INVESTMENTS",
+  "INVALID_REQUEST",
 ] as const;
 export type RpcErrorCode = (typeof RPC_ERROR_CODES)[number];
 

@@ -26,6 +26,7 @@ export type ActionResult<T = null> =
 export const ERROR_MESSAGES: Record<ActionErrorCode, string> = {
   INVALID_FINGERPRINT: "Oturum bilgisi geçersiz. Lütfen sayfayı yenileyin.",
   INVALID_AMOUNT: "Geçersiz miktar.",
+  INVALID_REQUEST: "İşlem doğrulanamadı. Lütfen tekrar deneyin.",
   VOTING_CLOSED: "Yatırımlar şu anda kapalı.",
   STARTUP_NOT_ACTIVE: "Şu anda yalnızca sahnedeki girişime yatırım yapılabilir.",
   STARTUP_NOT_FOUND: "Girişim bulunamadı.",
