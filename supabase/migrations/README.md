@@ -12,7 +12,7 @@ Applied **in order**, by hand, to the single production Supabase project (`onerb
 | `006_registration_guard.sql` | Registration switch + auto-close, join alert, `get_join_rate()` | yes (2026-12-08) | Yes (idempotent) |
 | `007_ops_hardening.sql` | `list_version`, admin session revocation, reset lock order, funded-startup delete guard | yes (2026-12-11) | Yes (idempotent) |
 | `008_telemetry_and_indexes.sql` | `get_active_investors()` count-only RPC, drop two unused indexes | yes (2026-12-11) | Yes (idempotent) |
-| `009_invest_idempotency.sql` | Request id = investment id; repeats return the current state without charging (recreates both invest RPCs with a defaulted 4th argument) | **no** | Yes (idempotent; run as one transaction) |
+| `009_invest_idempotency.sql` | Request id = investment id; repeats return the current state without charging (recreates both invest RPCs with a defaulted 4th argument) | yes (2026-12-12) | Yes (idempotent; run as one transaction) |
 
 ## Rules
 
