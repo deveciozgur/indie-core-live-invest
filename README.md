@@ -50,6 +50,7 @@ npm run simulate -- --rate 40        # live investment stream, ~40 per second (C
 npm run stress                       # concurrency stress test (see below); refuses if real investors exist
 npm run stress -- --force            # runs anyway and DELETES real investors (asks you to type SIFIRLA)
 npm run stress -- --force --yes      # same, without the prompt (required in non-interactive shells)
+npm run load                         # read+write load test: 500 polling phones + ~40 investments/s for 60 s (refuses if real investors exist)
 npm run reset                        # deletes investments, refills budgets (asks you to type SIFIRLA)
 npm run reset -- --delete-investors  # also deletes investors: RUN THIS BEFORE THE EVENT
 npm run reset -- --delete-investors --yes  # same, without the prompt (required in non-interactive shells)
@@ -97,6 +98,15 @@ Names appear on the big screen: Unicode normalization, removal of direction-chan
 | 500 investors in **the same** startup **at the same time** | 500/500 succeeded, ~176 requests/s, `total_raised` = Σ investments |
 | 25 racers × 25 concurrent requests (each 60% of the balance) | **Exactly 1** success per racer, 600 requests correctly rejected: no double spending |
 | Consistency (525 investors) | 0 negative balances · 0 `remaining + invested = budget` violations · 0 ledger/startup total violations |
+
+### Load test results (`npm run load`, live Supabase, 2026-12-13)
+500 simulated phones polling `event_config` with the anon key (~2.5 s, jittered) while ~40 investments/s go through the invest RPC, for 60 s. The script refuses to run when real investors exist and deletes its test data afterwards. It measures Supabase (where phones poll), not the Vercel Server Action layer.
+
+| Traffic | Result |
+|---|---|
+| Phone polling: 11,750 reads (186/s) | 0 errors · p50 57 ms · p95 73 ms · p99 92 ms |
+| Investments: 2,400 calls (38/s) | 0 unexpected errors (26 `RATE_LIMITED` rule rejections) · p50 61 ms · p95 78 ms · p99 102 ms |
+| Consistency | startup totals = investor totals = 2,374 successful investments |
 
 ## Stage flow
 1. **QR Waiting**: while the hall fills up, the screen shows a giant QR code, the names of people who just joined, and a live counter.

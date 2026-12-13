@@ -20,6 +20,7 @@ npm run seed -- --investors 150       # demo startups + fake investors (needs .e
 npm run simulate -- --rate 40         # live investment stream against Supabase (Ctrl+C)
 npm run reset [-- --delete-investors | --wipe-startups] [--yes]   # asks to type SIFIRLA unless --yes
 npm run stress                        # concurrency stress test against the LIVE Supabase project
+npm run load [-- --phones 500 --duration 60 --invest-rate 40]   # read+write load test against the LIVE project (refuses if real investors exist, cleans up)
 npm run backup                        # read-only JSON export of all tables to backups/ (gitignored)
 ```
 
@@ -67,7 +68,7 @@ Next.js 16 App Router + Server Actions (React 19, strict TS) · Supabase (Postgr
 
 **Client state:** Zustand stores in `src/stores/`. `event-store` holds config + startups with optimistic updates (`patchConfigOptimistic`, `reorderOptimistic` return rollback fns; a short hold window ignores stale server data). `investor-store` keeps an optimistic ledger where each pending investment is a separate entry rolled back individually on error. Client balance is only an estimate — the DB is authoritative.
 
-**Stage modes** (`StageMode` in `src/types/database.ts`, metadata/hotkeys in `src/lib/stage-modes.ts`): `LOBBY_QR → PITCHING → VOTING_LOCKED → LEADERBOARD_SUSPENSE → LEADERBOARD_REVEAL`. Investing is allowed only in `INVESTABLE_MODES`; the DB enforces this and the "only the startup on stage" scope. Each mode has a scene component in `src/components/stage/`.
+**Stage modes** (`StageMode` in `src/types/database.ts`, metadata/hotkeys in `src/lib/stage-modes.ts`): `LOBBY_QR → PITCHING → VOTING_LOCKED → LEADERBOARD_SUSPENSE → LEADERBOARD_REVEAL`. Investing is allowed only in `INVESTABLE_MODES`; the DB enforces this and the "only the startup on stage" scope. Each mode has a scene component in `src/components/stage/`. The reveal is split: `reveal-scene.tsx` owns the timeline and header, `reveal-podium.tsx` the podium/list/confetti, `reveal-awards.tsx` the awards fetch and row. The admin `stage-director.tsx` owns state and actions; its visual parts live in `stage-mode-controls.tsx`.
 
 **Design system** (`src/app/globals.css`): obsidian `#060609` background, tokens `brand` (#7C3AED), `coin` (#10B981), `gold` (#F59E0B), `live` (#F97316); body font Plus Jakarta Sans, `font-display` = Space Grotesk for headings/numbers (always `tabular` for amounts); helpers `.mesh-bg`, `.glass`, `.neon-live|brand|gold`, `.bg-allin`, `.aura`. On the stage avoid CSS `blur()`/`backdrop-filter` (LED FPS) — use radial gradients. Investor avatars are an emoji prefix on the nickname (`src/lib/avatar.ts`, `splitAvatar()` to render) — no schema field.
 
