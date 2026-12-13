@@ -5,6 +5,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2026-12-13
 
+- fix: the join screen's heading was cut off at the left edge on 1024–1170 px wide screens (tablets in landscape, small laptops): the text column can now shrink and the gap is smaller below `xl`. Phone layout unchanged.
 - feat: `npm run load` (`scripts/load-test.ts`) — read+write load test: 500 phones polling with the anon key plus ~40 investments/s for 60 s. Passed on the live project: 11,750 reads at 186/s (p95 73 ms, 0 errors), 2,400 investment calls (p95 78 ms, 0 unexpected errors), totals consistent. Results in README.
 - refactor: split `reveal-scene` (→ `reveal-podium`, `reveal-awards`) and `stage-director` (→ `stage-mode-controls`); JSX moved verbatim. Verified locally with fake investors: admin buttons, hotkeys, reveal confirmation, full reveal with awards; data reset afterwards.
 - TypeScript 7 is still blocked (`eslint-config-next` 16.5.1 requires TypeScript < 6.1).

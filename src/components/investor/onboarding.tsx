@@ -65,11 +65,11 @@ export function Onboarding({
   };
 
   return (
-    <main className="mesh-bg relative flex min-h-dvh flex-col overflow-hidden lg:flex-row lg:items-center lg:justify-center lg:gap-20 lg:px-10">
+    <main className="mesh-bg relative flex min-h-dvh flex-col overflow-hidden lg:flex-row lg:items-center lg:justify-center lg:gap-12 lg:px-10 xl:gap-20">
       <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden />
 
       {/* Üst (masaüstünde sol): marka ve vaat */}
-      <section className="relative flex flex-1 flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top),1.5rem)] pb-4 text-center lg:max-w-xl lg:flex-none lg:items-start lg:px-0 lg:pt-0 lg:text-left">
+      <section className="relative flex flex-1 flex-col items-center justify-center px-6 pt-[max(env(safe-area-inset-top),1.5rem)] pb-4 text-center lg:min-w-0 lg:max-w-xl lg:flex-initial lg:items-start lg:px-0 lg:pt-0 lg:text-left">
         <p lang="en" className="font-display text-xs font-bold uppercase tracking-[0.35em] text-violet-300">
           Indie Core · Demo Day
         </p>
