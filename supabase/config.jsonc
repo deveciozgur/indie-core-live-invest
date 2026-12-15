@@ -1,3 +1,4 @@
+// LOCAL DEVELOPMENT ONLY: never run `supabase config push` or `supabase db push` against the live project (see CLAUDE.md, "Database & schema changes").
 {
   "$schema": "https://supabase.com/schemas/config/v1.json",
   // For detailed configuration reference documentation, visit:

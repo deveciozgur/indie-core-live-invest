@@ -3,6 +3,10 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2026-12-15
+
+- chore: guard the live Supabase project against accidental CLI pushes — `.claude/settings.json` denies `supabase config push` and `supabase db push` (Bash and PowerShell, including `npx` and flag variants), with a matching rule in `CLAUDE.md` and a warning at the top of `supabase/config.jsonc` (local defaults only; no setting changed).
+
 ## 2026-12-13
 
 - fix: the join screen's heading was cut off at the left edge on 1024–1170 px wide screens (tablets in landscape, small laptops): the text column can now shrink and the gap is smaller below `xl`. Phone layout unchanged.
