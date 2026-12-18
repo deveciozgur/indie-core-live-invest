@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { runAction } from "@/lib/run-action";
+import { optimisticConfig } from "@/lib/optimistic-config";
 import { STAGE_MODE_META, isInvestable } from "@/lib/stage-modes";
 import { cn } from "@/lib/utils";
 import {
@@ -24,20 +24,12 @@ import {
   setStageMode,
 } from "@/server/actions/admin-stage";
 import { useEventStore } from "@/stores/event-store";
-import type { EventConfig, StageMode } from "@/types/database";
+import type { StageMode } from "@/types/database";
 import { ActiveStartupCard, MobileModeBar, ModeFlow, SettingSwitch } from "./stage-mode-controls";
 
 function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null;
   return !!el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
-}
-
-/** İyimser güncelle → action → başarısızsa geri al. Realtime olayı nihai durumu getirir. */
-async function optimistic(patch: Partial<EventConfig>, action: () => ReturnType<typeof setStageMode>) {
-  const rollback = useEventStore.getState().patchConfigOptimistic(patch);
-  const res = await runAction(action);
-  if (res === undefined) rollback();
-  else useEventStore.getState().setConfig(res);
 }
 
 export function StageDirector() {
@@ -51,7 +43,7 @@ export function StageDirector() {
       setConfirmReveal(true);
       return;
     }
-    void optimistic({ stage_mode: mode }, () => setStageMode(mode));
+    void optimisticConfig({ stage_mode: mode }, () => setStageMode(mode));
   };
 
   // Klavye kısayolları: 1–5 sahne modları (form alanlarında devre dışı)
@@ -73,7 +65,7 @@ export function StageDirector() {
   const investable = isInvestable(config.stage_mode);
 
   const putOnStage = (id: string | null) =>
-    optimistic(
+    optimisticConfig(
       id ? { active_startup_id: id, stage_mode: "PITCHING" } : { active_startup_id: null },
       () => setActiveStartup(id),
     );
@@ -117,7 +109,7 @@ export function StageDirector() {
             checked={config.investment_scope === "ACTIVE_ONLY"}
             onChange={(on) => {
               const scope = on ? "ACTIVE_ONLY" : "ALL_STARTUPS";
-              void optimistic({ investment_scope: scope }, () => setInvestmentScope(scope));
+              void optimisticConfig({ investment_scope: scope }, () => setInvestmentScope(scope));
             }}
           />
           <SettingSwitch
@@ -125,7 +117,7 @@ export function StageDirector() {
             label="Sahne ses efektleri"
             hint="Yeni yatırımlarda ve sonuç açıklamasında ses efekti"
             checked={config.sound_enabled}
-            onChange={(on) => void optimistic({ sound_enabled: on }, () => setSoundEnabled(on))}
+            onChange={(on) => void optimisticConfig({ sound_enabled: on }, () => setSoundEnabled(on))}
           />
         </div>
       </CardContent>
@@ -143,7 +135,7 @@ export function StageDirector() {
           <AlertDialogFooter>
             <AlertDialogCancel>Vazgeç</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => void optimistic({ stage_mode: "LEADERBOARD_REVEAL" }, () => setStageMode("LEADERBOARD_REVEAL"))}
+              onClick={() => void optimisticConfig({ stage_mode: "LEADERBOARD_REVEAL" }, () => setStageMode("LEADERBOARD_REVEAL"))}
             >
               Sonuçları Açıkla
             </AlertDialogAction>

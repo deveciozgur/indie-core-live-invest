@@ -3,6 +3,13 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2026-12-18
+
+- fix: admin stage buttons no longer wait behind the investor list. Next.js sends Server Actions one at a time per tab, so the 5 s list poll (one call per 50 rows) delayed mode changes: up to 1.1 s with 400 rows, and 4.7 s then 8.3 s and growing with 700 ms of added latency. The list is now a read-only route (`GET /api/admin/investors`, same admin session check) with a single request in flight; the same tests give ≤ 0.21 s and ≤ 0.96 s.
+- fix: the red "Veri hatası" banner stayed after a brief connection drop until the data changed; it now clears on the next successful read.
+- fix: pressing stage modes quickly could flash back to the previous mode when the first response arrived; only the latest change is applied (`src/lib/optimistic-config.ts`, unit tests).
+- perf: investor rows re-render only when their visible values change.
+
 ## 2026-12-15
 
 - chore: guard the live Supabase project against accidental CLI pushes — `.claude/settings.json` denies `supabase config push` and `supabase db push` (Bash and PowerShell, including `npx` and flag variants), with a matching rule in `CLAUDE.md` and a warning at the top of `supabase/config.jsonc` (local defaults only; no setting changed).

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { formatIC } from "@/lib/format";
+import { optimisticConfig } from "@/lib/optimistic-config";
 import { runAction } from "@/lib/run-action";
 import { setInitialBudget, setJoinAlertThreshold, setRegistrationOpen } from "@/server/actions/admin-stage";
 import { useEventStore } from "@/stores/event-store";
@@ -38,14 +39,10 @@ function RegistrationCard() {
   const [pending, startTransition] = useTransition();
   const parsed = Number(value.replace(/\D/g, ""));
 
-  const toggle = async (on: boolean) => {
-    const rollback = useEventStore.getState().patchConfigOptimistic({ registration_open: on });
-    const res = await runAction(() => setRegistrationOpen(on), {
+  const toggle = (on: boolean) =>
+    optimisticConfig({ registration_open: on }, () => setRegistrationOpen(on), {
       success: on ? "Yeni katılım açıldı" : "Yeni katılım kapatıldı",
     });
-    if (res === undefined) rollback();
-    else useEventStore.getState().setConfig(res);
-  };
 
   const saveThreshold = (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,54 +1,17 @@
 "use server";
 
-import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import { getServiceClient } from "@/lib/supabase/admin";
-import type { InvestorAdminRow } from "@/types/database";
 import { nicknameSchema, uuidSchema } from "@/server/validation";
 import { ActionError, runAdmin, unwrap } from "./_runner";
 
 /*
  * Yatırımcı moderasyonu (yalnızca admin). investors tablosu herkese kapalıdır;
- * bu aksiyonlar service_role ile okur/yazar ve parmak izini ASLA döndürmez.
+ * bu aksiyonlar service_role ile yazar. Liste okuması: api/admin/investors (Server Action
+ * kuyruğunu tıkamasın diye ayrı).
  * Her moderasyon RPC'si data_version'ı artırır → sahne akışı ve lobi eski adı
  * hemen bırakır. list_version artmaz (007) → telefonlar bu yüzden yeniden istek atmaz.
  */
-
-const PAGE_SIZE = 50;
-
-const listSchema = z.object({
-  query: z.string().trim().max(32).optional().default(""),
-  filter: z.enum(["all", "banned"]).optional().default("all"),
-  offset: z.number().int().min(0).max(100_000).optional().default(0),
-});
-
-export interface InvestorList {
-  rows: InvestorAdminRow[];
-  total: number;
-  hasMore: boolean;
-}
-
-/** En yeniler önce; takma ada göre arama (büyük/küçük harf duyarsız). */
-export async function listInvestors(input: z.input<typeof listSchema> = {}): Promise<ActionResult<InvestorList>> {
-  return runAdmin(async () => {
-    const { query, filter, offset } = listSchema.parse(input);
-    let q = getServiceClient()
-      .from("investors")
-      .select("id, nickname, remaining_budget, total_invested, is_banned, created_at", { count: "exact" })
-      .order("created_at", { ascending: false })
-      .range(offset, offset + PAGE_SIZE - 1);
-    if (query) {
-      // PostgREST ilike deseni: % ve _ joker karakterlerini kaçışla
-      q = q.ilike("nickname", `%${query.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-    }
-    if (filter === "banned") q = q.eq("is_banned", true);
-
-    const res = await q;
-    const rows = unwrap(res);
-    const total = res.count ?? rows.length;
-    return { rows, total, hasMore: offset + rows.length < total };
-  });
-}
 
 /** Adı değiştirir; aynı denetim kuralları (temizleme, küfür filtresi) uygulanır. */
 export async function renameInvestor(investorId: string, nickname: string): Promise<ActionResult> {

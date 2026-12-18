@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Ban, Loader2, Pencil, Search, ShieldCheck, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,13 +8,14 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatIC, formatShort } from "@/lib/format";
-import { reloadIfStaleDeploy } from "@/lib/deploy-skew";
 import { cn } from "@/lib/utils";
-import { listInvestors } from "@/server/actions/admin-investors";
+import type { InvestorList } from "@/server/investor-list";
 import type { InvestorAdminRow } from "@/types/database";
 import { RenameDialog, BanDialog } from "./investor-dialogs";
 
 const REFRESH_MS = 5000;
+const PAGE_SIZE = 50;
+const REQUEST_TIMEOUT_MS = 15_000;
 const SEARCH_DEBOUNCE_MS = 300;
 
 function timeAgo(iso: string): string {
@@ -35,7 +36,7 @@ export function InvestorModeration() {
   const [rows, setRows] = useState<InvestorAdminRow[]>([]);
   const [total, setTotal] = useState(0);
   const [hasMore, setHasMore] = useState(false);
-  const [pageSize, setPageSize] = useState(1); // kaç sayfa yüklü (50'şer)
+  const [pageSize, setPageSize] = useState(1); // kaç sayfa yüklü
   const [loading, setLoading] = useState(true);
   const [renaming, setRenaming] = useState<InvestorAdminRow | null>(null);
   const [banning, setBanning] = useState<InvestorAdminRow | null>(null);
@@ -46,38 +47,46 @@ export function InvestorModeration() {
     return () => clearTimeout(t);
   }, [query]);
 
-  // Yarışan isteklerde yalnızca en sonuncunun sonucu uygulanır
-  const reqId = useRef(0);
+  // Tek istek yolda: yenisi başlayınca eskisi iptal edilir (yavaş ağda istek birikmez)
+  const inFlight = useRef<AbortController | null>(null);
   const load = useCallback(async () => {
-    const id = ++reqId.current;
-    let pages: Awaited<ReturnType<typeof listInvestors>>[];
+    inFlight.current?.abort();
+    const ctrl = new AbortController();
+    inFlight.current = ctrl;
+    const timeout = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS); // asılı kalan istek yoklamayı durdurmasın
     try {
-      pages = await Promise.all(
-        Array.from({ length: pageSize }, (_, p) => listInvestors({ query: debounced, filter, offset: p * 50 })),
-      );
-    } catch (e) {
-      // Ağ kopması / yeni deploy: sayfa yenilenir ya da bir sonraki yoklamada tekrar denenir
-      if (!reloadIfStaleDeploy(e) && id === reqId.current) setLoading(false);
-      return;
+      const params = new URLSearchParams({ query: debounced, filter, limit: String(pageSize * PAGE_SIZE) });
+      const res = await fetch(`/api/admin/investors?${params}`, { signal: ctrl.signal, cache: "no-store" });
+      if (!res.ok) return;
+      const list = (await res.json()) as InvestorList;
+      if (ctrl.signal.aborted) return;
+      setRows(list.rows);
+      setTotal(list.total);
+      setHasMore(list.hasMore);
+    } catch {
+      /* iptal edildi ya da ağ koptu — sonraki turda yeniden denenir */
+    } finally {
+      clearTimeout(timeout);
+      if (!ctrl.signal.aborted) setLoading(false);
     }
-    if (id !== reqId.current) return;
-    setLoading(false);
-    const first = pages[0];
-    if (!first?.ok) return;
-    setRows(pages.flatMap((p) => (p.ok ? p.data.rows : [])));
-    setTotal(first.data.total);
-    const last = pages.at(-1);
-    setHasMore(!!last && last.ok && last.data.hasMore);
   }, [debounced, filter, pageSize]);
 
   useEffect(() => {
-    queueMicrotask(() => void load());
-    if (dialogOpen) return;
-    const t = setInterval(() => {
-      if (document.visibilityState === "visible") void load();
-    }, REFRESH_MS);
-    return () => clearInterval(t);
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Sonraki tur, önceki yanıt geldikten SONRA sayılır
+    const tick = async () => {
+      if (document.visibilityState === "visible") await load();
+      if (alive && !dialogOpen) timer = setTimeout(() => void tick(), REFRESH_MS);
+    };
+    queueMicrotask(() => void tick());
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
   }, [load, dialogOpen]);
+
+  useEffect(() => () => inFlight.current?.abort(), []);
 
   return (
     <Card>
@@ -135,46 +144,7 @@ export function InvestorModeration() {
         ) : (
           <ul className="max-h-[60vh] divide-y divide-border overflow-y-auto rounded-xl border border-border sm:max-h-[480px]" aria-label="Yatırımcı listesi">
             {rows.map((r) => (
-              <li key={r.id} className={cn("flex items-center gap-2 px-3 py-2.5 sm:gap-3", r.is_banned && "bg-destructive/5")}>
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 truncate font-semibold">
-                    <span className={cn("truncate", r.is_banned && "text-muted-foreground line-through")}>{r.nickname}</span>
-                    {r.is_banned && (
-                      <Badge variant="destructive" className="shrink-0">
-                        Engelli
-                      </Badge>
-                    )}
-                  </p>
-                  <p className="text-xs text-muted-foreground tabular">
-                    {timeAgo(r.created_at)} · yatırdı {formatShort(r.total_invested)} · kalan {formatShort(r.remaining_budget)} $IC
-                  </p>
-                </div>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button size="icon" variant="ghost" className="size-8" aria-label={`${r.nickname} adını değiştir`} onClick={() => setRenaming(r)}>
-                      <Pencil />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Adı değiştir</TooltipContent>
-                </Tooltip>
-                <Button
-                  size="sm"
-                  variant={r.is_banned ? "outline" : "ghost"}
-                  className={cn(!r.is_banned && "text-destructive hover:bg-destructive/15 hover:text-destructive")}
-                  onClick={() => setBanning(r)}
-                >
-                  {r.is_banned ? (
-                    <>
-                      <ShieldCheck /> <span className="hidden sm:inline">Engeli kaldır</span>
-                      <span className="sm:hidden">Kaldır</span>
-                    </>
-                  ) : (
-                    <>
-                      <Ban /> Engelle
-                    </>
-                  )}
-                </Button>
-              </li>
+              <InvestorRow key={r.id} r={r} ago={timeAgo(r.created_at)} onRename={setRenaming} onBan={setBanning} />
             ))}
           </ul>
         )}
@@ -206,3 +176,64 @@ export function InvestorModeration() {
   );
 }
 
+interface InvestorRowProps {
+  r: InvestorAdminRow;
+  ago: string;
+  onRename: (r: InvestorAdminRow) => void;
+  onBan: (r: InvestorAdminRow) => void;
+}
+
+/** Yoklama her turda yeni nesneler getirir; yalnızca görünen değeri değişen satır yeniden çizilir. */
+const InvestorRow = memo(
+  function InvestorRow({ r, ago, onRename, onBan }: InvestorRowProps) {
+    return (
+      <li className={cn("flex items-center gap-2 px-3 py-2.5 sm:gap-3", r.is_banned && "bg-destructive/5")}>
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-2 truncate font-semibold">
+            <span className={cn("truncate", r.is_banned && "text-muted-foreground line-through")}>{r.nickname}</span>
+            {r.is_banned && (
+              <Badge variant="destructive" className="shrink-0">
+                Engelli
+              </Badge>
+            )}
+          </p>
+          <p className="text-xs text-muted-foreground tabular">
+            {ago} · yatırdı {formatShort(r.total_invested)} · kalan {formatShort(r.remaining_budget)} $IC
+          </p>
+        </div>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button size="icon" variant="ghost" className="size-8" aria-label={`${r.nickname} adını değiştir`} onClick={() => onRename(r)}>
+              <Pencil />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Adı değiştir</TooltipContent>
+        </Tooltip>
+        <Button
+          size="sm"
+          variant={r.is_banned ? "outline" : "ghost"}
+          className={cn(!r.is_banned && "text-destructive hover:bg-destructive/15 hover:text-destructive")}
+          onClick={() => onBan(r)}
+        >
+          {r.is_banned ? (
+            <>
+              <ShieldCheck /> <span className="hidden sm:inline">Engeli kaldır</span>
+              <span className="sm:hidden">Kaldır</span>
+            </>
+          ) : (
+            <>
+              <Ban /> Engelle
+            </>
+          )}
+        </Button>
+      </li>
+    );
+  },
+  (a, b) =>
+    a.ago === b.ago &&
+    a.r.id === b.r.id &&
+    a.r.nickname === b.r.nickname &&
+    a.r.is_banned === b.r.is_banned &&
+    a.r.total_invested === b.r.total_invested &&
+    a.r.remaining_budget === b.r.remaining_budget,
+);

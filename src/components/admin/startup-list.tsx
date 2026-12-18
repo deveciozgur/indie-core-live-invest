@@ -36,6 +36,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/componen
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { StartupLogo } from "@/components/StartupLogo";
 import { formatIC } from "@/lib/format";
+import { optimisticConfig } from "@/lib/optimistic-config";
 import { runAction } from "@/lib/run-action";
 import { cn } from "@/lib/utils";
 import { deleteStartup, reorderStartups } from "@/server/actions/admin-startups";
@@ -77,14 +78,10 @@ export function StartupList() {
     void commitOrder(arrayMove(startups.map((s) => s.id), index, to));
   };
 
-  const putOnStage = async (s: Startup) => {
-    const rollback = useEventStore
-      .getState()
-      .patchConfigOptimistic({ active_startup_id: s.id, stage_mode: "PITCHING" });
-    const res = await runAction(() => setActiveStartup(s.id), { success: `${s.name} sahneye alındı` });
-    if (res === undefined) rollback();
-    else useEventStore.getState().setConfig(res);
-  };
+  const putOnStage = (s: Startup) =>
+    optimisticConfig({ active_startup_id: s.id, stage_mode: "PITCHING" }, () => setActiveStartup(s.id), {
+      success: `${s.name} sahneye alındı`,
+    });
 
   const confirmDelete = async () => {
     const target = deleting;

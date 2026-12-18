@@ -75,6 +75,8 @@ export function useEventSync(
     const markOk = () => {
       lastOk = Date.now();
       store().setStatus("live");
+      // Geçici kopma geçti: veri değişmediyse setConfig hatayı silmez, uyarı ekranda kalırdı
+      if (store().error) store().setError(null);
     };
 
     // Yarışan istekler (yoklama + tazeleme): eski yanıt yenisinin üstüne yazmasın
