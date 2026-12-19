@@ -3,6 +3,16 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2026-12-19
+
+- fix: stage layout problems found in a full test round (checked at 16:9, 4:3, 21:9 and portrait with 6 to 80 character names):
+  - podium names longer than the column ran under the neighbouring logos; they now stay inside it;
+  - the pitch title was cut with "…" after about 13 characters; longer names get a smaller size or two lines;
+  - large titles clipped the dot of "İ" and the cedilla of "Ç"/"Ş";
+  - the lobby investor counter touched the bottom edge at 16:9 (QR 520 → 480 px);
+  - when many people joined at once, outgoing names pushed the lobby lists over the counter.
+- test: code checks, `npm run stress` and `npm run load` passed; anonymous writes and write RPCs are rejected.
+
 ## 2026-12-18
 
 - fix: admin stage buttons no longer wait behind the investor list. Next.js sends Server Actions one at a time per tab, so the 5 s list poll (one call per 50 rows) delayed mode changes: up to 1.1 s with 400 rows, and 4.7 s then 8.3 s and growing with 700 ms of added latency. The list is now a read-only route (`GET /api/admin/investors`, same admin session check) with a single request in flight; the same tests give ≤ 0.21 s and ≤ 0.96 s.

@@ -30,7 +30,7 @@ export function LobbyScene({ joinUrl, stats, budget }: { joinUrl: string; stats:
       </header>
 
       {/* Yatay: sol kanat | QR | sağ kanat. Dikey: QR, altında tüm katılanlar ortalanmış */}
-      <div className="mt-[44px] grid w-full flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[64px] tall:flex tall:flex-col tall:justify-center tall:gap-[56px]">
+      <div className="mt-[28px] grid w-full flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[64px] tall:mt-[44px] tall:flex tall:flex-col tall:justify-center tall:gap-[56px]">
         <JoinWing names={left} align="right" className="tall:hidden" />
 
         {/* Dev QR */}
@@ -43,7 +43,7 @@ export function LobbyScene({ joinUrl, stats, budget }: { joinUrl: string; stats:
             className="rounded-[48px] bg-[linear-gradient(135deg,#9333ea,#f97316_50%,#10b981)] p-[8px] shadow-[0_0_80px_-6px_rgba(147,51,234,0.75),0_0_140px_-20px_rgba(249,115,22,0.55)]"
           >
             <div className="rounded-[40px] bg-white p-[28px] tall:[&>svg]:size-[720px]">
-              {joinUrl && <QRCodeSVG value={joinUrl} size={520} level="M" marginSize={0} />}
+              {joinUrl && <QRCodeSVG value={joinUrl} size={480} level="M" marginSize={0} />}
             </div>
           </motion.div>
           <p className="mt-[32px] rounded-[20px] border border-white/15 bg-black/50 px-[36px] py-[14px] font-display text-[40px] font-bold tracking-tight text-white">
@@ -85,7 +85,7 @@ function JoinWing({
   return (
     <ul
       className={cn(
-        "flex gap-[14px]",
+        "relative flex gap-[14px]",
         align === "center" ? "flex-row flex-wrap content-start justify-center" : "flex-col",
         align === "right" && "items-end",
         align === "left" && "items-start",
@@ -93,7 +93,8 @@ function JoinWing({
       )}
       aria-label="Yeni katılanlar"
     >
-      <AnimatePresence initial={false}>
+      {/* popLayout: çıkan adlar yer kaplamaz; toplu yenilemede liste uzayıp sayacı örtmesin */}
+      <AnimatePresence initial={false} mode="popLayout">
         {names.map((j) => (
           <motion.li
             key={`${j.nickname}-${j.joined_at}`}

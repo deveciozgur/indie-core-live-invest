@@ -7,9 +7,20 @@ import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { StartupLogo } from "@/components/StartupLogo";
 import type { FeedItem } from "@/hooks/use-stage-feed";
 import { formatIC } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { useEventStore } from "@/stores/event-store";
 import { MomentumMeter, momentumGlow, useMomentum } from "./momentum";
 import { Eyebrow, LiveFeed, MiniQr } from "./shared";
+
+/**
+ * Girişim adı sahnede "…" ile kesilmesin: uzun adlar küçülür, çok uzunlar iki satıra iner.
+ * Dikey dolgu, overflow hidden'ın Ç/Ş çengelini ve İ noktasını kırpmasını önler.
+ */
+function nameClass(name: string): string {
+  if (name.length <= 13) return "-my-[16px] truncate py-[16px] text-[108px] leading-none tall:text-[84px]";
+  if (name.length <= 20) return "-my-[12px] truncate py-[12px] text-[72px] leading-none tall:text-[68px]";
+  return "-my-[8px] line-clamp-2 py-[8px] text-[56px] leading-[1.1]";
+}
 
 /**
  * PITCHING — solda sahnedeki girişimin profili + canlı fon sayacı,
@@ -48,7 +59,7 @@ export function PitchScene({ joinUrl, feed, investorCount }: { joinUrl: string; 
             <div className="flex items-center gap-[40px] tall:gap-[32px]">
               <StartupLogo startup={active} className="size-[176px] shrink-0 text-[64px] tall:size-[140px] tall:text-[52px]" rounded="rounded-[40px]" />
               <div className="min-w-0">
-                <h1 className="truncate font-display text-[108px] font-bold leading-none tracking-tight tall:text-[84px]">{active.name}</h1>
+                <h1 className={cn("font-display font-bold tracking-tight", nameClass(active.name))}>{active.name}</h1>
                 {active.tagline && <p className="mt-[18px] line-clamp-2 text-[36px] font-medium text-violet-200">{active.tagline}</p>}
               </div>
             </div>

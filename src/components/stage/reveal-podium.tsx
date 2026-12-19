@@ -106,7 +106,7 @@ export function RevealPodium({
           const justRevealed = revealed && revealedRank === rank;
           return (
             <div key={rank} className="flex w-[300px] min-w-0 flex-col items-center">
-              <div className="mb-[18px] flex h-[230px] flex-col items-center justify-end text-center tall:h-[320px]">
+              <div className="mb-[18px] flex h-[230px] w-full flex-col items-center justify-end text-center tall:h-[320px]">
                 {/* Bilerek AnimatePresence yok: "?" sonsuz nabız animasyonundadır; mode="wait"
                     onun çıkışını beklerken yeni içerik hiç gelmiyordu. */}
                 {revealed ? (
@@ -116,7 +116,7 @@ export function RevealPodium({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       // Yay (spring) geçişi yalnızca 2 kare destekler → tek hedef, sıçrama yaydan gelir
                       transition={{ type: "spring", stiffness: 200, damping: justRevealed ? 9 : 14 }}
-                      className="flex flex-col items-center gap-[12px]"
+                      className="flex w-full flex-col items-center gap-[12px]"
                     >
                       {/* Taç logonun köşesinde: üstte ayrı satır olsaydı başlık alanına taşıyordu */}
                       <div className="relative">
@@ -125,7 +125,7 @@ export function RevealPodium({
                           <Crown className="absolute -top-[34px] -right-[30px] size-[60px] rotate-[18deg] text-yellow-300 drop-shadow-[0_0_20px_rgba(250,204,21,0.8)]" />
                         )}
                       </div>
-                      <p className="max-w-full truncate font-display text-[34px] font-bold">{s.name}</p>
+                      <p className={cn("max-w-full truncate font-display font-bold", s.name.length > 15 ? "text-[26px]" : "text-[34px]")}>{s.name}</p>
                       <p className={cn("font-display text-[40px] font-bold tabular", p.text)}>
                         <AnimatedNumber value={s.total_raised} short stiffness={40} />
                       </p>
