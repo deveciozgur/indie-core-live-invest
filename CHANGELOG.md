@@ -3,6 +3,10 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2026-12-22
+
+- chore: the Vercel project is renamed `indie-core-demo-day` → `invest-gamedev-ist` (same project id, domains and env vars; `invest.gamedev.ist` and the old `.vercel.app` address still work). The Supabase project gets the same name in its dashboard; its ref `onerbrksmucgiywyxcna` and URL do not change.
+
 ## 2026-12-19
 
 - fix: stage layout problems found in a full test round (checked at 16:9, 4:3, 21:9 and portrait with 6 to 80 character names):

@@ -5,7 +5,7 @@ Canlı Demo Day için adım adım kontrol listesi. Teknik ayrıntılar: `README.
 ## T-7 … T-2 gün
 
 - [ ] **Son deploy.** Bekleyen Dependabot PR'larını ya şimdi birleştirin ya da etkinlik sonrasına bırakın. Bu tarihten sonra `main`'e push yok.
-- [ ] **Supabase projesi aktif mi?** Supabase → `indie-core-demo-day` → durum `ACTIVE_HEALTHY`. (Free plan 1 hafta hareketsiz projeyi duraklatır; GitHub Actions'taki **Uptime** işi 6 saatte bir `/api/health`'i çağırarak bunu önler — Actions sekmesinde son çalışmaların yeşil olduğunu kontrol edin.)
+- [ ] **Supabase projesi aktif mi?** Supabase → `invest-gamedev-ist` (`onerbrksmucgiywyxcna`) → durum `ACTIVE_HEALTHY`. (Free plan 1 hafta hareketsiz projeyi duraklatır; GitHub Actions'taki **Uptime** işi 6 saatte bir `/api/health`'i çağırarak bunu önler — Actions sekmesinde son çalışmaların yeşil olduğunu kontrol edin.)
 - [ ] **Admin anahtarı** Vercel → Settings → Environment Variables → `ADMIN_SECRET_KEY` ≥ 32 rastgele karakter. Değiştirirseniz yeniden deploy gerekir.
 - [ ] **Girişimler** Admin → Girişimler: adlar, logolar, sunum sırası.
 - [ ] **Prova** (birkaç gerçek telefon + sahne ekranı): Lobi → Sunum (yatırım) → Kilit → Bekleyiş → Açıklama. Sesleri ve QR'ı salonda deneyin.
