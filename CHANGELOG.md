@@ -3,6 +3,10 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2026-12-28
+
+- fix: pin Node.js to `24.x` in `package.json`. `>=22` made Vercel ignore the project setting (24.x) and build and run on Node 26, while CI and local tests use 24; it would also have jumped to each new major on its own.
+
 ## 2026-12-22
 
 - chore: the Vercel project is renamed `indie-core-demo-day` → `invest-gamedev-ist` (same project id, domains and env vars; `invest.gamedev.ist` and the old `.vercel.app` address still work). The Supabase project gets the same name in its dashboard; its ref `onerbrksmucgiywyxcna` and URL do not change.
