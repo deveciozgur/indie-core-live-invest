@@ -137,12 +137,12 @@ export async function invest(
     const amt = amountSchema.parse(amount);
     const rid = requestId === undefined ? undefined : uuidSchema.parse(requestId);
 
-    const sb = getServiceClient();
     const args = { p_fingerprint: fp, p_startup_id: sid, p_amount: amt };
-    let res = await sb.rpc("execute_investment_for_device", rid ? { ...args, p_request_id: rid } : args);
-    // 009 uygulanmadan önce: 4 argümanlı imza yok (PGRST202) → korumasız eski çağrı
-    if (rid && res.error?.code === "PGRST202") res = await sb.rpc("execute_investment_for_device", args);
-    const rows = unwrap(res);
+    // 009 uygulandı: requestId varsa her zaman korumalı (4 argümanlı) çağrı. Hata olursa
+    // korumasız çağrıya düşülmez — aksi halde tekrar denemede çift ücret kesilebilir.
+    const rows = unwrap(
+      await getServiceClient().rpc("execute_investment_for_device", rid ? { ...args, p_request_id: rid } : args),
+    );
     const row = rows[0];
     if (!row) throw new ActionError("UNKNOWN");
     return row;

@@ -3,6 +3,10 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2026-12-31
+
+- fix: `invest` no longer falls back to the unprotected 3-argument `execute_investment_for_device` call when the RPC returns `PGRST202`. Migration 009 is applied, so the fallback was dead code, and if it had ever fired, a retried request would have been charged twice. Calls with a `requestId` now always use the idempotent signature, and errors surface as normal action errors.
+
 ## 2026-12-28
 
 - fix: pin Node.js to `24.x` in `package.json`. `>=22` made Vercel ignore the project setting (24.x) and build and run on Node 26, while CI and local tests use 24; it would also have jumped to each new major on its own.
