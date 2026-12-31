@@ -6,6 +6,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 ## 2026-12-31
 
 - fix: `invest` no longer falls back to the unprotected 3-argument `execute_investment_for_device` call when the RPC returns `PGRST202`. Migration 009 is applied, so the fallback was dead code, and if it had ever fired, a retried request would have been charged twice. Calls with a `requestId` now always use the idempotent signature, and errors surface as normal action errors.
+- chore: the `/guncelle` command is now `/update-project` (`.claude/commands/update-project.md`) and its text is in English; the flow is unchanged.
 
 ## 2026-12-28
 

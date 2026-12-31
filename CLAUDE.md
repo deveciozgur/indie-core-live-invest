@@ -28,7 +28,7 @@ Verification is `npm test` + `typecheck` + `lint`, plus the `seed`/`simulate`/`s
 
 ## Workflow rules
 
-- Use the project command `/guncelle <request>` (`.claude/commands/guncelle.md`) for changes: plan → approval → small steps → verify → commit. Talk to the user in Turkish.
+- Use the project command `/update-project <request>` (`.claude/commands/update-project.md`) for changes: plan → approval → small steps → verify → commit. Talk to the user in Turkish.
 - **Commits:** English Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `copy:`). Older history is in Turkish; don't rewrite it.
 - **Every change** gets a dated entry in `CHANGELOG.md` (newest first). Update this file when architecture, data shape or workflow changes. `README.md` is **English only**.
 - **Never push or deploy without the user's explicit approval** (push to `main` = production).
