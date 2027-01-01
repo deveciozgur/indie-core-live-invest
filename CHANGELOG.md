@@ -5,6 +5,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2027-01-01
 
+- chore(deps-dev): `minimatch` 11.0.12 → 11.0.31 (Dependabot #7, lockfile only). Closes two moderate `npm audit` advisories in a package that only ESLint uses; nothing in the deployed app changes.
 - docs: `CLAUDE.md` catches up with the code — test coverage and CI details (`optimisticConfig`, the `server-only` stub path, `npx next typegen`, Node 24), the next migration number (`010`), the Node `24.x` pin, `ActionErrorCode`, and the `REVEAL_IN_PROGRESS` rule for voiding investments. No code change.
 
 ## 2026-12-31
