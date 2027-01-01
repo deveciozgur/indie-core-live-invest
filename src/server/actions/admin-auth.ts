@@ -10,6 +10,7 @@ import {
   recordFailedLogin,
 } from "@/server/auth/admin-session";
 import { revokeSessionsBefore } from "@/server/auth/admin-epoch";
+import { clearFailedLoginsShared, isLoginLockedShared, recordFailedLoginShared } from "@/server/auth/login-throttle";
 import { isAdminLoginRateLimited } from "@/server/join-rate-limit";
 import { ActionError, run, runAdmin } from "./_runner";
 
@@ -18,23 +19,31 @@ const FAILED_LOGIN_DELAY_MS = 600;
 /**
  * `useActionState` ile kullanılır: <form action={loginAdmin}>.
  * Başarılı girişte cookie set edilir; Next.js mevcut sayfayı aynı yanıtta yeniden çizer.
+ *
+ * Hız sınırı (üç katman: Vercel Firewall kuralı varsa o, örnek başına bellek freni, ve tüm
+ * örnekler için ortak veritabanı sayacı — migration 011) yalnızca HATALI denemeleri reddeder.
+ * Anahtar her istekte sabit zamanlı karşılaştırılır ve DOĞRU anahtar kilit varken de kabul
+ * edilir: salondaki herkes tek IP'den çıkarken birinin hatalı denemeleri yönetmeni dışarıda
+ * bırakmamalı. Kaba kuvvete karşı asıl koruma uzun, rastgele ADMIN_SECRET_KEY'dir; sayaçlar
+ * deneme hacmini ve maliyetini sınırlar.
  */
 export async function loginAdmin(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   return run(async () => {
-    // Ortak (tüm sunucu örnekleri) Vercel Firewall sayacı + örnek başına bellek freni
-    if ((await isAdminLoginRateLimited()) || (await isLoginLocked())) throw new ActionError("LOGIN_LOCKED");
-
     const secret = formData.get("secret");
-    if (typeof secret !== "string" || secret.length === 0 || secret.length > 512 || !isValidAdminSecret(secret)) {
-      await recordFailedLogin();
-      // Sabit gecikme: otomatik denemeleri yavaşlatır, zamanlama farkı bırakmaz.
-      await new Promise((r) => setTimeout(r, FAILED_LOGIN_DELAY_MS));
-      throw new ActionError("INVALID_CREDENTIALS");
+    const valid = typeof secret === "string" && secret.length > 0 && secret.length <= 512 && isValidAdminSecret(secret);
+
+    if (valid) {
+      await Promise.all([clearFailedLogins(), clearFailedLoginsShared()]);
+      await createAdminSession();
+      return null;
     }
 
-    await clearFailedLogins();
-    await createAdminSession();
-    return null;
+    // Hatalı deneme: önce mevcut kilit durumu okunur, sonra bu deneme sayılır
+    const [limited, lockedHere, lockedShared] = await Promise.all([isAdminLoginRateLimited(), isLoginLocked(), isLoginLockedShared()]);
+    await Promise.all([recordFailedLogin(), recordFailedLoginShared()]);
+    // Sabit gecikme: otomatik denemeleri yavaşlatır, zamanlama farkı bırakmaz.
+    await new Promise((r) => setTimeout(r, FAILED_LOGIN_DELAY_MS));
+    throw new ActionError(limited || lockedHere || lockedShared ? "LOGIN_LOCKED" : "INVALID_CREDENTIALS");
   });
 }
 

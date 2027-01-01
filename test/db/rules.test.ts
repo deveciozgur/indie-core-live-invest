@@ -92,6 +92,7 @@ beforeEach(async () => {
   await db.rows("select public.reset_event_data(true)");
   await db.rows("delete from public.startups where true");
   await db.rows("delete from public.error_events where true");
+  await db.rows("delete from public.admin_login_attempts where true");
   await setConfig(
     "investment_scope = 'ALL_STARTUPS', initial_budget = 1000000, stage_mode = 'LOBBY_QR', active_startup_id = null, registration_open = true",
   );
@@ -601,5 +602,62 @@ describe("hata kaydı (migration 010)", () => {
     expect(await db.errorOf(LOG, ["client", "/", "x", "", ""], "anon")).toMatch(/permission denied for function/);
     expect(await db.errorOf("select public.clear_error_events()", [], "anon")).toMatch(/permission denied for function/);
     expect(await events()).toHaveLength(1);
+  });
+});
+
+describe("admin girişi deneme sayacı (migration 011)", () => {
+  const KEY_A = "a".repeat(64);
+  const KEY_B = "b".repeat(64);
+  const fail = async (key: string) => (await db.one<{ locked: boolean }>("select public.admin_login_failed($1) as locked", [key])).locked;
+  const locked = async (key: string) => (await db.one<{ locked: boolean }>("select public.admin_login_locked($1) as locked", [key])).locked;
+  const rowsOf = () => db.rows<{ key: string; count: number }>("select key, count from public.admin_login_attempts order by key");
+
+  it("dört hatalı deneme kilitlemez, beşincisi kilitler", async () => {
+    for (let i = 0; i < 4; i++) expect(await fail(KEY_A)).toBe(false);
+    expect(await locked(KEY_A)).toBe(false);
+    expect(await fail(KEY_A)).toBe(true);
+    expect(await locked(KEY_A)).toBe(true);
+    expect(await rowsOf()).toEqual([{ key: KEY_A, count: 5 }]);
+  });
+
+  it("sayaçlar anahtara özeldir", async () => {
+    for (let i = 0; i < 5; i++) await fail(KEY_A);
+    expect(await locked(KEY_B)).toBe(false);
+    expect(await fail(KEY_B)).toBe(false);
+  });
+
+  it("on dakika dolunca kilit kalkar ve sayaç baştan başlar", async () => {
+    for (let i = 0; i < 6; i++) await fail(KEY_A);
+    await db.rows("update public.admin_login_attempts set window_start = now() - interval '11 minutes' where true");
+    expect(await locked(KEY_A)).toBe(false);
+    expect(await fail(KEY_A)).toBe(false);
+    expect(await rowsOf()).toEqual([{ key: KEY_A, count: 1 }]);
+  });
+
+  it("başarılı giriş sayacı siler", async () => {
+    for (let i = 0; i < 5; i++) await fail(KEY_A);
+    await db.rows("select public.admin_login_clear($1)", [KEY_A]);
+    expect(await locked(KEY_A)).toBe(false);
+    expect(await rowsOf()).toHaveLength(0);
+  });
+
+  it("geçersiz anahtar sayılmaz; bir günden eski satırlar silinir", async () => {
+    expect(await fail("kisa")).toBe(false);
+    expect(await rowsOf()).toHaveLength(0);
+
+    await fail(KEY_A);
+    await db.rows("update public.admin_login_attempts set window_start = now() - interval '2 days' where true");
+    await fail(KEY_B);
+    expect((await rowsOf()).map((r) => r.key)).toEqual([KEY_B]);
+  });
+
+  it("tarayıcı anahtarı tabloya ve RPC'lere erişemez", async () => {
+    await fail(KEY_A);
+    expect(await db.errorOf("select 1 from public.admin_login_attempts", [], "anon")).toMatch(/permission denied/);
+    expect(await db.errorOf("delete from public.admin_login_attempts where true", [], "anon")).toMatch(/permission denied/);
+    for (const fn of ["admin_login_failed", "admin_login_locked", "admin_login_clear"]) {
+      expect(await db.errorOf(`select public.${fn}($1)`, [KEY_A], "anon")).toMatch(/permission denied for function/);
+    }
+    expect(await rowsOf()).toEqual([{ key: KEY_A, count: 1 }]);
   });
 });

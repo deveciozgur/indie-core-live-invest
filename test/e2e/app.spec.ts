@@ -232,3 +232,38 @@ test("hata kaydı: tarayıcı hatası temizlenerek kaydedilir, tekrarında sayı
   await expect(page.getByText("Kayıtlı hata yok.")).toBeVisible();
   expect(await events()).toHaveLength(0);
 });
+
+test("admin: art arda hatalı anahtar kilitlenir, doğru anahtar kilit varken de girer", async ({ page, request }) => {
+  test.setTimeout(90_000);
+  const attempts = async () =>
+    Number((await sql<{ n: number }>(request, "select coalesce(sum(count), 0)::int as n from public.admin_login_attempts"))[0]!.n);
+
+  await page.goto("/admin");
+  const key = page.getByLabel("Yönetici anahtarı");
+  const lockedMessage = page.getByText(/Çok fazla hatalı deneme/);
+
+  // Kilit mesajı görünene kadar hatalı dene (sunucu belleğindeki fren önceki testlerden
+  // deneme taşıyabilir; ortak sayaç her denemeyi sayar)
+  let tries = 0;
+  while (tries < 8 && !(await lockedMessage.isVisible())) {
+    tries += 1;
+    const submit = page.getByRole("button", { name: "Giriş Yap" });
+    await expect(submit).toBeEnabled();
+    await key.fill(`yanlis-anahtar-${tries}-000000`);
+    await submit.click();
+    await expect.poll(attempts).toBe(tries);
+    // Yanıt gelene kadar düğme kapalıdır; açılınca bu denemenin mesajı ekrandadır
+    await expect(submit).toBeEnabled();
+    await expect(page.getByText(/Yönetici anahtarı hatalı|Çok fazla hatalı deneme/)).toBeVisible();
+  }
+  await expect(lockedMessage).toBeVisible();
+  expect(tries).toBeGreaterThanOrEqual(5);
+  expect(tries).toBeLessThanOrEqual(6);
+  await expect(page.getByRole("button", { name: "Çıkış yap" })).toHaveCount(0);
+
+  // Kilit hatalı denemeler içindir: doğru anahtar girer ve sayaç sıfırlanır
+  await key.fill(ADMIN_KEY);
+  await page.getByRole("button", { name: "Giriş Yap" }).click();
+  await expect(page.getByRole("button", { name: "Çıkış yap" })).toBeVisible();
+  expect(await attempts()).toBe(0);
+});

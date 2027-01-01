@@ -232,6 +232,7 @@ export async function startFakeSupabase(port: number = FAKE_SUPABASE_PORT): Prom
       await pg.query("select public.reset_event_data(true)");
       await pg.exec("delete from public.startups where true");
       await pg.exec("delete from public.error_events where true");
+      await pg.exec("delete from public.admin_login_attempts where true");
       await pg.exec(
         `update public.event_config set investment_scope = 'ALL_STARTUPS', initial_budget = 1000000, sound_enabled = true,
            ticker_message = null, join_alert_per_min = 60, admin_sessions_valid_after = 'epoch' where id = 1`,

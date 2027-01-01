@@ -221,6 +221,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      admin_login_attempts: {
+        Row: { key: string; count: number; window_start: string };
+        Insert: { key: string; count?: number; window_start?: string };
+        Update: { key?: string; count?: number; window_start?: string };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -307,6 +313,18 @@ export type Database = {
       clear_error_events: {
         Args: Record<PropertyKey, never>;
         Returns: number;
+      };
+      admin_login_failed: {
+        Args: { p_key: string };
+        Returns: boolean;
+      };
+      admin_login_locked: {
+        Args: { p_key: string };
+        Returns: boolean;
+      };
+      admin_login_clear: {
+        Args: { p_key: string };
+        Returns: undefined;
       };
     };
     Enums: {
