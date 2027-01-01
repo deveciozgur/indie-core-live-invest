@@ -36,17 +36,31 @@ export function fire(rank: PodiumRank) {
   loop();
 }
 
-/** 4. ve sonrası — alttan üste açılır (`step`: açılmış satır sayısı). */
+/**
+ * 4. ve sonrası — alttan üste açılır (`step`: açılmış satır sayısı).
+ *
+ * Satır yüksekliği girişim sayısına göre küçülür (en çok 84 px): liste, ödül satırı açıkken
+ * kalan alana (652 px) sığmak zorunda; 12 girişimde 9 satır sabit 84 px ile alttan taşıyor ve
+ * ödüllerin altında kalıyordu. Satır bir boyut kapsayıcısıdır; içindeki logo, yazı ve çubuk
+ * ölçüleri `cqh` (satır yüksekliğinin yüzdesi) ile verilir, yani satırla birlikte küçülür.
+ * Dikey (tall) düzende satırlar 84 px kalır.
+ */
 export function RevealRestList({ rest, step, max }: { rest: Startup[]; step: number; max: number }) {
   return (
-    <ol className="flex flex-col justify-end gap-[14px] pb-[10px] tall:order-2 tall:justify-start">
+    <ol
+      className={cn(
+        "flex max-h-[652px] min-h-0 flex-col justify-end self-end pb-[10px] tall:order-2 tall:max-h-none tall:justify-start tall:self-auto",
+        rest.length > 6 ? "gap-[8px]" : "gap-[14px]",
+      )}
+      style={{ height: "100%" }}
+    >
       {rest.map((s, i) => {
         const rank = i + 4;
         // Sonuncu ilk açılır: rest.length - i'inci adımda
         const revealed = step >= rest.length - i;
         return (
-          <li key={s.id} className="flex h-[84px] items-center gap-[20px]">
-            <span className="w-[64px] text-right text-[34px] font-black text-zinc-500 tabular">#{rank}</span>
+          <li key={s.id} className="flex max-h-[84px] min-h-0 flex-1 items-center gap-[20px] [container-type:size] tall:h-[84px] tall:flex-none">
+            <span className="w-[64px] text-right text-[length:40cqh] font-black text-zinc-500 tabular">#{rank}</span>
             {/* AnimatePresence mode="wait" bilerek yok: yer tutucunun çıkışını beklemek,
                 tarayıcı kareleri kısarsa açılışı geciktiriyordu. Doğrudan değiştirilir. */}
             {revealed ? (
@@ -57,10 +71,10 @@ export function RevealRestList({ rest, step, max }: { rest: Startup[]; step: num
                   transition={{ type: "spring", stiffness: 160, damping: 18 }}
                   className="flex flex-1 items-center gap-[18px]"
                 >
-                  <StartupLogo startup={s} className="size-[64px] text-[24px]" rounded="rounded-[16px]" />
+                  <StartupLogo startup={s} className="size-[76cqh] text-[length:28cqh]" rounded="rounded-[19cqh]" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-display text-[30px] font-bold leading-tight">{s.name}</p>
-                    <div className="mt-[8px] h-[14px] overflow-hidden rounded-full bg-white/[0.06]">
+                    <p className="truncate font-display text-[length:36cqh] font-bold leading-tight">{s.name}</p>
+                    <div className="mt-[9cqh] h-[16cqh] overflow-hidden rounded-full bg-white/[0.06]">
                       <motion.div
                         className="h-full rounded-full bg-gradient-to-r from-violet-600 to-violet-400"
                         initial={{ width: 0 }}
@@ -69,12 +83,12 @@ export function RevealRestList({ rest, step, max }: { rest: Startup[]; step: num
                       />
                     </div>
                   </div>
-                  <span className="w-[170px] text-right font-display text-[32px] font-bold text-zinc-100 tabular">
+                  <span className="w-[170px] text-right font-display text-[length:38cqh] font-bold text-zinc-100 tabular">
                     <AnimatedNumber value={s.total_raised} short stiffness={45} />
                   </span>
                 </motion.div>
               ) : (
-                <div key="h" className="h-[64px] flex-1 rounded-[16px] border border-dashed border-white/10 bg-white/[0.02]" />
+                <div key="h" className="h-[76cqh] flex-1 rounded-[19cqh] border border-dashed border-white/10 bg-white/[0.02]" />
               )}
           </li>
         );
@@ -116,7 +130,7 @@ export function RevealPodium({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       // Yay (spring) geçişi yalnızca 2 kare destekler → tek hedef, sıçrama yaydan gelir
                       transition={{ type: "spring", stiffness: 200, damping: justRevealed ? 9 : 14 }}
-                      className="flex w-full flex-col items-center gap-[12px]"
+                      className={cn("flex w-full flex-col items-center", s.name.length > 20 ? "gap-[8px]" : "gap-[12px]")}
                     >
                       {/* Taç logonun köşesinde: üstte ayrı satır olsaydı başlık alanına taşıyordu */}
                       <div className="relative">
@@ -125,7 +139,17 @@ export function RevealPodium({
                           <Crown className="absolute -top-[34px] -right-[30px] size-[60px] rotate-[18deg] text-yellow-300 drop-shadow-[0_0_20px_rgba(250,204,21,0.8)]" />
                         )}
                       </div>
-                      <p className={cn("max-w-full truncate font-display font-bold", s.name.length > 15 ? "text-[26px]" : "text-[34px]")}>{s.name}</p>
+                      {/* 20 karakterden uzun adlar iki satıra bölünür (tek satırda "…" ile kesiliyordu) */}
+                      <p
+                        className={cn(
+                          "max-w-full font-display font-bold",
+                          s.name.length > 20
+                            ? "line-clamp-2 text-[24px] leading-[1.15] text-balance"
+                            : cn("truncate", s.name.length > 15 ? "text-[26px]" : "text-[34px]"),
+                        )}
+                      >
+                        {s.name}
+                      </p>
                       <p className={cn("font-display text-[40px] font-bold tabular", p.text)}>
                         <AnimatedNumber value={s.total_raised} short stiffness={40} />
                       </p>

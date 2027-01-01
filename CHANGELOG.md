@@ -5,6 +5,11 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2027-01-01
 
+- fix: the stage fits 12 startups. Found by entering the real list (12 studios) and viewing each scene at 16:9:
+  - reveal: the list of places 4–12 ran off the bottom and sat under the awards row; its rows now shrink with the number of startups (at most 84 px) and always leave room for the awards;
+  - ranking suspense: 88 px logos overlapped in 44 px rows and names were cut with "…"; logo, text and bar sizes now follow the row height;
+  - podium: names longer than 20 characters wrap to two lines instead of being cut.
+- chore: the live startup list is now the 12 Demo Day studios (names, studios and Turkish taglines taken from the Demo Day playlist); the five demo startups were removed after a backup. No logos yet, so initials are shown.
 - docs: the runbook's deferred-work line lists what is still open (Sentry, Vercel Pro, a second Supabase project, browser end-to-end tests, ESLint on TypeScript 7) and drops what is done (dependency upgrades, component splits, the load test).
 - chore(deps): type checking moves to TypeScript 7.1.2 (`npm run typecheck`, via the `@typescript/native` alias). ESLint and `next build` keep the TypeScript 6 API through `@typescript/typescript6` (6.0.3, replaces 5.9.3), because `typescript-eslint` and `eslint-config-next` accept only `<6.1`; this is the side-by-side setup from the TypeScript 7 announcement. `@types/node` 24 → 26 (the runtime stays on Node 24.x). No code change was needed; tests, both type checks, lint and build pass.
 - chore(deps): `radix-ui` 1.9.1 → 1.10.1 (Dependabot #8). Tests, typecheck, lint and build pass; the admin panel's switches and the startup edit dialog were checked in a local run.

@@ -10,6 +10,8 @@ import { Eyebrow } from "./shared";
 /**
  * LEADERBOARD_SUSPENSE — girişimler SUNUM SIRASIYLA listelenir (sıralama ipucu
  * vermemek için), miktarlar kayan şifreli karakterlerle gizlenir. Bar uzunlukları da sahtedir ve eşittir.
+ * Satır yüksekliği girişim sayısına göre küçülür (`--row`); logo, yazı ve çubuk ölçüleri ona
+ * göre sınırlanır (12 girişimde 88 px'lik logolar 44 px'lik satırlarda üst üste biniyordu).
  * Not: gerçek rakamlar DOM'a hiç yazılmaz (bulanıklaştırılmış metin bile değil); kayan
  * "şifreli" rakamlar tamamen rastgeledir.
  */
@@ -36,14 +38,20 @@ export function SuspenseScene() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: i * 0.12, type: "spring", stiffness: 120, damping: 18 }}
             className="flex items-center gap-[28px] tall:gap-[20px]"
-            style={{ height: rowH }}
+            style={{ height: rowH, "--row": `${rowH}px` } as React.CSSProperties}
           >
             <span className="grid w-[70px] shrink-0 place-items-center text-zinc-500 tall:w-[40px]">
-              <Lock className="size-[34px] tall:size-[28px]" />
+              <Lock className="size-[min(34px,calc(var(--row)*0.6))] tall:size-[min(28px,calc(var(--row)*0.6))]" />
             </span>
-            <StartupLogo startup={s} className="size-[88px] shrink-0 text-[32px] tall:size-[72px] tall:text-[26px]" rounded="rounded-[22px]" />
-            <span className="w-[440px] shrink-0 truncate font-display text-[44px] font-bold tall:w-[330px] tall:text-[38px]">{s.name}</span>
-            <div className="relative h-[56px] flex-1 overflow-hidden rounded-full bg-white/[0.06]">
+            <StartupLogo
+              startup={s}
+              className="size-[min(88px,var(--row))] shrink-0 text-[length:calc(min(88px,var(--row))*0.36)] tall:size-[min(72px,var(--row))] tall:text-[length:calc(min(72px,var(--row))*0.36)]"
+              rounded="rounded-[calc(min(88px,var(--row))*0.25)]"
+            />
+            <span className="w-[440px] shrink-0 truncate font-display text-[length:min(44px,calc(var(--row)*0.68))] font-bold tall:w-[330px] tall:text-[length:min(38px,calc(var(--row)*0.68))]">
+              {s.name}
+            </span>
+            <div className="relative h-[min(56px,calc(var(--row)-12px))] flex-1 overflow-hidden rounded-full bg-white/[0.06]">
               <motion.div
                 className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-zinc-700 to-zinc-500"
                 initial={{ width: "0%" }}
@@ -53,7 +61,7 @@ export function SuspenseScene() {
                 <div className="animate-shimmer absolute inset-0" />
               </motion.div>
             </div>
-            <span className="w-[300px] shrink-0 text-right font-display text-[48px] font-bold text-violet-200/80 tabular tall:w-[190px] tall:text-[38px]">
+            <span className="w-[300px] shrink-0 text-right font-display text-[length:min(48px,calc(var(--row)*0.72))] font-bold text-violet-200/80 tabular tall:w-[190px] tall:text-[length:min(38px,calc(var(--row)*0.72))]">
               <Scramble seed={i} /> <span className="text-zinc-500">$IC</span>
             </span>
           </motion.li>

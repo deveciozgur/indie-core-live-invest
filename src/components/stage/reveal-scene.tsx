@@ -129,7 +129,8 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
       {/* Yatay: liste | kürsü (oranlar 16:10…21:9 arası esner). Dikey: kürsü üstte, liste altta */}
       <div
         className={cn(
-          "grid min-h-0 flex-1 gap-[64px] tall:grid-cols-1 tall:grid-rows-[auto_auto] tall:content-center tall:gap-[56px]",
+          // Tek satır minmax(0,1fr): liste ızgarayı büyütemez, kendi satırlarını küçültür (RevealRestList)
+          "grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-[64px] tall:grid-cols-1 tall:grid-rows-[auto_auto] tall:content-center tall:gap-[56px]",
           rest.length > 0 ? "grid-cols-[minmax(0,46fr)_minmax(0,54fr)]" : "grid-cols-1",
         )}
       >
