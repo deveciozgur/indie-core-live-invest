@@ -1,4 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { pathToFileURL } from "node:url";
 import type { PGlite } from "@electric-sql/pglite";
 import { openMigratedDb } from "../db/pglite";
 import { ANON_KEY, FAKE_SUPABASE_PORT, SERVICE_KEY } from "./env";
@@ -15,6 +16,7 @@ import { ANON_KEY, FAKE_SUPABASE_PORT, SERVICE_KEY } from "./env";
  * sahne ve admin yoklama yedeğiyle çalışır.
  *
  * Test yardımcıları: POST /__e2e/reset (temiz durum + girişimler), POST /__e2e/sql.
+ * Elle deneme için aynı sunucuyu `npm run dev:fake` da kullanır (scripts/dev-fake.ts).
  */
 
 const TABLES = new Set(["startups", "event_config", "investors", "investments"]);
@@ -113,7 +115,8 @@ function pgError(e: unknown): HttpError {
   return new HttpError(status, { code, message: err.message ?? "hata", details: null, hint: null });
 }
 
-async function main() {
+/** Sahte Supabase'i başlatır; dinlemeye başlayınca çözülür. */
+export async function startFakeSupabase(port: number = FAKE_SUPABASE_PORT): Promise<void> {
   const pg: PGlite = await openMigratedDb();
 
   // Tek bağlantı: `set role` + sorgu + `reset role` başka bir istekle karışmasın
@@ -279,9 +282,16 @@ async function main() {
     })();
   });
 
-  server.listen(FAKE_SUPABASE_PORT, "127.0.0.1", () => {
-    console.log(`sahte Supabase hazır: http://127.0.0.1:${FAKE_SUPABASE_PORT}`);
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, "127.0.0.1", () => {
+      console.log(`sahte Supabase hazır: http://127.0.0.1:${port}`);
+      resolve();
+    });
   });
 }
 
-void main();
+// Doğrudan çalıştırıldığında (Playwright: `tsx test/e2e/fake-supabase.ts`) varsayılan portta başlar
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  void startFakeSupabase();
+}
