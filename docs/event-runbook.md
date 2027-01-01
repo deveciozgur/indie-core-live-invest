@@ -8,6 +8,7 @@ Canlı Demo Day için adım adım kontrol listesi. Teknik ayrıntılar: `README.
 - [ ] **Supabase projesi aktif mi?** Supabase → `invest-gamedev-ist` (`onerbrksmucgiywyxcna`) → durum `ACTIVE_HEALTHY`. (Free plan 1 hafta hareketsiz projeyi duraklatır; GitHub Actions'taki **Uptime** işi 6 saatte bir `/api/health`'i çağırarak bunu önler — Actions sekmesinde son çalışmaların yeşil olduğunu kontrol edin.)
 - [ ] **Admin anahtarı** Vercel → Settings → Environment Variables → `ADMIN_SECRET_KEY` ≥ 32 rastgele karakter. Değiştirirseniz yeniden deploy gerekir.
 - [ ] **Girişimler** Admin → Girişimler: adlar, logolar, sunum sırası.
+- [ ] **Migration'lar uygulandı mı?** `supabase/migrations/README.md` tablosunda "Applied" sütunu; 010 (hata kaydı) ve 011 (giriş sayacı) uygulanmadıysa özellikler sessizce kapalı kalır, uygulama çalışmaya devam eder.
 - [ ] **Prova** (birkaç gerçek telefon + sahne ekranı): Lobi → Sunum (yatırım) → Kilit → Bekleyiş → Açıklama. Sesleri ve QR'ı salonda deneyin.
 - [ ] **Provadan sonra sıfırla** (aşağıda).
 
@@ -29,6 +30,7 @@ Canlı Demo Day için adım adım kontrol listesi. Teknik ayrıntılar: `README.
 
 - Şüpheli takma ad / toplu katılım: Admin → Yatırımcılar → engelle (+ "yatırımları geçersiz kıl", varsayılan). Açıklama sırasında geçersiz kılma reddedilir — gerekiyorsa açıklamadan **önce** yapın.
 - Bir admin cihazı kaybolursa: Admin → Sistem → **Diğer oturumları kapat**.
+- Beklenmeyen bir davranış olursa: Admin → Sistem → **Son hatalar** (tarayıcı ve sunucu hataları, kişisel veri içermez). Kart kendiliğinden yenilenmez; "Yenile"ye basın.
 - Telefon "bağlantı sorunu" derse: bakiye sunucudan yeniden çekilir; kullanıcı bakiyesini kontrol edip tekrar dener.
 - Açıklamaya geçmeden önce **Kilit** (VOTING_LOCKED) adımını atlamayın: son saniye yatırımları kapanır, açıklama taze toplamlarla başlar.
 
@@ -45,4 +47,8 @@ Canlı Demo Day için adım adım kontrol listesi. Teknik ayrıntılar: `README.
 
 - [ ] Admin → Sistem → **Etkinlik raporu (CSV)** indirin.
 - [ ] `npm run backup` ile son durumu yedekleyin.
-- [ ] Ertelenen işler: Sentry (hata izleme), Vercel Pro (`admin-login` hız sınırı kuralı + Skew Protection), ikinci Supabase projesi (deneme veritabanı).
+- [ ] Admin → Sistem → **Son hatalar** kartına bakın; not aldıktan sonra temizleyin.
+- [ ] Ertelenen işler:
+  - **Sürüm karşılaştırıp kendiliğinden yenileme** (Vercel Pro'daki Skew Protection'ın yerine): sayfa kendi sürümünü sunucununkiyle karşılaştırır, farklıysa yatırım yapılmıyorken yenilenir. Bilerek etkinlik sonrasına bırakıldı: hatalı bir otomatik yenileme etkinlik günü tüm telefonları etkilerdi, etkinlik günü deploy da yapılmıyor. Bugünkü kurtarma (`reloadIfStaleDeploy`) yerinde.
+  - **Docker ile gerçek yerel Supabase** (isteğe bağlı): yalnızca Realtime'ı sınamak gerekirse. Elle deneme için `npm run dev:fake` yeterli.
+- Ücretli hizmet gerektirmeden çözülenler (Ocak 2027): hata izleme → yerleşik hata kaydı (Son hatalar); admin girişi hız sınırı → veritabanındaki ortak sayaç; deneme veritabanı → `npm run dev:fake` ve tarayıcı testlerindeki sahte Supabase.
