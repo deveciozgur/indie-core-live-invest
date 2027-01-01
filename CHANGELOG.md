@@ -3,6 +3,10 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2027-01-02
+
+- feat: logos for the 12 startups. Square 384 px tiles cut from the studios' Deep Jam one-pagers are served from `public/logos/` and set as `logo_url` on the live startups (wordmarks on their own background colour; for Huginn, Dungeon for Bosses and Nightmare, whose one-pagers have no designed logo, a square crop of the game art).
+
 ## 2027-01-01
 
 - test: browser end-to-end tests (`npm run test:e2e`, Playwright, also a new `e2e` job in CI). Five flows run in a real browser: join and invest on the phone (balance, database rows, session kept after reload); registration closed for new devices while registered ones continue; a wrong admin key is refused; the admin starts a pitch and locks voting and the phone can no longer invest; the stage lobby counter and the reveal announce the champion. They never touch the live project: a small fake Supabase server (`test/e2e/fake-supabase.ts`) serves the app's queries from the in-memory PGlite database with all migrations, and the app is started on its own port with env vars pointing at it. No application code changed.
