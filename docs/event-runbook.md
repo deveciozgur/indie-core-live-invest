@@ -49,6 +49,4 @@ Canlı Demo Day için adım adım kontrol listesi. Teknik ayrıntılar: `README.
 - [ ] Admin → Sistem → **Etkinlik raporu (CSV)** indirin.
 - [ ] `npm run backup` ile son durumu yedekleyin.
 - [ ] Admin → Sistem → **Son hatalar** kartına bakın; not aldıktan sonra temizleyin.
-- [ ] Ertelenen işler:
-  - **Docker ile gerçek yerel Supabase** (isteğe bağlı): yalnızca Realtime'ı sınamak gerekirse. Elle deneme için `npm run dev:fake` yeterli.
-- Ücretli hizmet gerektirmeden çözülenler (Ocak 2027): hata izleme → yerleşik hata kaydı (Son hatalar); admin girişi hız sınırı → veritabanındaki ortak sayaç; deneme veritabanı → `npm run dev:fake` ve tarayıcı testlerindeki sahte Supabase; Skew Protection → sayfaların sürümü kendi denetleyip uygun anda yenilenmesi.
+- Ücretli hizmet gerektirmeden çözülenler (Ocak 2027): hata izleme → yerleşik hata kaydı (Son hatalar); admin girişi hız sınırı → veritabanındaki ortak sayaç; deneme veritabanı → `npm run dev:fake` ve tarayıcı testlerindeki sahte Supabase; Skew Protection → sayfaların sürümü kendi denetleyip uygun anda yenilenmesi. Realtime dahil gerçeğe en yakın deneme için Docker'daki yerel Supabase: `npm run supabase:start` + `npm run dev:local`.

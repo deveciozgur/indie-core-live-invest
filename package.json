@@ -8,6 +8,10 @@
   "scripts": {
     "dev": "next dev -p 3100",
     "dev:fake": "tsx scripts/dev-fake.ts",
+    "dev:local": "tsx scripts/dev-local.ts",
+    "supabase:start": "supabase start -x storage-api,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit",
+    "supabase:stop": "supabase stop",
+    "supabase:reset": "supabase db reset",
     "build": "next build",
     "start": "next start",
     "lint": "oxlint --type-aware",
@@ -59,6 +63,7 @@
     "oxlint": "1.100.0",
     "oxlint-tsgolint": "7.1.2000",
     "shadcn": "^4.24.1",
+    "supabase": "3.8.0",
     "tailwindcss": "4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",

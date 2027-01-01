@@ -4,8 +4,12 @@
     "deny": [
       "Bash(*supabase* config *push*)",
       "Bash(*supabase* db *push*)",
+      "Bash(*supabase* *--remote*)",
+      "Bash(*supabase* link*)",
       "PowerShell(*supabase* config *push*)",
-      "PowerShell(*supabase* db *push*)"
+      "PowerShell(*supabase* db *push*)",
+      "PowerShell(*supabase* *--remote*)",
+      "PowerShell(*supabase* link*)"
     ]
   }
 }

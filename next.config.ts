@@ -22,7 +22,8 @@ const securityHeaders = [
 function supabaseOrigins(): string {
   try {
     const url = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
-    return `${url.origin} wss://${url.host}`;
+    // Canlı (https) → wss; yerel Supabase (http://127.0.0.1, `npm run dev:local`) → ws
+    return `${url.origin} ${url.protocol === "http:" ? "ws" : "wss"}://${url.host}`;
   } catch {
     return "https://*.supabase.co wss://*.supabase.co";
   }

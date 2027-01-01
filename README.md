@@ -47,6 +47,8 @@ npm run dev / build / lint / typecheck
 npm test                             # unit tests (Vitest) + SQL rule tests on an in-memory Postgres (PGlite); never touches Supabase
 npm run test:e2e                     # browser end-to-end tests (Playwright) against a fake in-memory Supabase; never touches the live project
 npm run dev:fake                     # manual testing: the app on port 3110 against a fake in-memory Supabase (demo data, nothing is saved, never the live project)
+npm run supabase:start               # optional: a real local Supabase in Docker (migrations + seed applied); supabase:stop, supabase:reset
+npm run dev:local                    # the app on port 3120 against that local Supabase (with Realtime); never the live project
 npm run seed -- --investors 150      # demo startups + 150 fake investors and investments
 npm run simulate -- --rate 40        # live investment stream, ~40 per second (Ctrl+C)
 npm run stress                       # concurrency stress test (see below); refuses if real investors exist
