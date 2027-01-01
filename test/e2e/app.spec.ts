@@ -267,3 +267,84 @@ test("admin: art arda hatalı anahtar kilitlenir, doğru anahtar kilit varken de
   await expect(page.getByRole("button", { name: "Çıkış yap" })).toBeVisible();
   expect(await attempts()).toBe(0);
 });
+
+/** Sunucu yeni bir sürüm bildiriyormuş gibi yapar (sayfanın kendi sürümü "e2e-build-1"). */
+async function pretendNewDeployment(target: Page) {
+  await target.route("**/api/version", (route) => route.fulfill({ json: { build: "e2e-build-2" } }));
+}
+
+/** Sayfanın kaç kez yeniden yüklendiğini sayar. */
+function countLoads(target: Page) {
+  const state = { loads: 0 };
+  target.on("load", () => (state.loads += 1));
+  return state;
+}
+
+test("sürüm denetimi (telefon): yazarken ve yatırım beklerken yenilenmez, sonra bir kez yenilenir", async ({ browser, request }) => {
+  const phone = await newPhone(browser);
+  await join(phone, "Sürüm Deneme");
+  await phone.getByRole("button", { name: /E2E Beta/ }).click();
+
+  // Yatırım isteğini 5 sn geciktir: bu sürede "bekleyen yatırım" vardır
+  await phone.route("**/*", async (route) => {
+    const req = route.request();
+    if (req.method() === "POST" && req.headers()["next-action"]) await new Promise((r) => setTimeout(r, 5_000));
+    await route.continue();
+  });
+  const state = countLoads(phone);
+
+  // 1) Tutar alanına yazılıyor: yeni sürüm görülse de yenilenmez
+  // (tıklama yerine odak: geliştirme modundaki Next.js göstergesi alanın köşesini örtüyor)
+  await phone.getByLabel("Yatırım tutarı").focus();
+  await phone.getByLabel("Yatırım tutarı").pressSequentially("12");
+  await pretendNewDeployment(phone);
+  await phone.waitForTimeout(4_000);
+  expect(state.loads).toBe(0);
+
+  // 2) Yatırım gönderildi, yanıt bekleniyor: dokunulmasa da yenilenmez
+  await phone.getByRole("button", { name: "50K $IC yatırım yap", exact: true }).click();
+  await phone.waitForTimeout(3_500);
+  expect(state.loads).toBe(0);
+
+  // 3) Yanıt geldi ve ekran sakin: bir kez yenilenir, yatırım kaybolmaz ve çift yazılmaz
+  await expect.poll(() => state.loads, { timeout: 20_000 }).toBe(1);
+  await expect(phone.getByText("950.000")).toBeVisible();
+  const investments = await sql<{ amount: number }>(request, "select amount from public.investments");
+  expect(investments.map((i) => Number(i.amount))).toEqual([50_000]);
+
+  // 4) Sunucu hâlâ farklı sürüm bildirse de aynı sekme yeniden yenilenmez (döngü koruması)
+  await phone.waitForTimeout(6_000);
+  expect(state.loads).toBe(1);
+});
+
+test("sürüm denetimi (sahne ve admin): sahne yalnızca lobide yenilenir, admin yalnızca uyarı gösterir", async ({ page, browser, request }) => {
+  await sql(
+    request,
+    "update public.event_config set stage_mode = 'PITCHING', active_startup_id = (select id from public.startups where name = 'E2E Alfa') where id = 1",
+  );
+
+  const stageContext = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: "tr-TR" });
+  const stage = await stageContext.newPage();
+  await guard(stage);
+  await stage.goto("/stage");
+  await expect(stage.getByText("E2E Alfa").first()).toBeVisible();
+  const stageState = countLoads(stage);
+  await pretendNewDeployment(stage);
+
+  // Sunum sürerken sahne yenilenmez
+  await stage.waitForTimeout(6_000);
+  expect(stageState.loads).toBe(0);
+
+  // Lobiye dönünce yenilenir
+  await sql(request, "update public.event_config set stage_mode = 'LOBBY_QR', active_startup_id = null where id = 1");
+  await expect.poll(() => stageState.loads, { timeout: 25_000 }).toBe(1);
+  await expect(stage.getByText("Salondaki yatırımcı")).toBeVisible();
+
+  // Admin: uyarı çıkar, sayfa kendiliğinden yenilenmez
+  await adminLogin(page);
+  const adminState = countLoads(page);
+  await pretendNewDeployment(page);
+  await expect(page.getByText("Yeni sürüm yayında")).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(5_000);
+  expect(adminState.loads).toBe(0);
+});

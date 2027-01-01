@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Maximize, Volume2, VolumeX, WifiOff } from "lucide-react";
 import { useEventSync } from "@/hooks/use-event-sync";
+import { useVersionCheck } from "@/hooks/use-version-check";
 import { useEventStats } from "@/hooks/use-event-stats";
 import { useStageFeed, type FeedItem } from "@/hooks/use-stage-feed";
 import { SITE_URL } from "@/lib/site-url";
@@ -17,8 +18,12 @@ import { StageCanvas, useStageHeight } from "./stage-canvas";
 import { SuspenseScene } from "./suspense-scene";
 import { TICKER_H, TickerBand } from "./ticker-band";
 
+/** Sahne yalnızca lobi (QR) modunda yenilenir: sunum, bekleyiş ve açıklama asla kesilmez. */
+const stageAllowsReload = () => useEventStore.getState().config?.stage_mode === "LOBBY_QR";
+
 export function StageApp() {
   useEventSync({ mode: "display", startupsPollMs: 1000 });
+  useVersionCheck({ screenAllows: stageAllowsReload });
   const config = useEventStore((s) => s.config);
   const stats = useEventStats(2000, 14, config?.data_version);
   const connection = useEventStore((s) => s.status);

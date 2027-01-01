@@ -24,6 +24,7 @@ Canlı Demo Day için adım adım kontrol listesi. Teknik ayrıntılar: `README.
 
 - [ ] Sahne **Lobi (QR)** modunda. Admin telemetri: Realtime "bağlı", "Yeni katılım / dk" izleniyor.
 - [ ] **Deploy yok.** (Yeni build Server Action kimliklerini değiştirir; telefonlar bir kez yenilenerek kurtulur ama risk almayın.)
+- Yine de bir deploy olursa: telefonlar birkaç dakika içinde, yatırım yapılmıyorken ve ekrana dokunulmuyorken kendiliğinden yenilenir; sahne yalnızca Lobi modundayken yenilenir; admin'de "Yeni sürüm yayında" uyarısı çıkar, **Yenile**'ye uygun bir anda siz basarsınız. Otomatik yenilemeyi kapatmak gerekirse Vercel'de `NEXT_PUBLIC_AUTO_RELOAD=off` ekleyip yeniden deploy edin.
 - [ ] Oturma tamamlanınca **Admin → Sistem → Yeni katılım: kapalı**. (Oylama kilitlenince zaten kendiliğinden kapanır.)
 
 ## Şov sırasında
@@ -49,6 +50,5 @@ Canlı Demo Day için adım adım kontrol listesi. Teknik ayrıntılar: `README.
 - [ ] `npm run backup` ile son durumu yedekleyin.
 - [ ] Admin → Sistem → **Son hatalar** kartına bakın; not aldıktan sonra temizleyin.
 - [ ] Ertelenen işler:
-  - **Sürüm karşılaştırıp kendiliğinden yenileme** (Vercel Pro'daki Skew Protection'ın yerine): sayfa kendi sürümünü sunucununkiyle karşılaştırır, farklıysa yatırım yapılmıyorken yenilenir. Bilerek etkinlik sonrasına bırakıldı: hatalı bir otomatik yenileme etkinlik günü tüm telefonları etkilerdi, etkinlik günü deploy da yapılmıyor. Bugünkü kurtarma (`reloadIfStaleDeploy`) yerinde.
   - **Docker ile gerçek yerel Supabase** (isteğe bağlı): yalnızca Realtime'ı sınamak gerekirse. Elle deneme için `npm run dev:fake` yeterli.
-- Ücretli hizmet gerektirmeden çözülenler (Ocak 2027): hata izleme → yerleşik hata kaydı (Son hatalar); admin girişi hız sınırı → veritabanındaki ortak sayaç; deneme veritabanı → `npm run dev:fake` ve tarayıcı testlerindeki sahte Supabase.
+- Ücretli hizmet gerektirmeden çözülenler (Ocak 2027): hata izleme → yerleşik hata kaydı (Son hatalar); admin girişi hız sınırı → veritabanındaki ortak sayaç; deneme veritabanı → `npm run dev:fake` ve tarayıcı testlerindeki sahte Supabase; Skew Protection → sayfaların sürümü kendi denetleyip uygun anda yenilenmesi.

@@ -6,6 +6,7 @@ import { Ban, IdCard, Loader2, Lock, Trophy, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { useEventSync } from "@/hooks/use-event-sync";
+import { useVersionCheck } from "@/hooks/use-version-check";
 import { useInvest } from "@/hooks/use-invest";
 import { useInvestorSession } from "@/hooks/use-investor-session";
 import { cn } from "@/lib/utils";
@@ -24,8 +25,12 @@ import { WalletHeader } from "./wallet-header";
  * lg (≥1024px) ve üstünde iki sütunlu düzene geçer (liste + yapışkan yatırım paneli + portföy).
  * Yalnızca event_config'i yoklar — 500 telefonun her yatırımda güncelleme almaması için.
  */
+/** Yeni sürüme geçmek için sayfa yenilenebilir mi: yanıtı beklenen yatırım varken ASLA. */
+const phoneAllowsReload = () => useInvestorStore.getState().pending.length === 0;
+
 export function InvestorApp() {
   useEventSync({ mode: "mobile" });
+  useVersionCheck({ screenAllows: phoneAllowsReload });
   const session = useInvestorSession();
   const invest = useInvest({ getToken: session.getToken, refresh: session.refresh });
 

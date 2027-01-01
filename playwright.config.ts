@@ -49,6 +49,9 @@ export default defineConfig({
         ADMIN_SECRET_KEY: ADMIN_KEY,
         NEXT_PUBLIC_SITE_URL: APP_URL,
         NEXT_TELEMETRY_DISABLED: "1",
+        // Sürüm denetimi testleri: sabit bir sürüm kimliği ve kısa süreler
+        E2E_BUILD_ID: "e2e-build-1",
+        NEXT_PUBLIC_VERSION_CHECK_FAST: "1",
       },
     },
   ],

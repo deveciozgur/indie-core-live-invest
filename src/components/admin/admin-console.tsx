@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useEventSync } from "@/hooks/use-event-sync";
+import { toast } from "sonner";
+import { useVersionCheck } from "@/hooks/use-version-check";
 import { useEventStats } from "@/hooks/use-event-stats";
 import { formatIC, formatShort } from "@/lib/format";
 import { stageModeMeta } from "@/lib/stage-modes";
@@ -18,8 +20,19 @@ import { SystemPanel } from "./system-panel";
 import { TelemetryStrip } from "./telemetry-strip";
 import { TickerControl } from "./ticker-control";
 
+const neverReload = () => false;
+/** Admin kendiliğinden yenilenmez (yönetmen bir işlemin ortasında olabilir); kalıcı bir uyarı gösterir. */
+const notifyNewVersion = () =>
+  toast("Yeni sürüm yayında", {
+    id: "new-version",
+    description: "Bu sekme eski sürümü kullanıyor. Uygun bir anda sayfayı yenileyin.",
+    duration: Infinity,
+    action: { label: "Yenile", onClick: () => window.location.reload() },
+  });
+
 export function AdminConsole() {
   useEventSync({ mode: "display", startupsPollMs: 1500 });
+  useVersionCheck({ screenAllows: neverReload, autoReload: false, onStale: notifyNewVersion });
   const stats = useEventStats(2500);
   const config = useEventStore((s) => s.config);
   const status = useEventStore((s) => s.status);

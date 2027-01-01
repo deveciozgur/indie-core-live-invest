@@ -55,8 +55,17 @@ const stageFraming = [csp("*")];
 /** Oturuma bağlı yanıtlar hiçbir ara katmanda (CDN, proxy, tarayıcı) saklanmasın. */
 const noStore = [{ key: "Cache-Control", value: "private, no-cache, no-store, max-age=0, must-revalidate" }];
 
+/**
+ * Sürüm kimliği: istemci paketine ve /api/version yanıtına derleme anında gömülür; ikisi
+ * farklıysa açık sayfa eski sürümdedir (src/hooks/use-version-check.ts). Vercel'de dağıtım
+ * kimliği (aynı commit yeniden dağıtılsa da değişir), yoksa commit özeti; yerelde boştur →
+ * sürüm denetimi devre dışı kalır. E2E_BUILD_ID yalnızca tarayıcı testleri içindir.
+ */
+const buildId = (process.env.E2E_BUILD_ID ?? process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 40);
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  env: { NEXT_PUBLIC_BUILD_ID: buildId },
   partialPrefetching: true,
   poweredByHeader: false,
   turbopack: {
