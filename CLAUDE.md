@@ -39,7 +39,7 @@ Verification is `npm test` + `typecheck` + `lint`, plus the `seed`/`simulate`/`s
 
 ## Stack
 
-Next.js 16 App Router + Server Actions (React 19, strict TS) · Supabase (Postgres, RLS, RPCs, Realtime) · Zustand · Tailwind 4 + shadcn/ui (`src/components/ui`) · Framer Motion · dnd-kit · zod 4. Node.js is pinned to `24.x` (`package.json` `engines`) so Vercel, CI and local runs match — don't loosen it to a range. Path alias `@/` → `src/`. `next.config.ts` enables `cacheComponents` (+ `partialPrefetching`): request-time server work must sit under `<Suspense>` / after `await connection()` (see `src/app/admin/page.tsx`).
+Next.js 16 App Router + Server Actions (React 19, strict TS) · Supabase (Postgres, RLS, RPCs, Realtime) · Zustand · Tailwind 4 + shadcn/ui (`src/components/ui`) · Framer Motion · dnd-kit · zod 4. Node.js is pinned to `24.x` (`package.json` `engines`) so Vercel, CI and local runs match — don't loosen it to a range. **TypeScript runs side by side** (the setup the TypeScript 7 announcement recommends): `@typescript/native` is an npm alias for `typescript@7` and provides `tsc`, so `npm run typecheck` uses TypeScript 7; the `typescript` name is an alias for `@typescript/typescript6` (binary `tsc6`), which ESLint (`typescript-eslint` accepts only `<6.1`) and `next build` import. Don't point `typescript` at 7 until `typescript-eslint` and `eslint-config-next` support it — lint crashes. `@types/node` is `^26` while the runtime is 24: don't use Node 25/26-only APIs. Path alias `@/` → `src/`. `next.config.ts` enables `cacheComponents` (+ `partialPrefetching`): request-time server work must sit under `<Suspense>` / after `await connection()` (see `src/app/admin/page.tsx`).
 
 ## Architecture
 
