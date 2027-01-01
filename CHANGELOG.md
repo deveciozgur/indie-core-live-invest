@@ -5,6 +5,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2027-01-01
 
+- test: SQL rule tests that never touch the live database. `npm test` now loads migrations 001–009 into an in-memory Postgres (PGlite, new dev dependency) and checks 58 cases: investing (amounts, budget, stage modes, "only the startup on stage", repeat protection), joining and the registration switch, banning with and without voiding, renaming, reset, the funded-startup delete guard, and that the browser key can neither write tables nor call write RPCs. Closes the rule test left open since 2026-12-19. No application code changed.
 - chore(deps-dev): `minimatch` 11.0.12 → 11.0.31 (Dependabot #7, lockfile only). Closes two moderate `npm audit` advisories in a package that only ESLint uses; nothing in the deployed app changes.
 - docs: `CLAUDE.md` catches up with the code — test coverage and CI details (`optimisticConfig`, the `server-only` stub path, `npx next typegen`, Node 24), the next migration number (`010`), the Node `24.x` pin, `ActionErrorCode`, and the `REVEAL_IN_PROGRESS` rule for voiding investments. No code change.
 

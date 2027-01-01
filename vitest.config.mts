@@ -16,6 +16,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    // test/db: SQL kuralları bellek içi Postgres'te (PGlite) — test/db/pglite.ts
+    include: ["src/**/*.test.ts", "test/**/*.test.ts"],
   },
 });
