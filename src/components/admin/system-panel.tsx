@@ -12,6 +12,7 @@ import { optimisticConfig } from "@/lib/optimistic-config";
 import { runAction } from "@/lib/run-action";
 import { setInitialBudget, setJoinAlertThreshold, setRegistrationOpen } from "@/server/actions/admin-stage";
 import { useEventStore } from "@/stores/event-store";
+import { ErrorLogCard } from "./error-log-card";
 import { ReportCard, SessionsCard, ResetCard } from "./system-ops-cards";
 
 export function SystemPanel() {
@@ -22,6 +23,7 @@ export function SystemPanel() {
       <ReportCard />
       <SessionsCard />
       <ResetCard />
+      <ErrorLogCard />
     </div>
   );
 }

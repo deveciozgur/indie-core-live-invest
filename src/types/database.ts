@@ -182,6 +182,45 @@ export type Database = {
           },
         ];
       };
+      error_events: {
+        Row: {
+          id: string;
+          fingerprint: string;
+          source: string;
+          route: string;
+          message: string;
+          stack: string;
+          build: string;
+          count: number;
+          first_seen: string;
+          last_seen: string;
+        };
+        Insert: {
+          id?: string;
+          fingerprint: string;
+          source: string;
+          route?: string;
+          message: string;
+          stack?: string;
+          build?: string;
+          count?: number;
+          first_seen?: string;
+          last_seen?: string;
+        };
+        Update: {
+          id?: string;
+          fingerprint?: string;
+          source?: string;
+          route?: string;
+          message?: string;
+          stack?: string;
+          build?: string;
+          count?: number;
+          first_seen?: string;
+          last_seen?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -258,6 +297,14 @@ export type Database = {
         }[];
       };
       get_active_investors: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
+      log_error_event: {
+        Args: { p_source: string; p_route: string; p_message: string; p_stack?: string; p_build?: string };
+        Returns: boolean;
+      };
+      clear_error_events: {
         Args: Record<PropertyKey, never>;
         Returns: number;
       };

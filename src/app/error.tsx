@@ -1,6 +1,7 @@
 "use client"; // Hata sınırları istemci bileşeni olmalı
 
 import { useEffect } from "react";
+import { reportError } from "@/lib/report-error";
 import { RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button";
 export default function AppError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error("[ui] beklenmeyen hata:", error);
+    reportError(error);
   }, [error]);
 
   return (

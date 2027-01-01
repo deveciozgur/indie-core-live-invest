@@ -1,6 +1,7 @@
 "use client"; // Hata sınırları istemci bileşeni olmalı
 
 import { useEffect } from "react";
+import { reportError } from "@/lib/report-error";
 
 const RETRY_MS = 3000;
 
@@ -12,6 +13,7 @@ const RETRY_MS = 3000;
 export default function StageError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error("[stage] beklenmeyen hata:", error);
+    reportError(error);
     const t = setTimeout(() => retry(), RETRY_MS);
     return () => clearTimeout(t);
   }, [error, retry]);

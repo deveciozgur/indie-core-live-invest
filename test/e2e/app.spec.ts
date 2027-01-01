@@ -184,3 +184,51 @@ test("sahne: lobi sayacı katılımı gösterir, açıklamada şampiyon ilan edi
   await expect(page.getByText("En Yüksek Tek Seferlik Yatırım")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("Sahne 1").first()).toBeVisible();
 });
+
+test("hata kaydı: tarayıcı hatası temizlenerek kaydedilir, tekrarında sayılır; admin görür ve temizler", async ({ page, browser, request }) => {
+  const SECRET_BITS = ["1250000", "ayse@example.com", "3f2a1b4c-1111-4222-8333-444455556666"];
+  const throwOnPage = async (target: Page) => {
+    // Hata dinleyicileri sayfa etkileşime hazır olunca bağlanır
+    await target.locator('html[data-error-reporter="on"]').waitFor({ state: "attached" });
+    await target.evaluate((bits) => {
+      setTimeout(() => {
+        throw new Error(`E2E deneme hatası tutar ${bits[0]} kişi ${bits[1]} kimlik ${bits[2]}`);
+      }, 0);
+    }, SECRET_BITS);
+  };
+  const events = () =>
+    sql<{ source: string; route: string; message: string; count: number }>(
+      request,
+      "select source, route, message, count from public.error_events",
+    );
+
+  const phone = await newPhone(browser);
+  await phone.goto("/");
+  await throwOnPage(phone);
+  await expect.poll(async () => (await events()).length).toBe(1);
+
+  const [first] = await events();
+  expect(first).toMatchObject({ source: "client", route: "/", count: 1 });
+  expect(first!.message).toContain("E2E deneme hatası");
+  for (const bit of SECRET_BITS) expect(first!.message).not.toContain(bit);
+
+  // Aynı hata başka bir cihazda: yeni satır açılmaz, sayaç artar
+  const other = await newPhone(browser);
+  await other.goto("/");
+  await throwOnPage(other);
+  await expect.poll(async () => (await events())[0]?.count).toBe(2);
+  expect(await events()).toHaveLength(1);
+
+  // Oturumsuz okunamaz
+  expect((await page.request.get("/api/admin/errors")).status()).toBe(401);
+
+  await adminLogin(page);
+  await expect(page.getByText("Son hatalar")).toBeVisible();
+  await expect(page.getByText(/E2E deneme hatası/).first()).toBeVisible();
+  await expect(page.getByText("2 kez")).toBeVisible();
+
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page.getByRole("button", { name: "Temizle" }).click();
+  await expect(page.getByText("Kayıtlı hata yok.")).toBeVisible();
+  expect(await events()).toHaveLength(0);
+});

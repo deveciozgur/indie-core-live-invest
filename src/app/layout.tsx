@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ErrorReporter } from "@/components/error-reporter";
 import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, THEME_COLOR } from "@/lib/site-url";
@@ -51,7 +52,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="tr" className={cn("dark h-full antialiased", jakarta.variable, grotesk.variable)}>
-      <body className="min-h-full bg-[#060609] font-sans text-zinc-100">{children}</body>
+      <body className="min-h-full bg-[#060609] font-sans text-zinc-100">
+        <ErrorReporter />
+        {children}
+      </body>
     </html>
   );
 }

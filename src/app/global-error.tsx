@@ -1,6 +1,7 @@
 "use client"; // Hata sınırları istemci bileşeni olmalı
 
 import { useEffect } from "react";
+import { reportError } from "@/lib/report-error";
 
 /**
  * Son çare: kök layout çökerse onun yerine çizilir. Global stiller ve fontlar
@@ -9,6 +10,7 @@ import { useEffect } from "react";
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error("[ui] kök düzeyde beklenmeyen hata:", error);
+    reportError(error);
   }, [error]);
 
   return (

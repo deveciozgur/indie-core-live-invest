@@ -91,6 +91,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await db.rows("select public.reset_event_data(true)");
   await db.rows("delete from public.startups where true");
+  await db.rows("delete from public.error_events where true");
   await setConfig(
     "investment_scope = 'ALL_STARTUPS', initial_budget = 1000000, stage_mode = 'LOBBY_QR', active_startup_id = null, registration_open = true",
   );
@@ -516,5 +517,89 @@ describe("yetkiler (anon anahtarı = tarayıcı)", () => {
 
     const active = await db.one<{ n: number }>("select public.get_active_investors() as n", [], "anon");
     expect(Number(active.n)).toBe(1);
+  });
+});
+
+describe("hata kaydı (migration 010)", () => {
+  const LOG = "select public.log_error_event($1, $2, $3, $4, $5) as ok";
+  const log = async (message: string, route = "/", source = "client", stack = "") =>
+    (await db.one<{ ok: boolean }>(LOG, [source, route, message, stack, "abc1234"])).ok;
+  const events = () =>
+    db.rows<{ source: string; route: string; message: string; count: number; build: string }>(
+      "select source, route, message, count, build from public.error_events order by first_seen, message",
+    );
+  /** Sınır testleri için doğrudan satır ekler (yönetici bağlantısıyla). */
+  const fill = (n: number, age: string) =>
+    db.rows(
+      `insert into public.error_events (fingerprint, source, message, first_seen, last_seen)
+       select md5('dolgu-' || g), 'client', 'dolgu ' || g, now() - $2::interval, now() - $2::interval
+         from generate_series(1, $1::int) g`,
+      [n, age],
+    );
+
+  it("yeni hata bir satır yazar; aynı hata yalnızca sayacı artırır", async () => {
+    expect(await log("TypeError: x tanımsız", "/invest")).toBe(true);
+    expect(await log("TypeError: x tanımsız", "/invest")).toBe(true);
+    expect(await log("TypeError: x tanımsız", "/invest")).toBe(true);
+    expect(await events()).toEqual([{ source: "client", route: "/invest", message: "TypeError: x tanımsız", count: 3, build: "abc1234" }]);
+  });
+
+  it("farklı mesaj, yol ya da kaynak ayrı satırdır", async () => {
+    await log("Hata A", "/");
+    await log("Hata B", "/");
+    await log("Hata A", "/stage");
+    await log("Hata A", "/", "server");
+    expect(await events()).toHaveLength(4);
+  });
+
+  it("boş mesajı yazmaz; uzun metni sınırlar; bilinmeyen kaynağı tarayıcı sayar", async () => {
+    expect(await log("   ")).toBe(false);
+    expect(await log("m".repeat(900), "/" + "r".repeat(400), "baska", "s".repeat(5000))).toBe(true);
+    const row = await db.one<{ source: string; m: number; r: number; s: number }>(
+      "select source, char_length(message) as m, char_length(route) as r, char_length(stack) as s from public.error_events",
+    );
+    expect(row).toEqual({ source: "client", m: 300, r: 120, s: 1500 });
+  });
+
+  it("200 farklı hatadan sonra yenisini yazmaz, bilinen hatanın sayacı yine artar", async () => {
+    await log("ilk hata");
+    await fill(199, "2 hours");
+    expect(await log("201. hata")).toBe(false);
+    expect(await log("ilk hata")).toBe(true);
+    const total = await db.one<{ n: number }>("select count(*)::int as n from public.error_events");
+    expect(total.n).toBe(200);
+  });
+
+  it("bir dakikada 30 yeni hatadan sonrasını yazmaz", async () => {
+    await fill(30, "5 seconds");
+    expect(await log("fırtınanın devamı")).toBe(false);
+    await db.rows("update public.error_events set first_seen = now() - interval '2 minutes' where true");
+    expect(await log("fırtınadan sonra")).toBe(true);
+  });
+
+  it("14 gündür görülmeyen satırlar yeni yazımda silinir", async () => {
+    await fill(3, "15 days");
+    await log("taze hata");
+    expect((await events()).map((e) => e.message)).toEqual(["taze hata"]);
+  });
+
+  it("temizleme tüm satırları siler ve sayısını döner", async () => {
+    await log("Hata A");
+    await log("Hata B");
+    const cleared = await db.one<{ n: number }>("select public.clear_error_events() as n");
+    expect(cleared.n).toBe(2);
+    expect(await events()).toHaveLength(0);
+  });
+
+  it("tarayıcı anahtarı tabloyu okuyamaz, yazamaz ve RPC'leri çağıramaz", async () => {
+    await log("gizli kalmalı");
+    expect(await db.errorOf("select 1 from public.error_events", [], "anon")).toMatch(/permission denied/);
+    expect(
+      await db.errorOf("insert into public.error_events (fingerprint, source, message) values (md5('x'), 'client', 'x')", [], "anon"),
+    ).toMatch(/permission denied/);
+    expect(await db.errorOf("delete from public.error_events where true", [], "anon")).toMatch(/permission denied/);
+    expect(await db.errorOf(LOG, ["client", "/", "x", "", ""], "anon")).toMatch(/permission denied for function/);
+    expect(await db.errorOf("select public.clear_error_events()", [], "anon")).toMatch(/permission denied for function/);
+    expect(await events()).toHaveLength(1);
   });
 });

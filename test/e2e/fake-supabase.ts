@@ -19,7 +19,7 @@ import { ANON_KEY, FAKE_SUPABASE_PORT, SERVICE_KEY } from "./env";
  * Elle deneme için aynı sunucuyu `npm run dev:fake` da kullanır (scripts/dev-fake.ts).
  */
 
-const TABLES = new Set(["startups", "event_config", "investors", "investments"]);
+const TABLES = new Set(["startups", "event_config", "investors", "investments", "error_events"]);
 const IDENT = /^[a-z_][a-z0-9_]*$/;
 const OPS: Record<string, string> = { eq: "=", neq: "<>", gt: ">", gte: ">=", lt: "<", lte: "<=", ilike: "ilike" };
 
@@ -231,6 +231,7 @@ export async function startFakeSupabase(port: number = FAKE_SUPABASE_PORT): Prom
     await run(null, async () => {
       await pg.query("select public.reset_event_data(true)");
       await pg.exec("delete from public.startups where true");
+      await pg.exec("delete from public.error_events where true");
       await pg.exec(
         `update public.event_config set investment_scope = 'ALL_STARTUPS', initial_budget = 1000000, sound_enabled = true,
            ticker_message = null, join_alert_per_min = 60, admin_sessions_valid_after = 'epoch' where id = 1`,
