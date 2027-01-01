@@ -22,8 +22,8 @@ export function SystemPanel() {
       <BudgetCard />
       <ReportCard />
       <SessionsCard />
-      <ResetCard />
       <ErrorLogCard />
+      <ResetCard />
     </div>
   );
 }

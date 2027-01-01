@@ -5,6 +5,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2027-01-02
 
+- fix(admin): the "Son hatalar" card sits above the reset card instead of at the very bottom of the page, where it was easy to miss.
 - chore(db): migrations `010_error_log` and `011_admin_login_throttle` are applied to the live database (after a backup). Checked there: both tables have RLS on with no policy and no privileges for the browser roles, all five functions are executable by `service_role` only, and the existing data is unchanged.
 - docs: the event runbook lists what replaced the paid items (error log, shared login counter, `npm run dev:fake`), adds the "Son hatalar" card and the migration check to the checklists, and keeps two items deferred on purpose: the version check with automatic reload (too risky three weeks before the event) and a Docker-based local Supabase (optional).
 - feat: a failed-login counter for the admin key that all server instances share (migration `011_admin_login_throttle.sql`, **not applied to the live database yet**), instead of the second Vercel Firewall rule that needs a paid plan. Five wrong keys in ten minutes lock further wrong attempts for that client; the client is identified by a keyed hash of its IP, never the IP. The correct key is always accepted, even while locked, so wrong attempts from the venue's shared IP cannot lock the director out (brute-force protection remains the long random key). If the table is missing or the database is slow, login is not blocked. Covered by rule tests and a browser test.
