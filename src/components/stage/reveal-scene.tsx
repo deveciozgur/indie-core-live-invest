@@ -130,7 +130,8 @@ export function RevealScene({ soundEnabled }: { soundEnabled: boolean }) {
       <div
         className={cn(
           // Tek satır minmax(0,1fr): liste ızgarayı büyütemez, kendi satırlarını küçültür (RevealRestList)
-          "grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-[64px] tall:grid-cols-1 tall:grid-rows-[auto_auto] tall:content-center tall:gap-[56px]",
+          // Dikey: liste satırı minmax(0,auto) → yer varken içerik ortalanır, yer yokken liste küçülür
+          "grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-[64px] tall:grid-cols-1 tall:grid-rows-[auto_minmax(0,auto)] tall:content-center tall:gap-[36px]",
           rest.length > 0 ? "grid-cols-[minmax(0,46fr)_minmax(0,54fr)]" : "grid-cols-1",
         )}
       >

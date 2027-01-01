@@ -46,7 +46,7 @@ export function fire(rank: PodiumRank) {
  * kalan alana (652 px) sığmak zorunda; 12 girişimde 9 satır sabit 84 px ile alttan taşıyor ve
  * ödüllerin altında kalıyordu. Satır bir boyut kapsayıcısıdır; içindeki logo, yazı ve çubuk
  * ölçüleri `cqh` (satır yüksekliğinin yüzdesi) ile verilir, yani satırla birlikte küçülür.
- * Dikey (tall) düzende satırlar 84 px kalır.
+ * Dikey (tall) düzende de aynı: satırlar 84 px'ten başlar, ödüllere yer kalmazsa küçülür.
  */
 export function RevealRestList({ rest, step, max }: { rest: Startup[]; step: number; max: number }) {
   return (
@@ -62,7 +62,7 @@ export function RevealRestList({ rest, step, max }: { rest: Startup[]; step: num
         // Sonuncu ilk açılır: rest.length - i'inci adımda
         const revealed = step >= rest.length - i;
         return (
-          <li key={s.id} className="flex max-h-[84px] min-h-0 flex-1 items-center gap-[20px] [container-type:size] tall:h-[84px] tall:flex-none">
+          <li key={s.id} className="flex max-h-[84px] min-h-0 flex-1 items-center gap-[20px] [container-type:size] tall:flex-[0_1_84px]">
             <span className="w-[64px] text-right text-[length:40cqh] font-black text-zinc-500 tabular">#{rank}</span>
             {/* AnimatePresence mode="wait" bilerek yok: yer tutucunun çıkışını beklemek,
                 tarayıcı kareleri kısarsa açılışı geciktiriyordu. Doğrudan değiştirilir. */}
@@ -123,7 +123,7 @@ export function RevealPodium({
           const justRevealed = revealed && revealedRank === rank;
           return (
             <div key={rank} className="flex w-[300px] min-w-0 flex-col items-center">
-              <div className="mb-[18px] flex h-[230px] w-full flex-col items-center justify-end text-center tall:h-[320px]">
+              <div className="mb-[18px] flex h-[230px] w-full flex-col items-center justify-end text-center tall:h-[260px]">
                 {/* Bilerek AnimatePresence yok: "?" sonsuz nabız animasyonundadır; mode="wait"
                     onun çıkışını beklerken yeni içerik hiç gelmiyordu. */}
                 {revealed ? (
