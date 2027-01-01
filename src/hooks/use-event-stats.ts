@@ -42,7 +42,7 @@ export function useEventStats(intervalMs = 3000, recentLimit = 12, refreshKey?: 
           /* geçici ağ hatası — sonraki turda tekrar denenir */
         }
       }
-      if (alive) timer = setTimeout(tick, intervalMs);
+      if (alive) timer = setTimeout(() => void tick(), intervalMs);
     };
 
     void tick();

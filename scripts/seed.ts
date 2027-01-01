@@ -173,7 +173,7 @@ async function reset() {
   }
 }
 
-(async () => {
+void (async () => {
   try {
     if (cmd === "reset") await reset();
     else if (cmd === "simulate") await simulate();

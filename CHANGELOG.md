@@ -5,6 +5,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2027-01-02
 
+- chore(lint): ESLint now takes its type information from TypeScript 7.1. `typescript-eslint` 8.79.0 (first release with TypeScript 7.1 support, pinned as a direct dev dependency) is used with its `tsgo` backend, and typed rules are on for all `*.ts`/`*.tsx` (unhandled promises, promise misuse, unsafe `any`). Two findings fixed: the stats poll passed an async function straight to `setTimeout`, and the seed script's entry promise was not marked as ignored. TypeScript 6 stays installed because typescript-eslint still parses with its API (upstream #13496); removing it is not possible yet.
 - feat: logos for the 12 startups. Square 384 px tiles cut from the studios' Deep Jam one-pagers are served from `public/logos/` and set as `logo_url` on the live startups (wordmarks on their own background colour; for Huginn, Dungeon for Bosses and Nightmare, whose one-pagers have no designed logo, a square crop of the game art).
 
 ## 2027-01-01
