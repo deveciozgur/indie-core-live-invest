@@ -10,10 +10,13 @@ import type { Startup } from "@/types/database";
 
 /* Açıklama sahnesinin görsel parçaları: kürsü, 4.+ listesi ve konfeti. Zamanlama RevealScene'dedir. */
 
+// Yükseklikler: ödül satırı açıkken kürsü alanı 662 px kalır. 1. sıranın logo + ad + tutarı
+// 230 px'lik kutusundan ~15 px, tacı da ~28 px yukarı taşar; 400 px'lik kürsüde taç başlığa
+// (uzun şampiyon adının son harfine) değiyordu → kürsüler %15 kısaltıldı, logo 110 → 100 px.
 const PODIUM = {
-  1: { h: 400, grad: "from-yellow-300 via-amber-400 to-amber-600", ring: "ring-yellow-300", text: "text-yellow-300", label: "ŞAMPİYON" },
-  2: { h: 300, grad: "from-zinc-100 via-zinc-300 to-zinc-500", ring: "ring-zinc-300", text: "text-zinc-200", label: "2." },
-  3: { h: 230, grad: "from-orange-300 via-orange-500 to-amber-800", ring: "ring-orange-400", text: "text-orange-300", label: "3." },
+  1: { h: 340, grad: "from-yellow-300 via-amber-400 to-amber-600", ring: "ring-yellow-300", text: "text-yellow-300", label: "ŞAMPİYON" },
+  2: { h: 255, grad: "from-zinc-100 via-zinc-300 to-zinc-500", ring: "ring-zinc-300", text: "text-zinc-200", label: "2." },
+  3: { h: 195, grad: "from-orange-300 via-orange-500 to-amber-800", ring: "ring-orange-400", text: "text-orange-300", label: "3." },
 } as const;
 export type PodiumRank = keyof typeof PODIUM;
 
@@ -134,9 +137,9 @@ export function RevealPodium({
                     >
                       {/* Taç logonun köşesinde: üstte ayrı satır olsaydı başlık alanına taşıyordu */}
                       <div className="relative">
-                        <StartupLogo startup={s} className={cn("size-[110px] text-[40px] ring-[6px]", p.ring)} rounded="rounded-[28px]" />
+                        <StartupLogo startup={s} className={cn("size-[100px] text-[36px] ring-[6px]", p.ring)} rounded="rounded-[28px]" />
                         {rank === 1 && (
-                          <Crown className="absolute -top-[34px] -right-[30px] size-[60px] rotate-[18deg] text-yellow-300 drop-shadow-[0_0_20px_rgba(250,204,21,0.8)]" />
+                          <Crown className="absolute -top-[28px] -right-[30px] size-[60px] rotate-[18deg] text-yellow-300 drop-shadow-[0_0_20px_rgba(250,204,21,0.8)]" />
                         )}
                       </div>
                       {/* 20 karakterden uzun adlar iki satıra bölünür (tek satırda "…" ile kesiliyordu) */}

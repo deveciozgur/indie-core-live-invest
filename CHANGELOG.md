@@ -5,6 +5,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2027-01-01
 
+- fix: the champion's crown no longer touches the title on the reveal. With the awards row open the podium had only 4 px of spare height, so the crown reached the last letters of a long champion name. Podium blocks are 15% shorter (400/300/230 → 340/255/195 px) and the podium logo is 100 px; checked locally with mocked data, including a name with descenders.
 - fix: the stage fits 12 startups. Found by entering the real list (12 studios) and viewing each scene at 16:9:
   - reveal: the list of places 4–12 ran off the bottom and sat under the awards row; its rows now shrink with the number of startups (at most 84 px) and always leave room for the awards;
   - ranking suspense: 88 px logos overlapped in 44 px rows and names were cut with "…"; logo, text and bar sizes now follow the row height;
