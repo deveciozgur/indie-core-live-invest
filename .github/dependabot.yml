@@ -1,5 +1,5 @@
 # Haftalık bağımlılık güncellemeleri — yalnızca PR açar; CI (ci.yml) her PR'ı doğrular.
-# Büyük sürümler (TypeScript 7, Vitest 5, ESLint 10, framer-motion 15 …) bilinçli olarak
+# Büyük sürümler bilinçli olarak
 # hariç: kırıcı değişiklikleri elle, planlı olarak yükseltin. Etkinlik haftasında PR'ları
 # birleştirmeyin (main'e push = canlıya deploy).
 version: 2
