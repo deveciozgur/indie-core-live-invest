@@ -1,0 +1,186 @@
+import { expect, test, type APIRequestContext, type Browser, type Page } from "@playwright/test";
+import { ADMIN_KEY, FAKE_SUPABASE_URL } from "./env";
+
+/**
+ * Tarayıcıda uçtan uca akışlar: telefon (katılım, yatırım), admin (giriş, sahne yönetimi) ve
+ * sahne ekranı. Veritabanı sahte Supabase'tedir (bellek içi) — canlıya hiçbir istek gitmez.
+ */
+
+const STARTUPS = [
+  { name: "E2E Alfa", tagline: "Birinci deneme girişimi", founders: "Alfa Ekibi" },
+  { name: "E2E Beta", tagline: "İkinci deneme girişimi", founders: "Beta Ekibi" },
+  { name: "E2E Gama", tagline: "Üçüncü deneme girişimi", founders: "Gama Ekibi" },
+];
+
+async function sql<T = Record<string, unknown>>(request: APIRequestContext, query: string, params: unknown[] = []): Promise<T[]> {
+  const res = await request.post(`${FAKE_SUPABASE_URL}/__e2e/sql`, { data: { sql: query, params } });
+  expect(res.ok(), await res.text()).toBe(true);
+  return (await res.json()) as T[];
+}
+
+const config = async (request: APIRequestContext) =>
+  (await sql<{ stage_mode: string; registration_open: boolean; active: string | null }>(
+    request,
+    "select c.stage_mode, c.registration_open, s.name as active from public.event_config c left join public.startups s on s.id = c.active_startup_id",
+  ))[0]!;
+
+/** Güvenlik ağı: test sırasında tarayıcı gerçek bir Supabase adresine giderse test kırılır. */
+async function guard(page: Page) {
+  await page.route(/supabase\.(co|in|com)/, (route) => {
+    void route.abort();
+    throw new Error(`Test canlı Supabase'e istek atmaya çalıştı: ${route.request().url()}`);
+  });
+}
+
+async function newPhone(browser: Browser) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "tr-TR" });
+  const page = await context.newPage();
+  await guard(page);
+  return page;
+}
+
+async function join(page: Page, name: string) {
+  await page.goto("/");
+  await page.getByLabel("Adınızı veya takma adınızı girin").fill(name);
+  await page.getByRole("button", { name: "Etkinliğe Katıl" }).click();
+  await expect(page.getByText("Bakiyeniz")).toBeVisible();
+  await expect(page.getByText(name)).toBeVisible();
+}
+
+async function adminLogin(page: Page) {
+  await page.goto("/admin");
+  await page.getByLabel("Yönetici anahtarı").fill(ADMIN_KEY);
+  await page.getByRole("button", { name: "Giriş Yap" }).click();
+  await expect(page.getByRole("button", { name: "Çıkış yap" })).toBeVisible();
+}
+
+test.beforeEach(async ({ request, page }) => {
+  const res = await request.post(`${FAKE_SUPABASE_URL}/__e2e/reset`, { data: { startups: STARTUPS } });
+  expect(res.ok()).toBe(true);
+  await guard(page);
+});
+
+test("telefon: katılır, yatırım yapar, bakiye ve veritabanı güncellenir", async ({ browser, request }) => {
+  const phone = await newPhone(browser);
+  await join(phone, "Uçtan Uca");
+
+  // Uygulama sahte veritabanını okuyor: yalnızca orada var olan girişimler listelenir
+  for (const s of STARTUPS) await expect(phone.getByRole("button", { name: new RegExp(s.name) })).toBeVisible();
+  await expect(phone.getByText("1.000.000")).toBeVisible();
+
+  await phone.getByRole("button", { name: /E2E Beta/ }).click();
+  await phone.getByRole("button", { name: "100K $IC yatırım yap", exact: true }).click();
+  await expect(phone.getByText("900.000")).toBeVisible();
+
+  await phone.getByRole("button", { name: "50K $IC yatırım yap", exact: true }).click();
+  await expect(phone.getByText("850.000")).toBeVisible();
+
+  const investor = await sql<{ nickname: string; remaining_budget: number; total_invested: number }>(
+    request,
+    "select nickname, remaining_budget, total_invested from public.investors",
+  );
+  expect(investor).toHaveLength(1);
+  expect(investor[0]!.nickname).toContain("Uçtan Uca");
+  expect(Number(investor[0]!.remaining_budget)).toBe(850_000);
+  expect(Number(investor[0]!.total_invested)).toBe(150_000);
+
+  const raised = await sql<{ name: string; total_raised: number }>(request, "select name, total_raised from public.startups order by pitch_order");
+  expect(raised.map((r) => [r.name, Number(r.total_raised)])).toEqual([
+    ["E2E Alfa", 0],
+    ["E2E Beta", 150_000],
+    ["E2E Gama", 0],
+  ]);
+  expect(await sql(request, "select 1 from public.investments")).toHaveLength(2);
+
+  // Oturum cihazda saklanır: sayfa yenilenince aynı cüzdan gelir, yeni kayıt açılmaz
+  await phone.reload();
+  await expect(phone.getByText("850.000")).toBeVisible();
+  expect(await sql(request, "select 1 from public.investors")).toHaveLength(1);
+});
+
+test("telefon: katılım kapalıyken yeni cihaz katılamaz, kayıtlı cihaz devam eder", async ({ browser, request }) => {
+  const registered = await newPhone(browser);
+  await join(registered, "Erken Gelen");
+
+  await sql(request, "update public.event_config set registration_open = false where id = 1");
+
+  const late = await newPhone(browser);
+  await late.goto("/");
+  await expect(late.getByText(/yeni katılım şu anda kapalıdır/)).toBeVisible();
+  await expect(late.getByRole("button", { name: "Etkinliğe Katıl" })).toHaveCount(0);
+
+  await registered.reload();
+  await expect(registered.getByText("Bakiyeniz")).toBeVisible();
+  await registered.getByRole("button", { name: /E2E Alfa/ }).click();
+  await registered.getByRole("button", { name: "50K $IC yatırım yap", exact: true }).click();
+  await expect(registered.getByText("950.000")).toBeVisible();
+  expect(await sql(request, "select 1 from public.investors")).toHaveLength(1);
+});
+
+test("admin: yanlış anahtar reddedilir", async ({ page }) => {
+  await page.goto("/admin");
+  await page.getByLabel("Yönetici anahtarı").fill("yanlis-anahtar-000000");
+  await page.getByRole("button", { name: "Giriş Yap" }).click();
+  await expect(page.getByLabel("Yönetici anahtarı")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Çıkış yap" })).toHaveCount(0);
+
+  // Oturum çerezi yokken yönetim verisi de verilmez
+  const res = await page.request.get("/api/admin/investors");
+  expect(res.status()).toBe(401);
+});
+
+test("admin: sunumu başlatır ve oylamayı kilitler; telefon yatırım yapamaz", async ({ page, browser, request }) => {
+  const phone = await newPhone(browser);
+  await join(phone, "Salondaki");
+
+  await adminLogin(page);
+  await page.getByRole("button", { name: "İlk sunumu başlat: E2E Alfa" }).click();
+  await expect.poll(async () => config(request)).toMatchObject({ stage_mode: "PITCHING", active: "E2E Alfa", registration_open: true });
+
+  // Sunum sırasında telefon yatırım yapabilir
+  await phone.getByRole("button", { name: "250K $IC yatırım yap", exact: true }).click();
+  await expect(phone.getByText("750.000")).toBeVisible();
+
+  await page.getByRole("button", { name: /Oylamayı Kilitle/ }).click();
+  await expect.poll(async () => config(request)).toMatchObject({ stage_mode: "VOTING_LOCKED", registration_open: false });
+
+  // Telefon ~2,5 sn'de bir yoklar
+  await expect(phone.getByText("Oylama şu anda kilitli")).toBeVisible();
+  await expect(phone.getByRole("button", { name: "250K $IC yatırım yap", exact: true })).toHaveCount(0);
+
+  const totals = await sql<{ total_raised: number }>(request, "select total_raised from public.startups where name = 'E2E Alfa'");
+  expect(Number(totals[0]!.total_raised)).toBe(250_000);
+});
+
+test("sahne: lobi sayacı katılımı gösterir, açıklamada şampiyon ilan edilir", async ({ page, request }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/stage");
+  await expect(page.getByText("Salondaki yatırımcı")).toBeVisible();
+
+  // Üç yatırımcı, yatırımlar: Gama 500K, Alfa 200K, Beta 50K
+  await sql(
+    request,
+    `do $$
+     declare fp text; i int;
+     begin
+       for i in 1..3 loop
+         fp := 'v1:e2e-stage-fingerprint-' || i;
+         perform * from public.register_or_get_investor(fp, 'Sahne ' || i);
+       end loop;
+       perform * from public.execute_investment_for_device('v1:e2e-stage-fingerprint-1', (select id from public.startups where name = 'E2E Gama'), 500000, null);
+       perform * from public.execute_investment_for_device('v1:e2e-stage-fingerprint-2', (select id from public.startups where name = 'E2E Alfa'), 200000, null);
+       perform * from public.execute_investment_for_device('v1:e2e-stage-fingerprint-3', (select id from public.startups where name = 'E2E Beta'), 50000, null);
+     end $$`,
+  );
+  const lobbyCounter = page.getByText("Salondaki yatırımcı").locator("..");
+  await expect(lobbyCounter).toContainText("3");
+
+  await sql(request, "update public.event_config set stage_mode = 'LEADERBOARD_REVEAL' where id = 1");
+
+  // Sahne ayarı en geç ~4 sn'de yoklar; kürsü sondan başa açılır
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toContainText("E2E Gama", { timeout: 45_000 });
+  await expect(page.getByText("Şampiyonu")).toBeVisible();
+  await expect(page.getByText("En Yüksek Tek Seferlik Yatırım")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Sahne 1").first()).toBeVisible();
+});

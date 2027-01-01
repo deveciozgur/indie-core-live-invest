@@ -5,6 +5,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2027-01-01
 
+- test: browser end-to-end tests (`npm run test:e2e`, Playwright, also a new `e2e` job in CI). Five flows run in a real browser: join and invest on the phone (balance, database rows, session kept after reload); registration closed for new devices while registered ones continue; a wrong admin key is refused; the admin starts a pitch and locks voting and the phone can no longer invest; the stage lobby counter and the reveal announce the champion. They never touch the live project: a small fake Supabase server (`test/e2e/fake-supabase.ts`) serves the app's queries from the in-memory PGlite database with all migrations, and the app is started on its own port with env vars pointing at it. No application code changed.
 - fix: portrait stage screens with 12 startups (checked at 9:16 with mocked data; landscape rechecked with 12 and 5 startups):
   - reveal: the awards boxes covered the last three list rows; list rows now shrink in portrait too, and the podium spacing is tighter so they stay readable;
   - ranking suspense: rows now share the available height instead of a fixed 44 px, long names wrap to two lines instead of being cut, and the hidden amount no longer breaks onto a second line.

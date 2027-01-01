@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "stress": "tsx scripts/stress-test.ts",
     "backup": "tsx scripts/backup.ts",
     "load": "tsx scripts/load-test.ts"
@@ -45,6 +46,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.5",
     "@testing-library/react": "^16.3.3",
     "@types/canvas-confetti": "^1.9.0",

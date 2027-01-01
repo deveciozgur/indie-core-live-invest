@@ -54,3 +54,7 @@ PROJECT_HEALTH_AUDIT.md
 
 # graphify knowledge graph (generated)
 graphify-out/
+
+# playwright
+/test-results/
+/playwright-report/

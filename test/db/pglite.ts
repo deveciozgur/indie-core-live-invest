@@ -45,7 +45,8 @@ export function migrationFiles(): string[] {
     .sort();
 }
 
-export async function createTestDb(): Promise<TestDb> {
+/** Boş bir bellek içi Postgres açar ve tüm migration'ları yükler (uçtan uca testlerin sahte Supabase'i de bunu kullanır). */
+export async function openMigratedDb(): Promise<PGlite> {
   const pg = new PGlite();
   await pg.exec(SUPABASE_DEFAULTS);
   for (const file of migrationFiles()) {
@@ -55,6 +56,11 @@ export async function createTestDb(): Promise<TestDb> {
       throw new Error(`${file} yüklenemedi: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
+  return pg;
+}
+
+export async function createTestDb(): Promise<TestDb> {
+  const pg = await openMigratedDb();
 
   async function rows<T>(sql: string, params: unknown[] = [], role: Role = "service_role"): Promise<T[]> {
     await pg.exec(`set role ${role}`);
