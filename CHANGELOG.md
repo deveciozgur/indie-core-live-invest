@@ -3,6 +3,10 @@
 All notable changes to Indie Core Live Invest. Dates are in Europe/Istanbul time.
 Every push to `main` deploys to production (https://invest.gamedev.ist).
 
+## 2027-01-01
+
+- docs: `CLAUDE.md` catches up with the code — test coverage and CI details (`optimisticConfig`, the `server-only` stub path, `npx next typegen`, Node 24), the next migration number (`010`), the Node `24.x` pin, `ActionErrorCode`, and the `REVEAL_IN_PROGRESS` rule for voiding investments. No code change.
+
 ## 2026-12-31
 
 - fix: `invest` no longer falls back to the unprotected 3-argument `execute_investment_for_device` call when the RPC returns `PGRST202`. Migration 009 is applied, so the fallback was dead code, and if it had ever fired, a retried request would have been charged twice. Calls with a `requestId` now always use the idempotent signature, and errors surface as normal action errors.
