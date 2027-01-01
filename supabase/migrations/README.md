@@ -13,8 +13,8 @@ Applied **in order**, by hand, to the single production Supabase project (`onerb
 | `007_ops_hardening.sql` | `list_version`, admin session revocation, reset lock order, funded-startup delete guard | yes (2026-12-11) | Yes (idempotent) |
 | `008_telemetry_and_indexes.sql` | `get_active_investors()` count-only RPC, drop two unused indexes | yes (2026-12-11) | Yes (idempotent) |
 | `009_invest_idempotency.sql` | Request id = investment id; repeats return the current state without charging (recreates both invest RPCs with a defaulted 4th argument) | yes (2026-12-12) | Yes (idempotent; run as one transaction) |
-| `010_error_log.sql` | `error_events` table (closed to anon), `log_error_event()` (dedup, 200-row cap, 30 new rows/min, 14-day pruning) and `clear_error_events()` for the admin error log | **not yet** (code tolerates its absence) | Yes (idempotent) |
-| `011_admin_login_throttle.sql` | `admin_login_attempts` (closed to anon; key is an HMAC of the client IP, never the IP) and `admin_login_failed()` / `admin_login_locked()` / `admin_login_clear()` — a failed-login counter shared by all server instances (5 per 10 minutes) | **not yet** (code tolerates its absence) | Yes (idempotent) |
+| `010_error_log.sql` | `error_events` table (closed to anon), `log_error_event()` (dedup, 200-row cap, 30 new rows/min, 14-day pruning) and `clear_error_events()` for the admin error log | yes (2027-01-02) | Yes (idempotent) |
+| `011_admin_login_throttle.sql` | `admin_login_attempts` (closed to anon; key is an HMAC of the client IP, never the IP) and `admin_login_failed()` / `admin_login_locked()` / `admin_login_clear()` — a failed-login counter shared by all server instances (5 per 10 minutes) | yes (2027-01-02) | Yes (idempotent) |
 
 ## Rules
 
