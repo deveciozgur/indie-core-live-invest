@@ -45,4 +45,4 @@ Canlı Demo Day için adım adım kontrol listesi. Teknik ayrıntılar: `README.
 
 - [ ] Admin → Sistem → **Etkinlik raporu (CSV)** indirin.
 - [ ] `npm run backup` ile son durumu yedekleyin.
-- [ ] Ertelenen işler: büyük bağımlılık güncellemeleri (TypeScript 7, Vitest 5, ESLint 10, framer-motion 15), büyük bileşenleri bölme, uçtan uca testler, ikinci Supabase projesi + yük testi.
+- [ ] Ertelenen işler: Sentry (hata izleme), Vercel Pro (`admin-login` hız sınırı kuralı + Skew Protection), ikinci Supabase projesi (deneme veritabanı), tarayıcıda uçtan uca testler, ESLint'in TypeScript 7'ye geçişi (`typescript-eslint` ve `eslint-config-next` destekleyince `typescript` takma adı kaldırılır).

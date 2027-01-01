@@ -5,6 +5,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2027-01-01
 
+- docs: the runbook's deferred-work line lists what is still open (Sentry, Vercel Pro, a second Supabase project, browser end-to-end tests, ESLint on TypeScript 7) and drops what is done (dependency upgrades, component splits, the load test).
 - chore(deps): type checking moves to TypeScript 7.1.2 (`npm run typecheck`, via the `@typescript/native` alias). ESLint and `next build` keep the TypeScript 6 API through `@typescript/typescript6` (6.0.3, replaces 5.9.3), because `typescript-eslint` and `eslint-config-next` accept only `<6.1`; this is the side-by-side setup from the TypeScript 7 announcement. `@types/node` 24 → 26 (the runtime stays on Node 24.x). No code change was needed; tests, both type checks, lint and build pass.
 - chore(deps): `radix-ui` 1.9.1 → 1.10.1 (Dependabot #8). Tests, typecheck, lint and build pass; the admin panel's switches and the startup edit dialog were checked in a local run.
 - chore(deps): the 12 minor/patch updates from Dependabot #6, applied on top of current `main`: `next` and `eslint-config-next` 16.5.1 → 16.5.3, `@supabase/supabase-js` 2.120.0 → 2.121.0, `@vercel/firewall` 2.0.0 → 2.0.2, `framer-motion` 15.0.2 → 15.0.3, `lucide-react` 1.89.0 → 1.96.0, `radix-ui` 1.8.4 → 1.9.1, `tw-animate-css` 1.4.0 → 1.5.0, `zustand` 5.1.0 → 5.1.1, `@types/react` 19.3.4, `jsdom` 31.3.0, `tsx` 4.23.16. Tests, typecheck, lint and build pass; phone, stage and admin pages checked in a local run. No code change.
