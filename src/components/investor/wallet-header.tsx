@@ -51,11 +51,12 @@ export function WalletHeader() {
         </div>
 
         <div className="relative mt-3 flex items-end justify-between gap-3">
-          <div className="min-w-0">
+          {/* Bakiye daralmaz ("$IC" ad etiketinin altına taşmasın); yer yetmezse ad kısalır */}
+          <div className="shrink-0 whitespace-nowrap">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               Bakiyeniz {syncing && <Loader2 className="ml-1 inline size-3 animate-spin" aria-label="Gönderiliyor" />}
             </p>
-            <p className="font-display text-[2rem] leading-none font-bold text-white tabular lg:text-[2.6rem]" aria-live="polite">
+            <p className="font-display text-[clamp(1.6rem,8.2vw,2rem)] leading-none font-bold text-white tabular lg:text-[2.6rem]" aria-live="polite">
               <AnimatedNumber value={balance} stiffness={180} />
               <span className="ml-1.5 text-sm font-semibold text-emerald-300">$IC</span>
             </p>
