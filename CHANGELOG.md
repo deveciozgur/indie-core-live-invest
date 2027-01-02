@@ -5,6 +5,7 @@ Every push to `main` deploys to production (https://invest.gamedev.ist).
 
 ## 2027-01-02
 
+- chore(deps-dev): `tsx` 4.23.16 → 4.23.18 (Dependabot #9). `tsx` only runs the project's scripts (backup, reset, seed, the local dev helpers); nothing in the deployed app changes. CI passed on the PR and on `main`, and the backup and reset scripts were run with the new version.
 - feat(dev): a real local Supabase in Docker as a second way to test without the live project. `npm run supabase:start` starts it (the Supabase CLI is a pinned dev dependency; all 11 migrations and `seed.sql` apply cleanly), `npm run dev:local` runs the app against it on port 3120 with keys read from `supabase status` at run time, `supabase:stop` and `supabase:reset` manage it. Unlike `dev:fake` it has real PostgREST and Realtime and keeps its data. Tried end to end: permissions over the real REST API, join and invest, Realtime connected in the admin telemetry.
 - fix: the Content-Security-Policy allowed only `wss://` for Supabase, which blocked Realtime against a local `http://` Supabase; it now allows `ws://` when the Supabase URL is `http://`. For the live `https://` URL the header is unchanged.
 - chore: `.claude/settings.json` also denies `supabase link` and any Supabase command with `--remote`, so the CLI cannot be pointed at the live project by accident.
