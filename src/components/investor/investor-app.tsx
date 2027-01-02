@@ -14,6 +14,7 @@ import { useEventStore } from "@/stores/event-store";
 import { useInvestorStore } from "@/stores/investor-store";
 import { InvestorCardDialog, useInvestorCardAutoOpen } from "./investor-card";
 import { InvestView } from "./invest-view";
+import { JoinWarmup } from "./join-warmup";
 import { Onboarding } from "./onboarding";
 import { PortfolioDrawer } from "./portfolio-drawer";
 import { PortfolioView } from "./portfolio-view";
@@ -48,6 +49,7 @@ export function InvestorApp() {
     content = (
       <main className="mesh-bg grid min-h-dvh place-items-center">
         <Loader2 className="size-8 animate-spin text-primary" aria-label="Yükleniyor" />
+        <JoinWarmup />
       </main>
     );
   } else if (status === "anonymous") {

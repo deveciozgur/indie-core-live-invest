@@ -91,7 +91,7 @@ export function Onboarding({
             initial={{ y: 80, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ type: "spring", stiffness: 140, damping: 20, delay: 0.1 }}
-            className="relative rounded-t-[2rem] border-t border-white/12 bg-[#101017]/95 px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl lg:w-[440px] lg:shrink-0 lg:rounded-[2rem] lg:border lg:p-8 lg:shadow-2xl"
+            className="relative rounded-t-[2rem] border-t border-white/12 bg-[#101017] px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.9)] lg:w-[440px] lg:shrink-0 lg:rounded-[2rem] lg:border lg:p-8 lg:shadow-2xl"
             aria-labelledby="join-title"
           >
             <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/15 lg:hidden" aria-hidden />
